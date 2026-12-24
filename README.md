@@ -35,6 +35,8 @@ src/
   main.tsx      React entry point
   styles.css    Tailwind layers and SciLab LK visual system
 public/
+  art/
+    science-laboratory-hero.webp  Custom hero and subject artwork
   labs/
     grade10.html  Original Sinhala Grade 10 practicals and SVG simulation engine
     grade11.html  Original Sinhala Grade 11 practicals and animated stage engine
@@ -50,9 +52,9 @@ public/
 - A native React + SVG simulation studio is included in each selected practical workbench. It currently provides ten interactive model families: cell explorer, photosynthesis, cardiac circulation, wave motion, geometric optics, reaction rate, liquid pressure, distillation, atomic structure and force/motion. Each model includes play/pause, reset, speed and a science-specific parameter control.
 - The supplied Grade 10 and Grade 11 Sinhala lesson bodies and their practical-specific animation scripts are retained as same-origin lab documents below the React simulation studio. The React app opens the relevant chapter and tracks progress when students use the lab navigation.
 - Progress, theme and language preferences are saved in local storage.
-- The About page credits the developer, Yasiru R. Wijewardhana, and links to GitHub profile `https://github.com/venus520x`; the supplied portrait is stored at `public/team/yasiru-r-wijewardhana.webp`.
+- The About page focuses on the SciLab LK learning mission and laboratory safety.
 - The project does not require a database or API key.
-- The simulation artwork is authored as responsive SVG and animated with Framer Motion; no external image assets are required for the native models.
+- The React home page and practical cards use a compressed custom science-laboratory artwork in `public/art/science-laboratory-hero.webp`; native simulation scenes remain responsive SVG animated with Framer Motion.
 - The lab documents are intentionally served from `public/labs` so the parent React app can communicate with the embedded lab documents and preserve all original interactions.
 
 
