@@ -22,6 +22,19 @@ The practical workbench no longer loads Grade 10 or Grade 11 legacy HTML documen
 - Grade 10 now has dedicated process models for the mole concept (virtual weighing and Avogadro-scale particle count) and chemical bonding (electron transfer for ionic bonding and electron sharing for covalent bonding). Moment-of-force and equilibrium-of-forces lessons are routed to distinct moment/vector models.
 - The added process scenes are original inline SVG components with animated particles, forces, electron transfer, crystal formation, fluid flow and wave propagation; they do not rely on stock pictures or external animation assets.
 
+## Dimensional practical scenes
+
+The practical process panel now includes a second, depth-rendered scene built entirely from original React markup and CSS 3D geometry (no stock images, GIFs or raster illustration assets):
+
+- Perspective camera stage with layered Z-depth, pointer parallax/orbit, ambient lighting, glass reflections, specular highlights, contact shadows and translucent materials.
+- Subject-specific models: molecular structures and electron shells, a biological cell cutaway, a perspective trolley/force rig, a liquid-pressure vessel, layered 3D wave ribbons, optical lenses and rays, separation glassware, a photosynthesis plant model, and heart/lung/kidney/capillary/neuron models.
+- Grade 10 Living Characteristics has dedicated apparatus and organism scenes: CO₂ absorber/limewater gas path, germinating-seed respirometer, six selected organism movement models, five breathing models, virus-host replication, cell development, Mimosa response and auxanometer pulley-pointer setup.
+- The Grade 11 capillary practical has a separate arteriole-to-capillary-bed-to-venule model with red-cell flow paths; it is not reused from the heart scene.
+- Pause/resume and playback speed are connected to the same workbench controls; the original 2D SVG diagram remains below as a scientific reference view.
+- Reduced-motion preferences are respected. On desktop, move the pointer across the 3D stage to adjust its viewing angle.
+
+The depth scenes use CSS 3D transforms and layered material shading rather than a Three.js/WebGL dependency, keeping the project lightweight and straightforward to deploy on GitHub Pages, Vercel and Cloudflare Pages.
+
 ## Stack
 
 - React 18 + TypeScript
@@ -29,7 +42,7 @@ The practical workbench no longer loads Grade 10 or Grade 11 legacy HTML documen
 - Tailwind CSS
 - Framer Motion for React transitions
 - Lucide React icons
-- Inline SVG scene engine for practical animations
+- Inline SVG scene engine and custom CSS 3D model scenes for practical animations
 - LocalStorage for theme, language and progress
 
 ## Local development

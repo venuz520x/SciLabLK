@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Activity, ArrowLeft, ArrowRight, Check, Gauge, Lightbulb, Pause, Play, RotateCcw, ShieldAlert, Sparkles, StepForward } from 'lucide-react';
+import PracticalDepthScene from './PracticalDepthScene';
 
 type Language = 'en' | 'si';
 
@@ -222,6 +223,24 @@ export default function Grade10LivingCharacteristicsStudio({ lang }: { lang: Lan
   const [recordText, setRecordText] = useState({ name: '', aim: '', observation: '', conclusion: '' });
 
   const activity = activities[activeIndex];
+  const livingDepthKind = activity.kind === 'food' ? 'photosynthesis'
+    : activity.kind === 'auxanometer' ? 'auxanometer'
+      : activity.kind === 'stimulus' ? 'plant-response'
+        : activity.kind === 'movement' ? 'organism'
+          : activity.kind === 'co2' ? 'gas-exchange'
+            : activity.kind === 'o2' ? 'respirometer'
+              : activity.kind === 'breathing' ? 'breathing'
+                : activity.kind === 'virus' ? 'virus'
+                  : activity.kind === 'development' ? 'development'
+                    : activity.kind === 'excretion' && organ !== 'skin' ? 'physiology'
+                      : 'biology';
+  const movementVariant: Record<string, number> = { amoeba: 40, euglena: 41, paramecium: 42, fish: 43, bird: 44, plant: 45 };
+  const breathingVariant: Record<string, number> = { human: 46, fish: 47, frog: 48, dog: 49, grasshopper: 50 };
+  const livingDepthVariant = activity.kind === 'movement' ? movementVariant[moveType]
+    : activity.kind === 'breathing' ? breathingVariant[breathType]
+      : activity.kind === 'excretion' && organ === 'lungs' ? 27
+        : activity.kind === 'excretion' && organ === 'kidneys' ? 28
+          : undefined;
   const recordTemplates: Record<string, { aim: string; observation: string; conclusion: string }> = {
     '1': { aim: 'ඒක සෛලික ජීවීන්ගේ හැඩය හා චලන ව්‍යුහ හඳුනාගැනීම.', observation: 'Chlamydomonas – කශිකා; Euglena – කශිකාව හා අක්ෂි ලපය; Amoeba – ව්‍යාජ පාද; Paramecium – කේශිකා.', conclusion: 'ඒක සෛලික ජීවීන්ගේ එක් සෛලය තුළම ජීව ක්‍රියා සිදුවන අතර චලන ව්‍යුහ වෙනස් වේ.' },
     '2': { aim: 'ශ්වසනයේදී කාබන් ඩයොක්සයිඩ් නිපදවන බව හුණු දියරයේ වෙනසෙන් නිරීක්ෂණය කිරීම.', observation: 'ශ්වසන නියැදියෙන් පිටවන වායුව හුණු දියරයට ගිය විට එය කිරි පැහැයට හැරේ.', conclusion: 'ශ්වසනයේදී CO₂ නිපදවන බව නිරීක්ෂණයෙන් තහවුරු කළ හැක.' },
@@ -275,6 +294,7 @@ export default function Grade10LivingCharacteristicsStudio({ lang }: { lang: Lan
       <div className="life-studio-grid">
         <aside className="react-activity-rail"><span className="section-kicker">{t.select}</span><div className="react-activity-list">{activities.map((entry, index) => <button key={entry.id} type="button" className={activeIndex === index ? 'active' : ''} onClick={() => chooseActivity(index)}><span>{String(index + 1).padStart(2,'0')}</span><strong>{entry.title}</strong><i>{activeIndex === index ? <Check size={13}/> : <ArrowRight size={12}/>}</i></button>)}</div></aside>
         <section className="react-simulation-column">
+          <div className="life-depth-stage"><PracticalDepthScene kind={livingDepthKind} active={motionActive} speed={speed} variant={livingDepthVariant} lang={lang} /></div>
           <div className="react-svg-stage-shell life-stage-shell">
             <div className="react-svg-stage-top"><span>SCILAB / G10 / LIFE SYSTEMS SVG ENGINE</span><span>{activityIndex} / {activities.length}</span></div>
             <div className={`life-svg-scene${motionActive && !reducedMotion ? '' : ' motion-paused'}`} style={{ '--motion-speed': speed } as CSSProperties}>

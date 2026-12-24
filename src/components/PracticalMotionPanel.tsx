@@ -1,11 +1,13 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import type { CSSProperties } from 'react';
+import PracticalDepthScene from './PracticalDepthScene';
 
-type MotionKind = 'reaction' | 'mechanics' | 'vectors' | 'friction' | 'equilibrium' | 'atomic' | 'mole' | 'bonds' | 'biology' | 'fluid' | 'waves' | 'optics' | 'separation' | 'photosynthesis' | 'physiology';
+type MotionKind = 'labware' | 'reaction' | 'mechanics' | 'vectors' | 'friction' | 'equilibrium' | 'atomic' | 'mole' | 'bonds' | 'biology' | 'fluid' | 'waves' | 'optics' | 'separation' | 'photosynthesis' | 'physiology';
 type Language = 'en' | 'si';
 
 const copy: Record<Language, Record<MotionKind, { title: string; description: string; tag: string }>> = {
   en: {
+    labware: { title: 'Reagent and test-tube model', description: 'Separate test tubes show different reagent tests and visible colour changes.', tag: 'QUALITATIVE TESTS' },
     reaction: { title: 'Particle collision model', description: 'Particles move, collide and rearrange to form products.', tag: 'REACTION PATH' },
     mechanics: { title: 'Force and motion model', description: 'A moving body responds to the applied force along a measured path.', tag: 'MOTION TRACK' },
     vectors: { title: 'Resultant-force model', description: 'Force vectors combine by vector addition; equilibrium occurs when their sum is zero.', tag: 'VECTOR DIAGRAM' },
@@ -23,6 +25,7 @@ const copy: Record<Language, Record<MotionKind, { title: string; description: st
     physiology: { title: 'Circulation model', description: 'A rhythmic pump moves blood cells through a branching vessel.', tag: 'BLOOD FLOW' },
   },
   si: {
+    labware: { title: 'ප්‍රතිකාරක හා පරීක්ෂණ නළ ආකෘතිය', description: 'වෙනස් ප්‍රතිකාරක පරීක්ෂණ සහ නිරීක්ෂණය කළ හැකි වර්ණ වෙනස්වීම් පෙන්වයි.', tag: 'ගුණාත්මක පරීක්ෂණ' },
     reaction: { title: 'අංශු ගැටීමේ ආකෘතිය', description: 'අංශු චලනය වී ගැටී නැවත සකස් වී ඵල සාදයි.', tag: 'ප්‍රතික්‍රියා මාර්ගය' },
     mechanics: { title: 'බල හා චලිත ආකෘතිය', description: 'යෙදූ බලයට අනුව වස්තුව මනින ලද මාර්ගය ඔස්සේ චලනය වේ.', tag: 'චලිත මාර්ගය' },
     vectors: { title: 'සම්ප්‍රයුක්ත බල ආකෘතිය', description: 'බල දෛශික එකතු කිරීමෙන් සම්ප්‍රයුක්තය ලැබේ; එහි එකතුව ශූන්‍ය වූ විට සමතුලිතතාව පවතී.', tag: 'දෛශික රූප සටහන' },
@@ -53,6 +56,7 @@ export function resolveMotionKind(grade: 10 | 11, lessonId: string, activityId?:
   }
   const match = lessonId.match(/g10-(\d+)/);
   const lesson = match ? Number(match[1]) : 1;
+  if (lesson === 1) return 'labware';
   if ([2, 4].includes(lesson)) return 'mechanics';
   if (lesson === 9 || lesson === 12) return 'vectors';
   if (lesson === 5) return 'friction';
@@ -298,6 +302,8 @@ export default function PracticalMotionPanel({ grade, lessonId, activityId, lang
         <span className="practical-motion-live"><i />{lang === 'si' ? 'සජීවී ක්‍රියාවලිය' : 'LIVE PROCESS'}</span>
         <span>{text.tag}</span>
       </div>
+      <PracticalDepthScene kind={kind} active={active} speed={speed} variant={grade === 11 ? Number(activityId ?? -1) : undefined} lang={lang} />
+      <div className="practical-motion-schematic-label">{lang === 'si' ? '2D විද්‍යාත්මක රූප සටහන' : '2D SCIENTIFIC SCHEMATIC'}</div>
       <MotionIllustration kind={kind} active={active} speedFactor={speed} variant={grade === 11 ? Number(activityId ?? -1) : undefined} />
       <div className="practical-motion-copy"><strong>{text.title}</strong><span>{text.description}</span><small>{lang === 'si' ? `වේගය ${speed.toFixed(1)}×` : `${speed.toFixed(1)}× playback`}</small></div>
     </motion.section>
