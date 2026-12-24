@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Activity, ArrowDownRight, ArrowRight, Atom, Beaker, Check,
-  CircleHelp, FlaskConical, Layers3, Leaf,
+  CircleHelp, FlaskConical, Github, Layers3, Leaf,
   Menu, Microscope, Moon, RotateCcw, Search, ShieldCheck, Sparkles,
   Sun, Waves, X, Zap,
 } from 'lucide-react';
@@ -417,7 +417,7 @@ function App() {
                   key={page}
                   ref={frameRef}
                   title={page === 'lab10' ? 'Grade 10 interactive practical laboratory' : 'Grade 11 interactive practical laboratory'}
-                  src={page === 'lab10' ? '/labs/grade10.html' : '/labs/grade11.html'}
+                  src={`${import.meta.env.BASE_URL}labs/${page === 'lab10' ? 'grade10' : 'grade11'}.html`}
                   onLoad={onLabFrameLoad}
                   className="lab-frame"
                 />
@@ -446,6 +446,29 @@ function App() {
             <motion.div key="about" className="page-stack inner-page" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: .3 }}>
               <PageHeading kicker="ABOUT SCILAB LK" title={t.aboutTitle} description={t.aboutCopy} />
               <div className="about-grid"><div className="about-feature"><div className="about-feature-icon"><Microscope size={28}/></div><span className="section-kicker">OUR PURPOSE</span><h2>{t.mission}</h2><p>{t.missionCopy}</p><div className="about-decoration"><Atom size={150}/></div></div><div className="about-safety"><div className="about-feature-icon safety"><ShieldCheck size={25}/></div><span className="section-kicker">SAFE LEARNING</span><h2>{t.safety}</h2><p>{t.safetyCopy}</p><div className="about-safety-rule"><Check size={16}/> Simulations are for learning, not a replacement for supervised experiments.</div></div></div>
+              <section className="developer-section" aria-labelledby="developer-heading">
+                <div className="developer-section-heading">
+                  <span className="section-kicker">THE DEVELOPER</span>
+                  <p>{lang === 'si' ? 'SciLab LK සංවර්ධනය කළේ' : 'Designed and developed by'}</p>
+                </div>
+                <motion.div className="developer-card" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .25 }} transition={{ duration: .55, ease: 'easeOut' }}>
+                  <div className="developer-photo-wrap">
+                    <img className="developer-photo" src={`${import.meta.env.BASE_URL}team/yasiru-r-wijewardhana.webp`} alt="Yasiru R. Wijewardhana" loading="lazy" />
+                    <span className="developer-photo-status" aria-label="Developer profile" />
+                  </div>
+                  <div className="developer-info">
+                    <span className="developer-role"><span /> DEVELOPER</span>
+                    <h2 id="developer-heading">Yasiru R. Wijewardhana</h2>
+                    <p>{lang === 'si' ? 'SciLab LK වෙබ් අඩවියේ සංවර්ධක' : 'Developer of SciLab LK'}</p>
+                  </div>
+                  <a className="developer-github" href="https://github.com/venus520x" target="_blank" rel="noopener noreferrer" aria-label="Visit Yasiru R. Wijewardhana on GitHub">
+                    <Github size={19}/>
+                    <span><small>GITHUB</small><strong>@venus520x</strong></span>
+                    <ArrowDownRight className="developer-github-arrow" size={17}/>
+                  </a>
+                  <div className="developer-card-glow" aria-hidden="true" />
+                </motion.div>
+              </section>
               <footer className="site-footer"><span>© 2026 SCILAB LK</span><span>SCIENCE / EXPLORED <i>✳</i></span></footer>
             </motion.div>
           )}
