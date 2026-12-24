@@ -12,6 +12,16 @@ The practical workbench no longer loads Grade 10 or Grade 11 legacy HTML documen
 - **Motion:** Experiment-specific SVG motion is scoped in the React stylesheet (bubbles, drips, flames, stirring, waves, rays, heartbeat, breathing, cell division, chromatography/distillation flow and slide-preparation actions). Framer Motion manages scene transitions and reduced-motion preferences are respected.
 - **Lesson content:** Sinhala aims, materials, methods, observations and safety notes from Grade 10 remain available in the React workbench. Grade 11 lesson titles, apparatus notes and stage descriptions are retained.
 
+## Practical animation refinement
+
+- Each standard practical now includes a custom animated process panel built from inline SVG and CSS motion (no stock animation images).
+- The process panel is selected from the active practical: particle collisions, trolley/force motion, friction, balanced moments, atomic electron shells, cellular activity, liquid-pressure vectors, wave propagation, optics ray paths, filtration, recrystallization, solvent extraction, chromatography, distillation/condensation, photosynthesis exchange, breathing, kidney filtration, capillary/heart flow and neural impulses.
+- A dedicated live-motion pause/resume control pauses the SVG animation layers without changing the guided experiment step.
+- Playback speed now affects both guided step autoplay and the original Grade 10/11 SVG animation timing.
+- Grade 11 separation and human-body practicals use different process details for their specific activities rather than one generic animation for the entire module.
+- Grade 10 now has dedicated process models for the mole concept (virtual weighing and Avogadro-scale particle count) and chemical bonding (electron transfer for ionic bonding and electron sharing for covalent bonding). Moment-of-force and equilibrium-of-forces lessons are routed to distinct moment/vector models.
+- The added process scenes are original inline SVG components with animated particles, forces, electron transfer, crystal formation, fluid flow and wave propagation; they do not rely on stock pictures or external animation assets.
+
 ## Stack
 
 - React 18 + TypeScript

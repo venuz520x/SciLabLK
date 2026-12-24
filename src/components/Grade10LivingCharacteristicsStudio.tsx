@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, Gauge, Lightbulb, Pause, Play, RotateCcw, ShieldAlert, Sparkles, StepForward } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, Check, Gauge, Lightbulb, Pause, Play, RotateCcw, ShieldAlert, Sparkles, StepForward } from 'lucide-react';
 
 type Language = 'en' | 'si';
 
@@ -200,6 +200,7 @@ export default function Grade10LivingCharacteristicsStudio({ lang }: { lang: Lan
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [motionActive, setMotionActive] = useState(true);
   const [specimen, setSpecimen] = useState('chlamy');
   const [magnification, setMagnification] = useState(1);
   const [lightOn, setLightOn] = useState(true);
@@ -229,8 +230,8 @@ export default function Grade10LivingCharacteristicsStudio({ lang }: { lang: Lan
   };
   const fillRecordTemplate = () => { const template = recordTemplates[recordActivity]; if (template) setRecordText((current) => ({ ...current, ...template })); };
   const t = lang === 'si'
-    ? { prev: 'පෙර පියවර', next: 'ඊළඟ පියවර', play: 'ධාවනය', pause: 'නවතන්න', reset: 'නැවත අරඹන්න', speed: 'වේගය', select: 'ජීව ලක්ෂණ සමාකරණ', live: 'REACT SVG LAB', info: 'මෙය සරල කළ ඉගෙනුම් ආකෘතියකි. සැබෑ පරීක්ෂණ ගුරුවරයෙකුගේ අධීක්ෂණයෙන් පමණක් සිදු කරන්න.' }
-    : { prev: 'Previous', next: 'Next step', play: 'Play', pause: 'Pause', reset: 'Reset', speed: 'Speed', select: 'Life characteristics models', live: 'REACT SVG LAB', info: 'This is a simplified learning model. Perform real experiments only under teacher supervision.' };
+    ? { prev: 'පෙර පියවර', next: 'ඊළඟ පියවර', play: 'ධාවනය', pause: 'නවතන්න', reset: 'නැවත අරඹන්න', speed: 'වේගය', motionPause: 'සජීවී චලනය නවතන්න', motionResume: 'සජීවී චලනය අරඹන්න', select: 'ජීව ලක්ෂණ සමාකරණ', live: 'REACT SVG LAB', info: 'මෙය සරල කළ ඉගෙනුම් ආකෘතියකි. සැබෑ පරීක්ෂණ ගුරුවරයෙකුගේ අධීක්ෂණයෙන් පමණක් සිදු කරන්න.' }
+    : { prev: 'Previous', next: 'Next step', play: 'Play', pause: 'Pause', reset: 'Reset', speed: 'Speed', motionPause: 'Pause live motion', motionResume: 'Resume live motion', select: 'Life characteristics models', live: 'REACT SVG LAB', info: 'This is a simplified learning model. Perform real experiments only under teacher supervision.' };
 
   const stepCount = activity.steps.length;
   const safeStep = Math.min(step, stepCount - 1);
@@ -260,8 +261,8 @@ export default function Grade10LivingCharacteristicsStudio({ lang }: { lang: Lan
     return () => window.clearTimeout(timer);
   }, [moving, reducedMotion, moveType]);
 
-  const chooseActivity = (index: number) => { setActiveIndex(index); setStep(0); setPlaying(false); setClassAnswer(''); setSpecimen('chlamy'); setMagnification(1); setLightOn(true); setCo2Control(false); setO2Time(0); setTouched(false); setLightSide('left'); setOrgan('lungs'); setReproType('sexual'); setVegType('root'); setDays(0); setGrowthRate(1); setMoveType('amoeba'); setMoving(false); setBreathType('human'); setBreathing(false); };
-  const reset = () => { setStep(0); setPlaying(false); setSpecimen('chlamy'); setMagnification(1); setLightOn(true); setCo2Control(false); setO2Time(0); setTouched(false); setLightSide('left'); setOrgan('lungs'); setReproType('sexual'); setVegType('root'); setDays(0); setGrowthRate(1); setMoveType('amoeba'); setMoving(false); setBreathType('human'); setBreathing(false); setClassAnswer(''); };
+  const chooseActivity = (index: number) => { setActiveIndex(index); setStep(0); setPlaying(false); setMotionActive(true); setClassAnswer(''); setSpecimen('chlamy'); setMagnification(1); setLightOn(true); setCo2Control(false); setO2Time(0); setTouched(false); setLightSide('left'); setOrgan('lungs'); setReproType('sexual'); setVegType('root'); setDays(0); setGrowthRate(1); setMoveType('amoeba'); setMoving(false); setBreathType('human'); setBreathing(false); };
+  const reset = () => { setStep(0); setPlaying(false); setMotionActive(true); setSpecimen('chlamy'); setMagnification(1); setLightOn(true); setCo2Control(false); setO2Time(0); setTouched(false); setLightSide('left'); setOrgan('lungs'); setReproType('sexual'); setVegType('root'); setDays(0); setGrowthRate(1); setMoveType('amoeba'); setMoving(false); setBreathType('human'); setBreathing(false); setClassAnswer(''); };
   const next = () => { setPlaying(false); setStep((x) => Math.min(stepCount - 1, x + 1)); };
   const previous = () => { setPlaying(false); setStep((x) => Math.max(0, x - 1)); };
   const start = () => { if (reducedMotion) { setStep(safeStep >= stepCount - 1 ? 0 : safeStep + 1); return; } if (safeStep >= stepCount - 1) setStep(0); setPlaying(true); if (activity.kind === 'o2') setO2Time(0); };
@@ -276,13 +277,13 @@ export default function Grade10LivingCharacteristicsStudio({ lang }: { lang: Lan
         <section className="react-simulation-column">
           <div className="react-svg-stage-shell life-stage-shell">
             <div className="react-svg-stage-top"><span>SCILAB / G10 / LIFE SYSTEMS SVG ENGINE</span><span>{activityIndex} / {activities.length}</span></div>
-            <AnimatePresence mode="wait" initial={false}><motion.div key={activity.id} className="life-svg-scene" initial={reducedMotion ? false : { opacity: 0, y: 10, scale: .99 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={reducedMotion ? undefined : { opacity: 0, y: -6 }} transition={{ duration: .3 }}>
+            <AnimatePresence mode="wait" initial={false}><motion.div key={activity.id} className={`life-svg-scene${motionActive && !reducedMotion ? '' : ' motion-paused'}`} style={{ '--motion-speed': speed } as CSSProperties} initial={reducedMotion ? false : { opacity: 0, y: 10, scale: .99 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={reducedMotion ? undefined : { opacity: 0, y: -6 }} transition={{ duration: .3 }}>
               <LivingSvg {...modelState} />
             </motion.div></AnimatePresence>
             <div className="react-svg-caption"><span className="react-scene-index">{String(safeStep + 1).padStart(2,'0')}</span><div><b>{activity.title}</b><p>{activity.steps[safeStep]}</p></div></div>
           </div>
           <div className="react-sim-progress"><i style={{ width: `${progress}%` }}/></div>
-          <div className="react-sim-controls"><div className="react-step-buttons"><button type="button" className="react-control-secondary" onClick={previous} disabled={safeStep === 0}><ArrowLeft size={15}/>{t.prev}</button><button type="button" className="react-control-primary" onClick={playing ? () => setPlaying(false) : start}>{playing ? <Pause size={15}/> : <Play size={15}/>} {playing ? t.pause : t.play}</button><button type="button" className="react-control-secondary" onClick={next} disabled={safeStep >= stepCount - 1}><StepForward size={15}/>{t.next}</button><button type="button" className="react-control-icon" onClick={reset} title={t.reset} aria-label={t.reset}><RotateCcw size={15}/></button></div><label className="react-speed-control"><span><Gauge size={14}/>{t.speed}</span><select value={speed} onChange={(event) => setSpeed(Number(event.target.value))}><option value={0.6}>0.6×</option><option value={1}>1×</option><option value={1.5}>1.5×</option><option value={2}>2×</option></select></label></div>
+          <div className="react-sim-controls"><div className="react-step-buttons"><button type="button" className="react-control-secondary" onClick={previous} disabled={safeStep === 0}><ArrowLeft size={15}/>{t.prev}</button><button type="button" className="react-control-primary" onClick={playing ? () => setPlaying(false) : start}>{playing ? <Pause size={15}/> : <Play size={15}/>} {playing ? t.pause : t.play}</button><button type="button" className="react-control-secondary" onClick={next} disabled={safeStep >= stepCount - 1}><StepForward size={15}/>{t.next}</button><button type="button" className="react-control-icon" onClick={reset} title={t.reset} aria-label={t.reset}><RotateCcw size={15}/></button><button type="button" className={`react-motion-toggle${motionActive ? ' active' : ''}`} onClick={() => setMotionActive((current) => !current)} aria-pressed={motionActive} title={motionActive ? t.motionPause : t.motionResume}>{motionActive ? <Pause size={14}/> : <Activity size={14}/>}<span>{motionActive ? t.motionPause : t.motionResume}</span></button></div><label className="react-speed-control"><span><Gauge size={14}/>{t.speed}</span><select value={speed} onChange={(event) => setSpeed(Number(event.target.value))}><option value={0.6}>0.6×</option><option value={1}>1×</option><option value={1.5}>1.5×</option><option value={2}>2×</option></select></label></div>
           <div className="react-step-status" aria-live="polite"><StepForward size={14}/>{activity.sub}</div>
           <div className="life-control-panel">
             {activity.kind === 'classification' && <div className="life-control-group"><b>තෝරන්න: ජීවී / ජීවී තත්ත්වය මත රඳා පවතී / අජීවී</b><div className="life-choice-row">{['living','depends','nonliving'].map((v) => <button key={v} className={classAnswer === v ? 'active' : ''} onClick={() => setClassAnswer(v)}>{v === 'living' ? 'ජීවී' : v === 'depends' ? 'තත්ත්වය මත රඳා පවතී' : 'අජීවී'}</button>)}</div><p>{classAnswer ? (classAnswer === (safeStep === 0 ? 'living' : safeStep === 1 ? 'depends' : 'nonliving') ? 'නිවැරදියි.' : 'නැවත සලකා බලන්න.') : 'පිළිතුර තෝරා විද්‍යාත්මක හේතුව සාකච්ඡා කරන්න.'}</p></div>}

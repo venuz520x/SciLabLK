@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, Gauge, Pause, Play, RotateCcw, ShieldAlert, Sparkles, StepForward } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, Check, Gauge, Pause, Play, RotateCcw, ShieldAlert, Sparkles, StepForward } from 'lucide-react';
 import type { Practical } from '../data';
 import grade10ActivitiesRaw from '../data/grade10Activities.json';
 import grade11ActivitiesRaw from '../data/grade11Activities.json';
 import { getGrade10Scene } from './grade10SceneEngine';
 import Grade10LivingCharacteristicsStudio from './Grade10LivingCharacteristicsStudio';
+import PracticalMotionPanel from './PracticalMotionPanel';
 
 type Language = 'en' | 'si';
 type Grade10Activity = {
@@ -22,7 +23,7 @@ const labels = {
   en: {
     kicker: 'REACT-NATIVE PRACTICAL ENGINE', activity: 'Experiment', step: 'Step', of: 'of',
     previous: 'Previous', next: 'Next step', play: 'Play steps', pause: 'Pause', reset: 'Reset',
-    speed: 'Playback speed', materials: 'Apparatus & materials', procedure: 'Method',
+    speed: 'Playback speed', motionPause: 'Pause live motion', motionResume: 'Resume live motion', materials: 'Apparatus & materials', procedure: 'Method',
     aim: 'Aim', observation: 'Expected observation', safety: 'Safety', choose: 'Choose an activity',
     option: 'Specimen / setup', notes: 'My observation notes', notesHint: 'Write your observations and conclusion here…',
     autoplay: 'Auto sequence', live: 'LIVE SVG SIMULATION', completed: 'Sequence complete',
@@ -32,7 +33,7 @@ const labels = {
   si: {
     kicker: 'REACT මඟින් ක්‍රියාත්මක ප්‍රායෝගික එන්ජිම', activity: 'ක්‍රියාකාරකම', step: 'පියවර', of: 'න්',
     previous: 'පෙර පියවර', next: 'ඊළඟ පියවර', play: 'ධාවනය', pause: 'නවතන්න', reset: 'නැවත අරඹන්න',
-    speed: 'ධාවන වේගය', materials: 'අවශ්‍ය ද්‍රව්‍ය', procedure: 'ක්‍රමය',
+    speed: 'ධාවන වේගය', motionPause: 'සජීවී චලනය නවතන්න', motionResume: 'සජීවී චලනය අරඹන්න', materials: 'අවශ්‍ය ද්‍රව්‍ය', procedure: 'ක්‍රමය',
     aim: 'අරමුණ', observation: 'අපේක්ෂිත නිරීක්ෂණය', safety: 'ආරක්ෂාව', choose: 'ක්‍රියාකාරකමක් තෝරන්න',
     option: 'නියැදිය / සැකසුම', notes: 'මගේ නිරීක්ෂණ සටහන්', notesHint: 'ඔබගේ නිරීක්ෂණ සහ නිගමනය මෙහි සටහන් කරන්න…',
     autoplay: 'ස්වයංක්‍රීය අදියර', live: 'සජීවී SVG සමාකරණය', completed: 'අදියර සම්පූර්ණයි',
@@ -74,6 +75,7 @@ function StandardPracticalWorkbench({ item, lang }: { item: Practical; lang: Lan
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [motionActive, setMotionActive] = useState(true);
   const [notes, setNotes] = useState('');
 
   useEffect(() => {
@@ -81,6 +83,7 @@ function StandardPracticalWorkbench({ item, lang }: { item: Practical; lang: Lan
     setOptionIndex(0);
     setStepIndex(0);
     setPlaying(false);
+    setMotionActive(true);
     setNotes('');
   }, [item.id]);
 
@@ -175,12 +178,13 @@ function StandardPracticalWorkbench({ item, lang }: { item: Practical; lang: Lan
           <div className="react-svg-stage-shell">
             <div className="react-svg-stage-top"><span>SCILAB / {item.grade === 10 ? 'G10' : 'G11'} / SVG ENGINE</span><span>{t.step} {safeStep + 1} {t.of} {stepCount}</span></div>
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={`${activeId}-${optionIndex}-${safeStep}`} className="react-svg-scene" initial={prefersReducedMotion ? false : { opacity: 0, y: 9, scale: .992 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={prefersReducedMotion ? undefined : { opacity: 0, y: -5 }} transition={{ duration: .28 }}>
+              <motion.div key={`${activeId}-${optionIndex}-${safeStep}`} className={`react-svg-scene${motionActive && !prefersReducedMotion ? '' : ' motion-paused'}`} data-speed={String(speed)} style={{ '--motion-speed': speed } as CSSProperties} initial={prefersReducedMotion ? false : { opacity: 0, y: 9, scale: .992 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={prefersReducedMotion ? undefined : { opacity: 0, y: -5 }} transition={{ duration: .28 }}>
                 <SvgStage grade={item.grade} markup={svgMarkup} action={currentAction} stepKey={`${activeId}-${optionIndex}-${safeStep}`} />
               </motion.div>
             </AnimatePresence>
             <div className="react-svg-caption"><span className="react-scene-index">{String(safeStep + 1).padStart(2, '0')}</span><p>{currentStepText}</p></div>
           </div>
+          <PracticalMotionPanel grade={item.grade} lessonId={item.id} activityId={active10?.id ?? active11?.id} lang={lang} active={motionActive} speed={speed} />
           <div className="react-sim-progress"><i style={{ width: `${progress}%` }}/></div>
           <div className="react-sim-controls">
             <div className="react-step-buttons">
@@ -188,6 +192,7 @@ function StandardPracticalWorkbench({ item, lang }: { item: Practical; lang: Lan
               <button type="button" className="react-control-primary" onClick={playing ? () => setPlaying(false) : play}>{playing ? <Pause size={15}/> : <Play size={15}/>} {playing ? t.pause : t.play}</button>
               <button type="button" className="react-control-secondary" onClick={() => goToStep(safeStep + 1)} disabled={safeStep >= stepCount - 1}>{t.next}<ArrowRight size={15}/></button>
               <button type="button" className="react-control-icon" onClick={() => { setStepIndex(0); setPlaying(false); }} title={t.reset} aria-label={t.reset}><RotateCcw size={15}/></button>
+              <button type="button" className={`react-motion-toggle${motionActive ? ' active' : ''}`} onClick={() => setMotionActive((current) => !current)} aria-pressed={motionActive} title={motionActive ? t.motionPause : t.motionResume}>{motionActive ? <Pause size={14}/> : <Activity size={14}/>}<span>{motionActive ? t.motionPause : t.motionResume}</span></button>
             </div>
             <label className="react-speed-control"><span><Gauge size={14}/>{t.speed}</span><select value={speed} onChange={(event) => setSpeed(Number(event.target.value))}><option value={0.6}>0.6×</option><option value={1}>1×</option><option value={1.5}>1.5×</option><option value={2}>2×</option></select></label>
           </div>
