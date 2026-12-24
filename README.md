@@ -50,6 +50,24 @@ public/
 - A native React + SVG simulation studio is included in each selected practical workbench. It currently provides ten interactive model families: cell explorer, photosynthesis, cardiac circulation, wave motion, geometric optics, reaction rate, liquid pressure, distillation, atomic structure and force/motion. Each model includes play/pause, reset, speed and a science-specific parameter control.
 - The supplied Grade 10 and Grade 11 Sinhala lesson bodies and their practical-specific animation scripts are retained as same-origin lab documents below the React simulation studio. The React app opens the relevant chapter and tracks progress when students use the lab navigation.
 - Progress, theme and language preferences are saved in local storage.
+- The About page credits the developer, Yasiru R. Wijewardhana, and links to GitHub profile `https://github.com/venus520x`; the supplied portrait is stored at `public/team/yasiru-r-wijewardhana.webp`.
 - The project does not require a database or API key.
 - The simulation artwork is authored as responsive SVG and animated with Framer Motion; no external image assets are required for the native models.
 - The lab documents are intentionally served from `public/labs` so the parent React app can communicate with the embedded lab documents and preserve all original interactions.
+
+
+## Deploy to GitHub Pages
+
+This repository is configured for the project URL `https://mitsuhaai-team.github.io/tes/`.
+The GitHub Pages workflow is in `.github/workflows/deploy.yml`. It builds the app with
+`GITHUB_PAGES=true` so Vite uses `/tes/` as its base path. The original grade lab
+iframes also use Vite's `BASE_URL`, so their paths work from the repository subpath.
+
+1. Push the project root (the folder containing `package.json`) to the `main` branch.
+2. Open **Settings → Pages** in the `MitsuhaAI-Team/tes` repository.
+3. Under **Build and deployment → Source**, select **GitHub Actions**.
+4. Open the **Actions** tab and wait for **Deploy SciLab LK to GitHub Pages** to finish.
+5. Visit `https://mitsuhaai-team.github.io/tes/`.
+
+The Vite base path defaults to `/` outside the GitHub Pages workflow, so this setup
+does not change the normal Vercel deployment path.
