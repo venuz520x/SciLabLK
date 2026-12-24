@@ -60,3 +60,7 @@ Expected URL: `https://mitsuhaai-team.github.io/tes/`
 - No runtime iframe or separate legacy lab HTML is required. Activity state, step changes, autoplay, playback speed and SVG stage rendering are controlled by React; the original experiment drawings are bundled as local scene data.
 - Do not commit `node_modules/`, `.env` files or secrets.
 - Real laboratory work involving chemicals, glassware, blades, flames or electricity must be carried out only under teacher supervision.
+
+## Build compatibility fix
+
+The practical animation speed CSS variable (`--motion-speed`) is applied to regular React wrapper elements, not directly to Framer Motion elements. Framer Motion now owns only enter/exit transitions. This avoids the `CSSProperties` versus `MotionStyle` type conflict seen on hosted builds while preserving pause, playback-speed, and scene animation CSS behavior.

@@ -177,11 +177,13 @@ function StandardPracticalWorkbench({ item, lang }: { item: Practical; lang: Lan
         <section className="react-simulation-column">
           <div className="react-svg-stage-shell">
             <div className="react-svg-stage-top"><span>SCILAB / {item.grade === 10 ? 'G10' : 'G11'} / SVG ENGINE</span><span>{t.step} {safeStep + 1} {t.of} {stepCount}</span></div>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={`${activeId}-${optionIndex}-${safeStep}`} className={`react-svg-scene${motionActive && !prefersReducedMotion ? '' : ' motion-paused'}`} data-speed={String(speed)} style={{ '--motion-speed': speed } as CSSProperties} initial={prefersReducedMotion ? false : { opacity: 0, y: 9, scale: .992 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={prefersReducedMotion ? undefined : { opacity: 0, y: -5 }} transition={{ duration: .28 }}>
-                <SvgStage grade={item.grade} markup={svgMarkup} action={currentAction} stepKey={`${activeId}-${optionIndex}-${safeStep}`} />
-              </motion.div>
-            </AnimatePresence>
+            <div className={`react-svg-scene${motionActive && !prefersReducedMotion ? '' : ' motion-paused'}`} data-speed={String(speed)} style={{ '--motion-speed': speed } as CSSProperties}>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={`${activeId}-${optionIndex}-${safeStep}`} className="react-svg-motion-frame" initial={prefersReducedMotion ? false : { opacity: 0, y: 9, scale: .992 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={prefersReducedMotion ? undefined : { opacity: 0, y: -5 }} transition={{ duration: .28 }}>
+                  <SvgStage grade={item.grade} markup={svgMarkup} action={currentAction} stepKey={`${activeId}-${optionIndex}-${safeStep}`} />
+                </motion.div>
+              </AnimatePresence>
+            </div>
             <div className="react-svg-caption"><span className="react-scene-index">{String(safeStep + 1).padStart(2, '0')}</span><p>{currentStepText}</p></div>
           </div>
           <PracticalMotionPanel grade={item.grade} lessonId={item.id} activityId={active10?.id ?? active11?.id} lang={lang} active={motionActive} speed={speed} />

@@ -277,9 +277,13 @@ export default function Grade10LivingCharacteristicsStudio({ lang }: { lang: Lan
         <section className="react-simulation-column">
           <div className="react-svg-stage-shell life-stage-shell">
             <div className="react-svg-stage-top"><span>SCILAB / G10 / LIFE SYSTEMS SVG ENGINE</span><span>{activityIndex} / {activities.length}</span></div>
-            <AnimatePresence mode="wait" initial={false}><motion.div key={activity.id} className={`life-svg-scene${motionActive && !reducedMotion ? '' : ' motion-paused'}`} style={{ '--motion-speed': speed } as CSSProperties} initial={reducedMotion ? false : { opacity: 0, y: 10, scale: .99 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={reducedMotion ? undefined : { opacity: 0, y: -6 }} transition={{ duration: .3 }}>
-              <LivingSvg {...modelState} />
-            </motion.div></AnimatePresence>
+            <div className={`life-svg-scene${motionActive && !reducedMotion ? '' : ' motion-paused'}`} style={{ '--motion-speed': speed } as CSSProperties}>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={activity.id} className="life-svg-motion-frame" initial={reducedMotion ? false : { opacity: 0, y: 10, scale: .99 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={reducedMotion ? undefined : { opacity: 0, y: -6 }} transition={{ duration: .3 }}>
+                  <LivingSvg {...modelState} />
+                </motion.div>
+              </AnimatePresence>
+            </div>
             <div className="react-svg-caption"><span className="react-scene-index">{String(safeStep + 1).padStart(2,'0')}</span><div><b>{activity.title}</b><p>{activity.steps[safeStep]}</p></div></div>
           </div>
           <div className="react-sim-progress"><i style={{ width: `${progress}%` }}/></div>

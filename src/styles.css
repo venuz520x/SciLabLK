@@ -464,3 +464,6 @@ button { cursor: pointer; }
 @keyframes pm-electron-transfer{from{transform:translateX(-6px);opacity:.55}to{transform:translateX(7px);opacity:1}}
 @keyframes pm-electron-line{to{stroke-dashoffset:-16}}
 @keyframes pm-bond-pulse{from{filter:drop-shadow(0 0 1px rgba(214,255,238,.2))}to{filter:drop-shadow(0 0 7px rgba(214,255,238,.8))}}
+
+/* Framer Motion transition wrappers live inside regular CSS-variable hosts. */
+.react-svg-motion-frame,.life-svg-motion-frame{width:100%;min-width:0;display:grid;place-items:center}
