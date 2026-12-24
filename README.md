@@ -1,75 +1,52 @@
-# SciLab LK — React + TypeScript + Tailwind
+# SciLab LK — React Virtual Science Laboratory
 
-A responsive virtual science laboratory for Sri Lankan Grade 10 and Grade 11 students.
+A React + TypeScript + Tailwind virtual science laboratory for Sri Lankan Grade 10 and Grade 11 students.
 
-## Requirements
+## Native React animation conversion
 
-- Node.js 18.18+ (Node 20 LTS recommended)
-- npm 9+
+The practical workbench no longer loads Grade 10 or Grade 11 legacy HTML documents in an iframe. The original experiment-specific scenes have been moved into the React application:
 
-## Run locally
+- **Grade 10:** 50 practical activities with 5 guided SVG scene states each (250 scene states total). The original scientific scene geometry and Sinhala step descriptions are retained in TypeScript/JSON data. React owns activity selection, step state, playback, speed, progress and rendering.
+- **Grade 10 — Living characteristics:** the former multi-panel lesson has its own React/SVG studio with 14 activity models: microscope specimens, photosynthesis/food web, CO₂ and O₂ respiration models, Mimosa response and phototropism, excretion, sexual/asexual/vegetative reproduction, auxanometer growth, biological organization, movement, breathing, virus replication, and growth/development. Controls include microscope magnification, light, control setup, elapsed time, plant growth, organism selection and motion.
+- **Grade 11:** 32 practical activities, 34 setup/specimen options and 123 guided SVG scene states. The original SVG drawings are bundled as scene data and mounted by React. Specimen cutting, adding a water drop, specimen placement, cover-slip placement and microscope magnification are React-selected animation states.
+- **Motion:** Experiment-specific SVG motion is scoped in the React stylesheet (bubbles, drips, flames, stirring, waves, rays, heartbeat, breathing, cell division, chromatography/distillation flow and slide-preparation actions). Framer Motion manages scene transitions and reduced-motion preferences are respected.
+- **Lesson content:** Sinhala aims, materials, methods, observations and safety notes from Grade 10 remain available in the React workbench. Grade 11 lesson titles, apparatus notes and stage descriptions are retained.
+
+## Stack
+
+- React 18 + TypeScript
+- Vite
+- Tailwind CSS
+- Framer Motion for React transitions
+- Lucide React icons
+- Inline SVG scene engine for practical animations
+- LocalStorage for theme, language and progress
+
+## Local development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally `http://localhost:5173`).
-
 ## Production build
 
 ```bash
-npm run typecheck
 npm run build
-npm run preview
 ```
 
-## Project structure
+## GitHub Pages
 
-```text
-src/
-  App.tsx       React app shell, navigation, library, progress and lab bridge
-  data.ts       Practical library metadata extracted from the supplied edition
-  components/
-    SimulationLab.tsx  Native React/SVG model studio
-  main.tsx      React entry point
-  styles.css    Tailwind layers and SciLab LK visual system
-public/
-  art/
-    science-laboratory-hero.webp  Custom hero and subject artwork
-  labs/
-    grade10.html  Original Sinhala Grade 10 practicals and SVG simulation engine
-    grade11.html  Original Sinhala Grade 11 practicals and animated stage engine
-```
+The repository is configured for the `MitsuhaAI-Team/tes` project page. The included GitHub Actions workflow builds with `GITHUB_PAGES=true`, which sets Vite's base path to `/tes/`.
 
-## Build compatibility note
+1. Push the project root (the folder containing `package.json`) to the `main` branch.
+2. In GitHub repository Settings → Pages, set the source to **GitHub Actions**.
+3. The workflow deploys the Vite `dist/` folder automatically.
 
-- The liquid-pressure jet animation uses `strokeDashoffset` keyframes rather than animating SVG `pathLength`. This avoids the Framer Motion / TypeScript target-type conflict reported by some CI builds while preserving the moving-water effect.
+Expected URL: `https://mitsuhaai-team.github.io/tes/`
 
 ## Notes
 
-- The React app shell uses React, TypeScript, Tailwind CSS, Framer Motion and Lucide React.
-- A native React + SVG simulation studio is included in each selected practical workbench. It currently provides ten interactive model families: cell explorer, photosynthesis, cardiac circulation, wave motion, geometric optics, reaction rate, liquid pressure, distillation, atomic structure and force/motion. Each model includes play/pause, reset, speed and a science-specific parameter control.
-- The supplied Grade 10 and Grade 11 Sinhala lesson bodies and their practical-specific animation scripts are retained as same-origin lab documents below the React simulation studio. The React app opens the relevant chapter and tracks progress when students use the lab navigation.
-- Progress, theme and language preferences are saved in local storage.
-- The About page focuses on the SciLab LK learning mission and laboratory safety.
-- The project does not require a database or API key.
-- The React home page and practical cards use a compressed custom science-laboratory artwork in `public/art/science-laboratory-hero.webp`; native simulation scenes remain responsive SVG animated with Framer Motion.
-- The lab documents are intentionally served from `public/labs` so the parent React app can communicate with the embedded lab documents and preserve all original interactions.
-
-
-## Deploy to GitHub Pages
-
-This repository is configured for the project URL `https://mitsuhaai-team.github.io/tes/`.
-The GitHub Pages workflow is in `.github/workflows/deploy.yml`. It builds the app with
-`GITHUB_PAGES=true` so Vite uses `/tes/` as its base path. The original grade lab
-iframes also use Vite's `BASE_URL`, so their paths work from the repository subpath.
-
-1. Push the project root (the folder containing `package.json`) to the `main` branch.
-2. Open **Settings → Pages** in the `MitsuhaAI-Team/tes` repository.
-3. Under **Build and deployment → Source**, select **GitHub Actions**.
-4. Open the **Actions** tab and wait for **Deploy SciLab LK to GitHub Pages** to finish.
-5. Visit `https://mitsuhaai-team.github.io/tes/`.
-
-The Vite base path defaults to `/` outside the GitHub Pages workflow, so this setup
-does not change the normal Vercel deployment path.
+- No runtime iframe or separate legacy lab HTML is required. Activity state, step changes, autoplay, playback speed and SVG stage rendering are controlled by React; the original experiment drawings are bundled as local scene data.
+- Do not commit `node_modules/`, `.env` files or secrets.
+- Real laboratory work involving chemicals, glassware, blades, flames or electricity must be carried out only under teacher supervision.
