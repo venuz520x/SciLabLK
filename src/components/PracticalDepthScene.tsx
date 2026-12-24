@@ -1,7 +1,7 @@
-import type { CSSProperties, PointerEvent } from 'react';
+import { type CSSProperties, type PointerEvent } from 'react';
 import { useReducedMotion } from 'framer-motion';
 
-type DepthKind = 'labware' | 'reaction' | 'mechanics' | 'vectors' | 'friction' | 'equilibrium' | 'atomic' | 'mole' | 'bonds' | 'biology' | 'fluid' | 'waves' | 'optics' | 'separation' | 'photosynthesis' | 'physiology' | 'gas-exchange' | 'respirometer' | 'organism' | 'breathing' | 'virus' | 'development' | 'plant-response' | 'auxanometer';
+export type DepthKind = 'labware' | 'reaction' | 'mechanics' | 'vectors' | 'friction' | 'equilibrium' | 'atomic' | 'mole' | 'bonds' | 'biology' | 'fluid' | 'waves' | 'optics' | 'separation' | 'photosynthesis' | 'physiology' | 'gas-exchange' | 'respirometer' | 'organism' | 'breathing' | 'virus' | 'development' | 'plant-response' | 'auxanometer' | 'classification' | 'reproduction' | 'levels';
 type Language = 'en' | 'si';
 
 function Molecule({ atomic = false, bond = false }: { atomic?: boolean; bond?: boolean }) {
@@ -42,13 +42,14 @@ function SceneModel({ kind, variant = -1 }: { kind: DepthKind; variant?: number 
 
   if (kind === 'organism') return <div className={`depth-organism-scene organism-${variant ?? 40}`}>
     <div className="depth-organism-shadow"/>
-    {variant === 41 ? <div className="depth-euglena"><i/><b/><span/><em/></div>
+    {variant === 46 ? <div className="depth-chlamydomonas"><i/><b/><span/><em/></div>
+      : variant === 41 ? <div className="depth-euglena"><i/><b/><span/><em/></div>
       : variant === 42 ? <div className="depth-paramecium"><i/><b/><span/>{Array.from({length:16},(_,i)=><em key={i} style={{transform:`rotate(${i*22.5}deg) translateY(-54px)`}}/>)}</div>
       : variant === 43 ? <div className="depth-fish"><i/><b/><span/><em/></div>
         : variant === 44 ? <div className="depth-bird"><i/><b/><span/><em/></div>
           : variant === 45 ? <div className="depth-plant-response"><i/><b/><span/><em/></div>
             : <div className="depth-amoeba"><i/><b/><span/><em/></div>}
-    <div className="depth-model-caption">{variant === 41 ? 'EUGLENA · FLAGELLAR PROPULSION' : variant === 42 ? 'PARAMECIUM · CILIA BEAT IN SEQUENCE' : variant === 43 ? 'FISH · TAIL AND FIN MOVEMENT' : variant === 44 ? 'BIRD · WING STROKE' : variant === 45 ? 'PLANT SHOOT · DIRECTIONAL GROWTH' : 'AMOEBA · PSEUDOPODIA EXTEND AND RETRACT'}</div>
+    <div className="depth-model-caption">{variant === 46 ? 'CHLAMYDOMONAS · TWO FLAGELLA' : variant === 41 ? 'EUGLENA · FLAGELLAR PROPULSION' : variant === 42 ? 'PARAMECIUM · CILIA BEAT IN SEQUENCE' : variant === 43 ? 'FISH · TAIL AND FIN MOVEMENT' : variant === 44 ? 'BIRD · WING STROKE' : variant === 45 ? 'PLANT SHOOT · DIRECTIONAL GROWTH' : 'AMOEBA · PSEUDOPODIA EXTEND AND RETRACT'}</div>
   </div>;
 
   if (kind === 'breathing') return <div className={`depth-breathing-scene breathing-${variant ?? 46}`}>
@@ -59,6 +60,12 @@ function SceneModel({ kind, variant = -1 }: { kind: DepthKind; variant?: number 
             : <><div className="depth-human-torso"><i/><b/></div><div className="depth-human-lungs"><i/><b/><span/></div><div className="depth-diaphragm"/></>}
     <div className="depth-model-caption">{variant === 47 ? 'GILL VENTILATION · WATER FLOW' : variant === 48 ? 'BUCCAL PUMPING · FLOOR MOVEMENT' : variant === 49 ? 'THORACIC EXPANSION · AIRFLOW' : variant === 50 ? 'ABDOMINAL PUMPING · SPIRACLES' : 'INHALATION · LUNG EXPANSION · EXHALATION'}</div>
   </div>;
+
+  if (kind === 'classification') return <div className="depth-classification-scene"><div className="depth-specimen specimen-egg"><i/><b/></div><div className="depth-specimen specimen-tissue"><i/><b/><span/></div><div className="depth-specimen specimen-fossil"><i/><b/></div><div className="depth-model-caption">LIVING ORGANISM · TISSUE CONDITION · FOSSIL EVIDENCE</div></div>;
+
+  if (kind === 'reproduction') return <div className={`depth-reproduction-scene reproduction-${variant ?? 0}`}><div className="depth-gamete gamete-one"><i/></div><div className="depth-gamete gamete-two"><i/></div><div className="depth-zygote"><i/><b/></div><div className="depth-vegetative-shoot"><i/><b/><span/></div><div className="depth-model-caption">GAMETE FUSION · CELL DIVISION · NEW ORGANISM</div></div>;
+
+  if (kind === 'levels') return <div className="depth-levels-scene"><div className="depth-level-node level-cell"><i/></div><div className="depth-level-node level-tissue"><i/><b/><span/></div><div className="depth-level-node level-organ"><i/><b/></div><div className="depth-level-node level-system"><i/><b/><span/></div><div className="depth-level-node level-organism"><i/><b/><span/></div><div className="depth-model-caption">CELL → TISSUE → ORGAN → ORGAN SYSTEM → ORGANISM</div></div>;
 
   if (kind === 'virus') return <div className="depth-virus-scene"><div className="depth-host-cell"><div className="host-nucleus"/><i className="host-organelle org-a"/><i className="host-organelle org-b"/><i className="host-organelle org-c"/></div><div className="depth-virus-particle virus-a"><i/><b/></div><div className="depth-virus-particle virus-b"><i/><b/></div><div className="depth-virus-particle virus-c"><i/><b/></div><div className="depth-virus-rna"/><div className="depth-model-caption">ATTACHMENT · GENOME ENTRY · ASSEMBLY · RELEASE</div></div>;
 
@@ -100,7 +107,8 @@ function SceneModel({ kind, variant = -1 }: { kind: DepthKind; variant?: number 
   </div>;
 
   if (kind === 'waves') return <div className="depth-wave-scene">
-    <div className="depth-wave-plane"><svg className="depth-wave-mesh" viewBox="0 0 500 180" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="depthWaveFront" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#5e9bf0"/><stop offset=".48" stopColor="#a4fff0"/><stop offset="1" stopColor="#58d9c0"/></linearGradient></defs><path className="wave-mesh-back" d="M0 92 C25 15 50 15 75 92 S125 169 150 92 S200 15 225 92 S275 169 300 92 S350 15 375 92 S425 169 450 92 S485 20 500 80"/><path className="wave-mesh-mid" d="M0 92 C25 30 50 30 75 92 S125 154 150 92 S200 30 225 92 S275 154 300 92 S350 30 375 92 S425 154 450 92 S485 35 500 78"/><path className="wave-mesh-front" d="M0 92 C25 48 50 48 75 92 S125 136 150 92 S200 48 225 92 S275 136 300 92 S350 48 375 92 S425 136 450 92 S485 50 500 78"/></svg>
+    <div className="depth-wave-plane">
+      <div className="depth-wave-ribbon ribbon-back"/><div className="depth-wave-ribbon ribbon-mid"/><div className="depth-wave-ribbon ribbon-front"/>
       {Array.from({ length: 12 }, (_, i) => <i key={i} className="depth-wave-node" style={{ left: `${4 + i * 8}%`, top: `${34 + Math.sin(i * Math.PI / 2.8) * 18}px`, transform: `translateZ(${i * 2}px)`, animationDelay: `${-i*.16}s` }}/>)}</div>
     <div className="depth-wave-axis"/><div className="depth-model-caption">ENERGY PROPAGATES · MEDIUM PARTICLES OSCILLATE</div>
   </div>;
@@ -136,21 +144,26 @@ function SceneModel({ kind, variant = -1 }: { kind: DepthKind; variant?: number 
     <div className="depth-sugar-particles">{Array.from({length:5},(_,i)=><i key={i} style={{ left: `${45 + i * 7}%`, animationDelay: `${-i*.45}s` }}/>)}</div><div className="depth-model-caption">LIGHT ENERGY · CO₂ + H₂O → GLUCOSE + O₂</div>
   </div>;
 
-  return <div className={`depth-body-scene ${variant === 28 ? 'kidney-scene' : variant === 29 ? 'capillary-scene' : variant === 31 ? 'neuron-scene' : variant === 27 ? 'lung-scene' : 'heart-scene'}`}>
+  return <div className={`depth-body-scene ${variant === 28 ? 'kidney-scene' : variant === 29 ? 'capillary-scene' : variant === 31 ? 'neuron-scene' : variant === 32 ? 'skin-scene' : variant === 27 ? 'lung-scene' : 'heart-scene'}`}>
+    {variant === 32 ? <div className="depth-skin-scene"><div className="depth-skin-layers"><i/><b/><span/></div><div className="depth-sweat-gland"><i/><b/><em/></div><div className="depth-sweat-drop"/></div> : null}
     {variant === 28 ? <><div className="depth-kidney"><i/><b/><span/></div><div className="depth-vessel vessel-red"/><div className="depth-vessel vessel-blue"/><div className="depth-flow-particles"/></> : null}
-    {variant === 29 ? <div className="depth-capillary-network"><div className="depth-capillary-arteriole"/><div className="depth-capillary-venule"/><svg viewBox="0 0 360 190" role="presentation" aria-hidden="true"><defs><linearGradient id="capillaryFlow" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#f8a0a0"/><stop offset=".48" stopColor="#c95d79"/><stop offset="1" stopColor="#78c7ec"/></linearGradient></defs><g className="capillary-vessels"><path d="M22 95 C72 95 70 28 122 28 S172 95 210 95 S265 24 338 24"/><path d="M22 95 C72 95 70 65 122 65 S172 95 210 95 S265 65 338 65"/><path d="M22 95 C72 95 70 125 122 125 S172 95 210 95 S265 125 338 125"/><path d="M22 95 C72 95 70 162 122 162 S172 95 210 95 S265 162 338 162"/></g><g className="capillary-flow"><path d="M22 95 C72 95 70 28 122 28 S172 95 210 95 S265 24 338 24"/><path d="M22 95 C72 95 70 65 122 65 S172 95 210 95 S265 65 338 65"/><path d="M22 95 C72 95 70 125 122 125 S172 95 210 95 S265 125 338 125"/><path d="M22 95 C72 95 70 162 122 162 S172 95 210 95 S265 162 338 162"/></g><g className="capillary-rbc"><circle r="4"><animateMotion dur="3.8s" repeatCount="indefinite" path="M22 95 C72 95 70 28 122 28 S172 95 210 95 S265 24 338 24"/></circle><circle r="3.5"><animateMotion dur="4.3s" begin="-1.8s" repeatCount="indefinite" path="M22 95 C72 95 70 125 122 125 S172 95 210 95 S265 125 338 125"/></circle><circle r="3"><animateMotion dur="4.8s" begin="-2.4s" repeatCount="indefinite" path="M22 95 C72 95 70 162 122 162 S172 95 210 95 S265 162 338 162"/></circle></g></svg><div className="depth-capillary-label label-arteriole">ARTERIOLE</div><div className="depth-capillary-label label-capillary">CAPILLARY BED</div><div className="depth-capillary-label label-venule">VENULE</div></div> : null}
+    {variant === 29 ? <div className="depth-capillary-network"><div className="depth-capillary-arteriole"/><div className="depth-capillary-venule"/><div className="depth-capillary-branch branch-a"/><div className="depth-capillary-branch branch-b"/><div className="depth-capillary-branch branch-c"/><div className="depth-capillary-branch branch-d"/><div className="depth-capillary-cell cell-a"/><div className="depth-capillary-cell cell-b"/><div className="depth-capillary-cell cell-c"/><div className="depth-capillary-label label-arteriole">ARTERIOLE</div><div className="depth-capillary-label label-capillary">CAPILLARY BED</div><div className="depth-capillary-label label-venule">VENULE</div></div> : null}
     {variant === 31 ? <><div className="depth-neuron-soma"><i/></div><div className="depth-neuron-axon"/><div className="depth-neuron-dendrite dendrite-a"/><div className="depth-neuron-dendrite dendrite-b"/><div className="depth-neuron-signal"/></> : null}
     {variant === 27 ? <><div className="depth-lung lung-left"/><div className="depth-lung lung-right"/><div className="depth-trachea"/><div className="depth-diaphragm"/></> : null}
-    {variant !== 27 && variant !== 28 && variant !== 29 && variant !== 31 ? <><div className="depth-heart"><i/><b/></div><div className="depth-vessel vessel-red"/><div className="depth-vessel vessel-blue"/><div className="depth-flow-particles"/></> : null}
-    <div className="depth-model-caption">{variant === 28 ? 'GLOMERULAR FILTRATION · REABSORPTION' : variant === 29 ? 'ARTERIOLE → CAPILLARIES → VENULE · EXCHANGE' : variant === 31 ? 'ELECTRICAL SIGNAL PROPAGATION' : variant === 27 ? 'INHALATION · EXHALATION' : 'RHYTHMIC PUMP · BLOOD CIRCULATION'}</div>
+    {variant !== 27 && variant !== 28 && variant !== 29 && variant !== 31 && variant !== 32 ? <><div className="depth-heart"><i/><b/></div><div className="depth-vessel vessel-red"/><div className="depth-vessel vessel-blue"/><div className="depth-flow-particles"/></> : null}
+    <div className="depth-model-caption">{variant === 32 ? 'SKIN · SWEAT GLANDS · WATER AND SALT REMOVAL' : variant === 28 ? 'GLOMERULAR FILTRATION · REABSORPTION' : variant === 29 ? 'ARTERIOLE → CAPILLARIES → VENULE · EXCHANGE' : variant === 31 ? 'ELECTRICAL SIGNAL PROPAGATION' : variant === 27 ? 'INHALATION · EXHALATION' : 'RHYTHMIC PUMP · BLOOD CIRCULATION'}</div>
   </div>;
 }
 
-export default function PracticalDepthScene({ kind, active, speed, variant, lang }: { kind: DepthKind; active: boolean; speed: number; variant?: number; lang: Language }) {
+export default function PracticalDepthScene({ kind, active, speed, variant, lang, step = 0, stepCount = 1, mode = 'default', secondaryMode = 'default', energyOn = true, touched = false, progress = 0 }: {
+  kind: DepthKind; active: boolean; speed: number; variant?: number; lang: Language;
+  step?: number; stepCount?: number; mode?: string; secondaryMode?: string; energyOn?: boolean; touched?: boolean; progress?: number;
+}) {
   const reducedMotion = useReducedMotion();
-  const pause = !active || reducedMotion;
+  const pause = !active || Boolean(reducedMotion);
   const setTilt = (event: PointerEvent<HTMLDivElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
     const x = (event.clientX - bounds.left) / bounds.width - 0.5;
     const y = (event.clientY - bounds.top) / bounds.height - 0.5;
     const gain = event.pointerType === 'touch' ? 0.4 : 1;
@@ -161,17 +174,23 @@ export default function PracticalDepthScene({ kind, active, speed, variant, lang
     event.currentTarget.style.setProperty('--depth-tilt-x', '0deg');
     event.currentTarget.style.setProperty('--depth-tilt-y', '0deg');
   };
+  const safeSpeed = Number.isFinite(speed) ? Math.min(2.5, Math.max(.4, speed)) : 1;
+  const safeStep = Number.isFinite(step) ? Math.max(0, Math.floor(step)) : 0;
+  const safeStepCount = Number.isFinite(stepCount) ? Math.max(1, Math.floor(stepCount)) : 1;
+  const safeProgress = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
   const style = {
-    '--depth-cycle': `${(5.2 / Math.max(.4, speed)).toFixed(2)}s`,
-    '--depth-fast': `${(2.1 / Math.max(.4, speed)).toFixed(2)}s`,
-    '--depth-orbit': `${(3.64 / Math.max(.4, speed)).toFixed(2)}s`,
-    '--depth-pulse': `${(1.35 / Math.max(.4, speed)).toFixed(2)}s`,
-    '--depth-tilt-x': '0deg', '--depth-tilt-y': '0deg',
+    '--depth-cycle': `${(5.2 / safeSpeed).toFixed(2)}s`,
+    '--depth-fast': `${(2.1 / safeSpeed).toFixed(2)}s`,
+    '--depth-orbit': `${(3.64 / safeSpeed).toFixed(2)}s`,
+    '--depth-pulse': `${(1.35 / safeSpeed).toFixed(2)}s`,
+    '--depth-tilt-x': '0deg', '--depth-tilt-y': '0deg', '--depth-progress': safeProgress,
   } as CSSProperties;
-  return <div className={`depth-scene depth-${kind}${pause ? ' is-paused' : ''}`} style={style} onPointerMove={setTilt} onPointerLeave={resetTilt} role="img" aria-label={lang === 'si' ? 'ත්‍රිමාණ විද්‍යාත්මක සමාකරණය; මවුසය හෝ ඇඟිල්ල ගෙන ගොස් දර්ශනය කරකවන්න' : 'Interactive 3D scientific model; move a pointer or finger to change the viewing angle'}>
+  return <div className={`depth-scene depth-${kind}${pause ? ' is-paused' : ''}${touched ? ' is-touched' : ''}`} style={style}
+    data-step={safeStep} data-step-count={safeStepCount} data-progress={safeProgress.toFixed(2)} data-mode={mode} data-secondary-mode={secondaryMode} data-energy={energyOn ? 'on' : 'off'}
+    onPointerMove={setTilt} onPointerLeave={resetTilt} role="img" aria-label={lang === 'si' ? 'ත්‍රිමාණ විද්‍යාත්මක සමාකරණය; මවුසය හෝ ඇඟිල්ල ගෙන ගොස් දර්ශනය කරකවන්න' : 'Interactive 3D scientific model; move a pointer or finger to change the viewing angle'}>
     <div className="depth-scene-glow glow-a"/><div className="depth-scene-glow glow-b"/><div className="depth-stars"/>
     <div className="depth-scene-hud"><span><i/> REAL-TIME 3D MODEL</span><span>{lang === 'si' ? 'දර්ශනය කරකවන්න' : 'POINTER TO ORBIT'}</span></div>
     <div className="depth-world"><div className="depth-world-floor"/><div className="depth-world-backlight"/><div className="depth-world-object"><SceneModel kind={kind} variant={variant}/></div></div>
-    <div className="depth-scene-footer"><span>SCILAB / {kind.toUpperCase()}</span><span>{speed.toFixed(1)}×</span></div>
+    <div className="depth-scene-footer"><span>SCILAB / {kind.toUpperCase()}</span><span>{safeSpeed.toFixed(1)}×</span></div>
   </div>;
 }

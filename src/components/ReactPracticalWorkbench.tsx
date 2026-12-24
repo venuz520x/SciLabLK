@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useMemo, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { Activity, ArrowLeft, ArrowRight, Check, Gauge, Pause, Play, RotateCcw, ShieldAlert, Sparkles, StepForward } from 'lucide-react';
 import type { Practical } from '../data';
 import grade10ActivitiesRaw from '../data/grade10Activities.json';
 import grade11ActivitiesRaw from '../data/grade11Activities.json';
-import { getGrade10Scene } from './grade10SceneEngine';
 import Grade10LivingCharacteristicsStudio from './Grade10LivingCharacteristicsStudio';
 import PracticalMotionPanel from './PracticalMotionPanel';
 
@@ -13,7 +12,7 @@ type Grade10Activity = {
   id: string; lesson: number; title: string; aim: string; materials: string; procedure: string;
   observation: string; safety: string; icon: string; steps: string[];
 };
-type Grade11Step = { description: string; svg: string; action: string | null; buttonLabel: string };
+type Grade11Step = { description: string; action: string | null; buttonLabel: string };
 type Grade11Option = { label: string; steps: Grade11Step[] };
 type Grade11Activity = { id: number; title: string; need: string; options: Grade11Option[] };
 const grade10Activities = grade10ActivitiesRaw as Grade10Activity[];
@@ -21,22 +20,22 @@ const grade11Activities = grade11ActivitiesRaw as Grade11Activity[];
 
 const labels = {
   en: {
-    kicker: 'REACT-NATIVE PRACTICAL ENGINE', activity: 'Experiment', step: 'Step', of: 'of',
+    kicker: 'INTERACTIVE 3D PRACTICAL ENGINE', activity: 'Experiment', step: 'Step', of: 'of',
     previous: 'Previous', next: 'Next step', play: 'Play steps', pause: 'Pause', reset: 'Reset',
     speed: 'Playback speed', motionPause: 'Pause live motion', motionResume: 'Resume live motion', materials: 'Apparatus & materials', procedure: 'Method',
     aim: 'Aim', observation: 'Expected observation', safety: 'Safety', choose: 'Choose an activity',
     option: 'Specimen / setup', notes: 'My observation notes', notesHint: 'Write your observations and conclusion here…',
-    autoplay: 'Auto sequence', live: 'LIVE SVG SIMULATION', completed: 'Sequence complete',
+    autoplay: 'Auto sequence', live: 'LIVE 3D SIMULATION', completed: 'Sequence complete',
     note: 'Scientific diagrams are simplified learning models. Follow teacher supervision for real laboratory work.',
     zoom: 'Use the step controls to inspect each stage of the experiment.',
   },
   si: {
-    kicker: 'REACT මඟින් ක්‍රියාත්මක ප්‍රායෝගික එන්ජිම', activity: 'ක්‍රියාකාරකම', step: 'පියවර', of: 'න්',
+    kicker: 'අන්තර්ක්‍රියාකාරී 3D ප්‍රායෝගික එන්ජිම', activity: 'ක්‍රියාකාරකම', step: 'පියවර', of: 'න්',
     previous: 'පෙර පියවර', next: 'ඊළඟ පියවර', play: 'ධාවනය', pause: 'නවතන්න', reset: 'නැවත අරඹන්න',
     speed: 'ධාවන වේගය', motionPause: 'සජීවී චලනය නවතන්න', motionResume: 'සජීවී චලනය අරඹන්න', materials: 'අවශ්‍ය ද්‍රව්‍ය', procedure: 'ක්‍රමය',
     aim: 'අරමුණ', observation: 'අපේක්ෂිත නිරීක්ෂණය', safety: 'ආරක්ෂාව', choose: 'ක්‍රියාකාරකමක් තෝරන්න',
     option: 'නියැදිය / සැකසුම', notes: 'මගේ නිරීක්ෂණ සටහන්', notesHint: 'ඔබගේ නිරීක්ෂණ සහ නිගමනය මෙහි සටහන් කරන්න…',
-    autoplay: 'ස්වයංක්‍රීය අදියර', live: 'සජීවී SVG සමාකරණය', completed: 'අදියර සම්පූර්ණයි',
+    autoplay: 'ස්වයංක්‍රීය අදියර', live: 'සජීවී 3D සමාකරණය', completed: 'අදියර සම්පූර්ණයි',
     note: 'මෙම රූප සටහන් ඉගෙනුම් ආකෘති වේ. සැබෑ පරීක්ෂණ ගුරුවරයෙකුගේ අධීක්ෂණයෙන් පමණක් සිදු කරන්න.',
     zoom: 'පරීක්ෂණයේ සෑම අදියරක්ම පියවර පාලක භාවිතයෙන් නිරීක්ෂණය කරන්න.',
   },
@@ -45,15 +44,6 @@ const labels = {
 function numberFromId(id: string) {
   const match = id.match(/g10-(\d+)/);
   return match ? Number(match[1]) : 1;
-}
-
-function SvgStage({ grade, markup, action, stepKey }: { grade: 10 | 11; markup: string; action?: string | null; stepKey: string }) {
-  if (grade === 10) {
-    return <div key={stepKey} className="react-lab-svg-host g10-react-art" dangerouslySetInnerHTML={{ __html: markup }} />;
-  }
-  return (
-    <svg key={stepKey} className={`react-lab-svg g11-react-art g11-action-${action || 'still'}`} viewBox="0 0 400 300" role="img" aria-label="විද්‍යාත්මක සමාකරණය" dangerouslySetInnerHTML={{ __html: markup }} />
-  );
 }
 
 export default function ReactPracticalWorkbench(props: { item: Practical; lang: Language }) {
@@ -95,12 +85,6 @@ function StandardPracticalWorkbench({ item, lang }: { item: Practical; lang: Lan
   const stepCount = steps.length;
   const safeStep = Math.min(stepIndex, Math.max(0, stepCount - 1));
   const currentStepText = steps[safeStep] ?? '';
-  const svgMarkup = useMemo(() => {
-    if (active10) return getGrade10Scene(active10.id, safeStep);
-    if (!currentOption?.steps[safeStep]) return '';
-    return currentOption.steps[safeStep].svg;
-  }, [active10, currentOption, safeStep]);
-  const currentAction = active11?.options[optionIndex]?.steps[safeStep]?.action ?? null;
   const progress = stepCount ? ((safeStep + 1) / stepCount) * 100 : 0;
 
   useEffect(() => {
@@ -175,18 +159,7 @@ function StandardPracticalWorkbench({ item, lang }: { item: Practical; lang: Lan
         </aside>
 
         <section className="react-simulation-column">
-          <div className="react-svg-stage-shell">
-            <div className="react-svg-stage-top"><span>SCILAB / {item.grade === 10 ? 'G10' : 'G11'} / SVG ENGINE</span><span>{t.step} {safeStep + 1} {t.of} {stepCount}</span></div>
-            <div className={`react-svg-scene${motionActive && !prefersReducedMotion ? '' : ' motion-paused'}`} data-speed={String(speed)} style={{ '--motion-speed': speed } as CSSProperties}>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div key={`${activeId}-${optionIndex}-${safeStep}`} className="react-svg-motion-frame" initial={prefersReducedMotion ? false : { opacity: 0, y: 9, scale: .992 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={prefersReducedMotion ? undefined : { opacity: 0, y: -5 }} transition={{ duration: .28 }}>
-                  <SvgStage grade={item.grade} markup={svgMarkup} action={currentAction} stepKey={`${activeId}-${optionIndex}-${safeStep}`} />
-                </motion.div>
-              </AnimatePresence>
-            </div>
-            <div className="react-svg-caption"><span className="react-scene-index">{String(safeStep + 1).padStart(2, '0')}</span><p>{currentStepText}</p></div>
-          </div>
-          <PracticalMotionPanel grade={item.grade} lessonId={item.id} activityId={active10?.id ?? active11?.id} lang={lang} active={motionActive} speed={speed} />
+          <PracticalMotionPanel grade={item.grade} lessonId={item.id} activityId={active10?.id ?? active11?.id} lang={lang} active={motionActive} speed={speed} step={safeStep} stepCount={stepCount} stepText={currentStepText} />
           <div className="react-sim-progress"><i style={{ width: `${progress}%` }}/></div>
           <div className="react-sim-controls">
             <div className="react-step-buttons">
