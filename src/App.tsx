@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Activity, ArrowDownRight, ArrowRight, Atom, Beaker, Check,
-  CircleHelp, FlaskConical, Github, Layers3, Leaf,
+  CircleHelp, FlaskConical, Layers3, Leaf,
   Menu, Microscope, Moon, RotateCcw, Search, ShieldCheck, Sparkles,
   Sun, Waves, X, Zap,
 } from 'lucide-react';
@@ -86,6 +86,7 @@ function loadStarted(): string[] {
 function cn(...parts: Array<string | false | null | undefined>) { return parts.filter(Boolean).join(' '); }
 
 function HeroArtwork() {
+  const artSrc = `${import.meta.env.BASE_URL}art/science-laboratory-hero.webp`;
   return (
     <div className="hero-art" aria-hidden="true">
       <div className="art-halo" />
@@ -93,41 +94,10 @@ function HeroArtwork() {
       <div className="art-orbit orbit-two"><span /><span /></div>
       <div className="art-orbit orbit-three"><span /></div>
       <div className="art-particle particle-a" /><div className="art-particle particle-b" /><div className="art-particle particle-c" />
-      <svg className="lab-art-svg" viewBox="0 0 560 500" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="glass" x1=".1" y1="0" x2=".9" y2="1"><stop stopColor="#E8FFFC" stopOpacity=".92"/><stop offset=".38" stopColor="#76D9D0" stopOpacity=".25"/><stop offset="1" stopColor="#49AEBF" stopOpacity=".08"/></linearGradient>
-          <linearGradient id="liquid" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#4FF5C7"/><stop offset="1" stopColor="#3C9FFF"/></linearGradient>
-          <linearGradient id="glassStroke" x1=".1" y1="0" x2=".9" y2="1"><stop stopColor="#D5FFF9"/><stop offset=".55" stopColor="#59DBD0"/><stop offset="1" stopColor="#5D9CEB"/></linearGradient>
-          <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-          <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
-        </defs>
-        <ellipse cx="284" cy="430" rx="175" ry="27" fill="#27D6C2" opacity=".18" filter="url(#soft)"/>
-        <g className="art-molecule" transform="translate(384 105)">
-          <path d="M0 0L-55 42L-4 89L54 39L0 0Z" stroke="#74F0DC" strokeOpacity=".55" strokeWidth="2" strokeDasharray="5 7"/>
-          <circle cx="0" cy="0" r="15" fill="#B9FFF4"/><circle cx="-55" cy="42" r="11" fill="#55DCE1"/><circle cx="-4" cy="89" r="13" fill="#70BFFF"/><circle cx="54" cy="39" r="10" fill="#C0A7FF"/>
-          <circle cx="0" cy="0" r="27" stroke="#A6FFF1" strokeOpacity=".35"/>
-        </g>
-        <g className="art-flask" transform="translate(146 92)">
-          <path d="M66 8H118M80 8V132L28 242C20 259 32 278 53 278H172C193 278 205 259 197 242L145 132V8" fill="url(#glass)" stroke="url(#glassStroke)" strokeWidth="4"/>
-          <path d="M58 212C87 198 137 228 170 207L197 244C204 260 193 275 174 275H53C35 275 24 260 31 244L45 216C49 215 53 214 58 212Z" fill="url(#liquid)" opacity=".72"/>
-          <path d="M40 230C74 211 124 242 183 219" stroke="#B8FFF0" strokeWidth="3" strokeLinecap="round" opacity=".8"/>
-          <path d="M96 32V129" stroke="white" strokeOpacity=".44" strokeWidth="5" strokeLinecap="round"/>
-          <path d="M128 147L173 235" stroke="white" strokeOpacity=".2" strokeWidth="3" strokeLinecap="round"/>
-          <g className="art-bubbles" fill="#D7FFF7"><circle cx="83" cy="208" r="5"/><circle cx="121" cy="190" r="4"/><circle cx="105" cy="230" r="3"/><circle cx="143" cy="219" r="6"/></g>
-          <path d="M29 278H196" stroke="#76F1DC" strokeWidth="4" strokeLinecap="round" opacity=".5"/>
-        </g>
-        <g className="art-testtube" transform="translate(360 218) rotate(15)">
-          <path d="M26 4H94M35 4V156C35 184 83 184 83 156V4" fill="url(#glass)" stroke="url(#glassStroke)" strokeWidth="3.5"/>
-          <path d="M36 120H82V157C82 181 36 181 36 157V120Z" fill="url(#liquid)" opacity=".75"/>
-          <path d="M48 18V91" stroke="white" strokeWidth="4" opacity=".48" strokeLinecap="round"/>
-          <circle cx="58" cy="139" r="4" fill="#E0FFF8"/><circle cx="70" cy="151" r="3" fill="#E0FFF8"/>
-        </g>
-        <g className="art-flame" transform="translate(82 287)">
-          <path d="M32 72C-2 45 23 22 40 0C43 24 66 29 61 51C77 36 77 22 76 16C111 55 85 99 51 102C17 105 -4 87 4 63C9 47 19 41 24 35C22 51 25 61 32 72Z" fill="#FFB66B" opacity=".88"/>
-          <path d="M42 82C24 68 44 52 52 39C53 55 68 58 63 75C61 91 46 96 42 82Z" fill="#FFF2BA"/>
-        </g>
-        <g opacity=".9" filter="url(#glow)"><circle cx="287" cy="365" r="4" fill="#B5FFF2"/><circle cx="324" cy="327" r="3" fill="#75DEFF"/><circle cx="226" cy="310" r="3" fill="#A5FFF3"/><circle cx="442" cy="292" r="3" fill="#D4BBFF"/></g>
-      </svg>
+      <div className="hero-art-image-frame">
+        <img className="hero-science-image" src={artSrc} alt="" fetchPriority="high" />
+        <div className="hero-art-vignette" />
+      </div>
       <div className="art-caption"><span className="live-dot" /> VISUAL LAB / 01 <b>SIMULATION ACTIVE</b></div>
       <div className="art-label label-top"><Atom size={15}/> MOLECULAR STRUCTURE</div>
       <div className="art-label label-bottom"><Waves size={15}/> FLUID DYNAMICS</div>
@@ -239,6 +209,34 @@ function App() {
         #nav button:hover,#pick button:hover,#next:hover,#re:hover{transform:translateY(-2px)!important}
         @media(max-width:800px){#site-layout{grid-template-columns:1fr!important;padding:10px!important}.app{grid-template-columns:1fr!important}.app>aside{max-height:240px!important;overflow:auto!important}}
         @media(prefers-reduced-motion:no-preference){.g10-sim-stage:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.18) 49%,transparent 62%);transform:translateX(-120%);animation:scilabLabSheen 8s ease-in-out infinite}@keyframes scilabLabSheen{0%,70%,100%{transform:translateX(-120%)}82%{transform:translateX(120%)}}}
+        /* Extra illustration depth for both original interactive lab engines */
+        #grade10-practical-complete .g10-sim-illustration{isolation:isolate!important;background:radial-gradient(ellipse at 50% 42%,rgba(86,218,200,.2),transparent 61%),linear-gradient(145deg,#eaf5f5,#e7f0f8 58%,#eef8f1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -22px 45px rgba(50,134,150,.08),0 10px 24px rgba(17,71,80,.08)!important}
+        #grade10-practical-complete .g10-sim-illustration:after{content:'';position:absolute;z-index:3;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 28%,rgba(255,255,255,.48) 49%,transparent 66%);transform:translateX(-130%);animation:scilabIllustrationSheen 7.5s ease-in-out infinite}
+        #grade10-practical-complete .g10-sim-illustration svg{position:relative;z-index:1;filter:drop-shadow(0 8px 13px rgba(28,111,126,.13));animation:scilabStepReveal .42s cubic-bezier(.2,.75,.25,1) both}
+        #grade10-practical-complete .g10-sim-head{align-items:center!important}
+        #grade10-practical-complete .g10-sim-count{border-radius:999px!important;padding:6px 10px!important;background:linear-gradient(135deg,#e4f6f1,#e8f2fc)!important;box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(34,105,112,.08)!important}
+        #grade10-practical-complete .g10-sim-progress{height:6px!important;border-radius:999px!important;overflow:hidden!important;background:rgba(66,139,143,.12)!important}
+        #grade10-practical-complete .g10-sim-progress i{border-radius:inherit!important;background:linear-gradient(90deg,#23b89e,#64c9ed,#9d8af0)!important;box-shadow:0 0 12px rgba(49,187,172,.3)!important}
+        #grade10-practical-complete .g10-sim-controls button{border-radius:11px!important;min-height:38px!important;box-shadow:0 5px 13px rgba(28,76,83,.07)!important}
+        #grade10-practical-complete .g10-sim-controls .g10-sim-auto[aria-pressed=true]{box-shadow:0 0 0 3px rgba(231,169,104,.13),0 6px 16px rgba(28,76,83,.08)!important}
+        #s .stage-bg .network path{animation-duration:10s!important;stroke-width:1.5!important;opacity:.3!important}
+        #s .stage-bg .network-nodes circle{filter:drop-shadow(0 0 6px rgba(44,174,171,.55))!important}
+        #s .stage-bg .ambient{filter:drop-shadow(0 0 10px rgba(49,181,166,.2))!important}
+        #s .stage-bg .benchline{stroke:rgba(57,147,151,.34)!important;stroke-width:1.8!important}
+        #s{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -30px 60px rgba(35,132,140,.09),0 16px 34px rgba(18,67,77,.12)!important}
+        @keyframes scilabIllustrationSheen{0%,70%,100%{transform:translateX(-130%)}82%{transform:translateX(130%)}}
+        @keyframes scilabStepReveal{from{opacity:0;transform:translateY(7px) scale(.985);filter:blur(2px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+        @media(prefers-reduced-motion:reduce){#grade10-practical-complete .g10-sim-illustration:after,#grade10-practical-complete .g10-sim-illustration svg{animation:none!important}}
+        :root[data-theme=dark] body{background:radial-gradient(ellipse at 76% 4%,rgba(42,162,157,.16),transparent 36%),linear-gradient(145deg,#071b22,#0b2631 58%,#071923)!important;color:#eaf8f6!important}
+        :root[data-theme=dark] .app>aside{background:linear-gradient(155deg,#102d37,#123d47 68%,#154b53)!important;border-color:rgba(115,220,209,.18)!important}
+        :root[data-theme=dark] .app section{background:linear-gradient(145deg,#102b35,#0d2530 64%,#112f38)!important;border-color:rgba(109,214,206,.16)!important;box-shadow:0 18px 48px rgba(0,0,0,.24)!important}
+        :root[data-theme=dark] #title{color:#d9f7f1!important;background:linear-gradient(transparent 68%,rgba(64,204,181,.16) 68%)!important}
+        :root[data-theme=dark] #need{color:#a1bfc4!important}
+        :root[data-theme=dark] #s{background:radial-gradient(circle at 50% 22%,#174452,#0a2633 66%,#071b25)!important;border-color:rgba(110,219,214,.22)!important}
+        :root[data-theme=dark] #say{color:#c6e4e1!important;background:linear-gradient(105deg,rgba(17,58,65,.9),rgba(17,48,62,.9))!important;border-color:rgba(91,195,183,.2)!important}
+        :root[data-theme=dark] #bar{background:#173943!important}
+        :root[data-theme=dark] #row button,:root[data-theme=dark] #next,:root[data-theme=dark] #re{background:linear-gradient(180deg,#173c46,#102f39)!important;color:#d5efec!important;border-color:rgba(109,214,206,.2)!important}
+        :root[data-theme=dark] #next{background:linear-gradient(135deg,#0b8e80,#22b49e)!important;color:#041f24!important}
       `;
       doc.head?.appendChild(style);
     }
@@ -446,29 +444,6 @@ function App() {
             <motion.div key="about" className="page-stack inner-page" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: .3 }}>
               <PageHeading kicker="ABOUT SCILAB LK" title={t.aboutTitle} description={t.aboutCopy} />
               <div className="about-grid"><div className="about-feature"><div className="about-feature-icon"><Microscope size={28}/></div><span className="section-kicker">OUR PURPOSE</span><h2>{t.mission}</h2><p>{t.missionCopy}</p><div className="about-decoration"><Atom size={150}/></div></div><div className="about-safety"><div className="about-feature-icon safety"><ShieldCheck size={25}/></div><span className="section-kicker">SAFE LEARNING</span><h2>{t.safety}</h2><p>{t.safetyCopy}</p><div className="about-safety-rule"><Check size={16}/> Simulations are for learning, not a replacement for supervised experiments.</div></div></div>
-              <section className="developer-section" aria-labelledby="developer-heading">
-                <div className="developer-section-heading">
-                  <span className="section-kicker">THE DEVELOPER</span>
-                  <p>{lang === 'si' ? 'SciLab LK සංවර්ධනය කළේ' : 'Designed and developed by'}</p>
-                </div>
-                <motion.div className="developer-card" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .25 }} transition={{ duration: .55, ease: 'easeOut' }}>
-                  <div className="developer-photo-wrap">
-                    <img className="developer-photo" src={`${import.meta.env.BASE_URL}team/yasiru-r-wijewardhana.webp`} alt="Yasiru R. Wijewardhana" loading="lazy" />
-                    <span className="developer-photo-status" aria-label="Developer profile" />
-                  </div>
-                  <div className="developer-info">
-                    <span className="developer-role"><span /> DEVELOPER</span>
-                    <h2 id="developer-heading">Yasiru R. Wijewardhana</h2>
-                    <p>{lang === 'si' ? 'SciLab LK වෙබ් අඩවියේ සංවර්ධක' : 'Developer of SciLab LK'}</p>
-                  </div>
-                  <a className="developer-github" href="https://github.com/venus520x" target="_blank" rel="noopener noreferrer" aria-label="Visit Yasiru R. Wijewardhana on GitHub">
-                    <Github size={19}/>
-                    <span><small>GITHUB</small><strong>@venus520x</strong></span>
-                    <ArrowDownRight className="developer-github-arrow" size={17}/>
-                  </a>
-                  <div className="developer-card-glow" aria-hidden="true" />
-                </motion.div>
-              </section>
               <footer className="site-footer"><span>© 2026 SCILAB LK</span><span>SCIENCE / EXPLORED <i>✳</i></span></footer>
             </motion.div>
           )}
@@ -488,7 +463,10 @@ function GradeCard({ grade, title, description, count, activities, completed, on
   return (
     <motion.button whileHover={{ y: -5 }} whileTap={{ scale: .99 }} className={cn('grade-card', isTen ? 'grade-ten' : 'grade-eleven')} onClick={onClick}>
       <div className="grade-card-top"><span>LEARNING SPACE / 0{isTen ? '1' : '2'}</span><span className="grade-card-arrow"><ArrowDownRight size={19}/></span></div>
-      <div className="grade-card-art">{isTen ? <><Beaker size={70}/><span className="grade-art-orbit"/><i/><b/></> : <><Atom size={75}/><span className="grade-art-orbit"/><i/><b/></>}</div>
+      <div className={cn('grade-card-art', isTen ? 'grade-art-ten' : 'grade-art-eleven')}>
+        <img src={`${import.meta.env.BASE_URL}art/science-laboratory-hero.webp`} alt="" loading="lazy" />
+        <span className="grade-art-orbit"/><i/><b/>
+      </div>
       <div className="grade-card-copy"><div className="grade-tag">GRADE {grade} <span>·</span> SCIENCE</div><h3>{title}</h3><p>{description}</p><div className="grade-card-footer"><span><b>{count}</b> modules <i>·</i> <b>{activities}</b> activities</span><span>{completed}/{count} explored</span></div><div className="grade-mini-track"><i style={{ width: `${count ? completed / count * 100 : 0}%` }}/></div></div>
     </motion.button>
   );
@@ -500,6 +478,10 @@ function PracticalCard({ item, started, index, onOpen, lang }: { item: Practical
   return (
     <motion.article className={cn('practical-card', tone)} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .3, delay: Math.min(index * .018, .22) }}>
       <div className="practical-card-top"><span className="grade-pill">GRADE {item.grade}</span><span className={cn('subject-pill', tone)}><Icon size={12}/>{item.subject}</span></div>
+      <div className={cn('practical-card-art', `art-${tone}`)}>
+        <img src={`${import.meta.env.BASE_URL}art/science-laboratory-hero.webp`} alt="" loading="lazy" />
+        <span className="practical-art-glow" />
+      </div>
       <div className="practical-card-symbol"><Icon size={25}/><span className="symbol-ring"/></div>
       <h3 lang="si">{item.title}</h3><p className="practical-english">{item.english}</p>
       <div className="practical-card-foot"><span>{lang === 'si' ? `ක්‍රියාකාරකම් ${item.count}` : `${item.count} guided activities`}</span>{started && <span className="explored-indicator"><Check size={12}/>{lang === 'si' ? copy.si.explored : copy.en.explored}</span>}</div>

@@ -1,5 +1,5 @@
 import { useMemo, useState, type CSSProperties } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Activity, Gauge, Pause, Play, RotateCcw, Sparkles, ZoomIn } from 'lucide-react';
 import type { Practical } from '../data';
 
@@ -37,13 +37,18 @@ function sceneFor(item: Practical | null): SceneKind {
   return 'mechanics';
 }
 
-function WavePath({ frequency, amplitude = 58, phase = 0 }: { frequency: number; amplitude?: number; phase?: number }) {
+function WavePath({ frequency, amplitude = 58, phase = 0, running, speed }: { frequency: number; amplitude?: number; phase?: number; running: boolean; speed: number }) {
   const points = Array.from({ length: 181 }, (_, index) => {
     const x = 80 + index * 4.35;
     const y = 236 - Math.sin((index / 180) * Math.PI * 2 * frequency + phase) * amplitude;
     return `${index === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
   }).join(' ');
-  return <path d={points} fill="none" stroke="url(#simWave)" strokeWidth="5" strokeLinecap="round" />;
+  return <g>
+    <path d={points} fill="none" stroke="url(#simWave)" strokeWidth="13" strokeLinecap="round" opacity=".13" filter="url(#simGlow)" />
+    <motion.path d={points} fill="none" stroke="url(#simWave)" strokeWidth="4.5" strokeLinecap="round" strokeDasharray="13 10"
+      animate={running ? { strokeDashoffset: [0, -46] } : { strokeDashoffset: 0 }}
+      transition={{ duration: Math.max(.65, 2.8 / (frequency * speed)), repeat: running ? Infinity : 0, ease: 'linear' }} />
+  </g>;
 }
 
 function CellScene({ value, running, speed }: { value: number; running: boolean; speed: number }) {
@@ -71,7 +76,7 @@ function PhotosynthesisScene({ value, running, speed }: { value: number; running
     <path d="M 475 300 C 400 278 366 231 332 202 M 475 264 C 548 240 579 188 618 160 M 474 340 C 545 325 590 302 650 265" stroke="#69d49c" strokeWidth="8" strokeLinecap="round" fill="none" />
     {[[385,237,-28],[558,200,22],[600,294,18],[410,300,-10],[635,153,22]].map(([x,y,rot], i) => <motion.path key={i} d={`M ${x} ${y} q ${-28} ${-55} ${-83} ${-24} q ${10} 48 83 24Z`} transform={`rotate(${rot} ${x} ${y})`} fill={i % 2 ? '#75d89e' : '#43b985'} stroke="#b1ffd1" strokeWidth="2" animate={running ? { scale: [1, 1.04, 1] } : { scale: 1 }} transition={{ duration: (3 + i * .3) / speed, repeat: running ? Infinity : 0 }} />)}
     <path d="M 295 418 H 655" stroke="#6dd4b3" strokeOpacity=".45" strokeWidth="4" strokeLinecap="round" />
-    {Array.from({ length: 9 }, (_, i) => <motion.g key={i} initial={false} animate={running ? { y: [0, -175 - (i % 3) * 25], opacity: [0, .9, 0] } : { y: 0, opacity: .28 }} transition={{ duration: (3 + (i % 4) * .7) / speed, repeat: running ? Infinity : 0, delay: i * .35 }}>
+    {Array.from({ length: 9 }, (_, i) => <motion.g key={i} initial={false} animate={running ? { y: [0, -175 - (i % 3) * 25], opacity: [0, .9, 0] } : { y: 0, opacity: .28 }} transition={{ duration: (5.1 - value * .035 + (i % 4) * .22) / speed, repeat: running ? Infinity : 0, delay: i * .28, ease: 'easeOut' }}>
       <circle cx={680 + (i % 3) * 45} cy={390 - (i % 4) * 12} r={5 + (i % 3)} fill="#9beaff" stroke="#e0fbff" strokeWidth="1.5" />
     </motion.g>)}
     <g fill="#d7fff0" fontSize="15" fontWeight="700"><text x="250" y="92">LIGHT</text><text x="692" y="114">O₂</text><text x="300" y="375">CO₂</text></g>
@@ -85,6 +90,9 @@ function HeartScene({ value, running, speed }: { value: number; running: boolean
     <path d="M 270 110 C 220 65 145 110 170 180 C 194 250 330 342 480 415 C 628 335 760 228 776 170 C 796 92 702 64 646 114 C 590 160 530 180 480 222 C 430 178 330 159 270 110Z" fill="url(#simHeart)" stroke="#ff9eaf" strokeWidth="5" />
     <motion.path d="M 480 220 C 445 174 400 160 348 151 M 480 220 C 520 175 565 160 613 145" stroke="#ffd5dc" strokeWidth="18" strokeLinecap="round" fill="none" animate={running ? { scaleY: [1, .96, 1] } : { scaleY: 1 }} transition={{ duration: beatDuration, repeat: running ? Infinity : 0 }} />
     <path d="M 480 218 C 470 150 450 95 420 65 M 480 218 C 500 140 530 92 566 65" stroke="#ff718d" strokeWidth="22" strokeLinecap="round" fill="none" />
+    <motion.path d="M 480 210 C 458 174 430 157 388 150 M 480 210 C 504 174 536 155 576 145" fill="none" stroke="#fff2f4" strokeWidth="4" strokeLinecap="round" strokeDasharray="5 16" opacity=".82"
+      animate={running ? { strokeDashoffset: [0, -42] } : { strokeDashoffset: 0 }}
+      transition={{ duration: beatDuration * 1.8, repeat: running ? Infinity : 0, ease: 'linear' }} />
     <motion.g animate={running ? { scale: [1, 1.07, 1, 1] } : { scale: 1 }} transition={{ duration: beatDuration, repeat: running ? Infinity : 0, times: [0, .18, .36, 1], ease: 'easeInOut' }} style={{ transformOrigin: '480px 238px' }}>
       <path d="M 270 110 C 220 65 145 110 170 180 C 194 250 330 342 480 415 C 628 335 760 228 776 170 C 796 92 702 64 646 114 C 590 160 530 180 480 222 C 430 178 330 159 270 110Z" fill="url(#simHeart)" stroke="#ffb0bd" strokeWidth="5" />
       <path d="M 480 222 C 442 176 400 160 349 151 M 480 222 C 520 176 564 160 613 145" stroke="#ffe0e4" strokeWidth="15" strokeLinecap="round" fill="none" />
@@ -99,9 +107,14 @@ function WavesScene({ value, running, speed }: { value: number; running: boolean
   return <g>
     <path d="M 78 236 H 862" stroke="#9dbfc9" strokeOpacity=".35" strokeWidth="2" strokeDasharray="5 9" />
     <path d="M 78 130 V 350 M 862 130 V 350" stroke="#9dbfc9" strokeOpacity=".2" strokeWidth="2" />
-    <WavePath frequency={value} phase={phase} />
-    <WavePath frequency={value} amplitude={22} phase={phase + Math.PI / 2} />
-    {Array.from({ length: 15 }, (_, i) => <motion.circle key={i} cx={100 + i * 53} cy="236" r="7" fill="#b9fff0" stroke="#39d9c2" strokeWidth="2" animate={running ? { cy: [236 - Math.sin(i * .52) * 50, 236 + Math.sin(i * .52) * 50, 236 - Math.sin(i * .52) * 50] } : { cy: 236 - Math.sin(i * .52) * 50 }} transition={{ duration: 2.5 / speed, repeat: running ? Infinity : 0, ease: 'easeInOut', delay: i * .035 }} />)}
+    <WavePath frequency={value} phase={phase} running={running} speed={speed} />
+    <WavePath frequency={value} amplitude={22} phase={phase + Math.PI / 2} running={running} speed={speed} />
+    {Array.from({ length: 15 }, (_, i) => {
+      const displacement = Math.sin((i / 14) * Math.PI * 2 * value) * 50;
+      return <motion.circle key={i} cx={100 + i * 53} cy="236" r="7" fill="#b9fff0" stroke="#39d9c2" strokeWidth="2" filter="url(#simGlow)"
+        animate={running ? { cy: [236 - displacement, 236 + displacement, 236 - displacement] } : { cy: 236 - displacement }}
+        transition={{ duration: Math.max(.65, 2.8 / (value * speed)), repeat: running ? Infinity : 0, ease: 'easeInOut', delay: i * .028 }} />;
+    })}
     <g fill="#c4e5ef" fontSize="14"><text x="90" y="390">REST POSITION</text><text x="715" y="390">DIRECTION →</text></g>
   </g>;
 }
@@ -123,6 +136,7 @@ function OpticsScene({ value, running, speed }: { value: number; running: boolea
     <path d="M 470 240 L 470 60" stroke="#9ec5d8" strokeOpacity=".2" strokeWidth="1" />
     <text x="100" y="90" fill="#ffdc9d" fontSize="16" fontWeight="700">INCIDENT RAY</text><text x="620" y="90" fill="#9be9ff" fontSize="16" fontWeight="700">REFLECTED RAY</text>
     <text x="490" y="267" fill="#e5f6ff" fontSize="13">NORMAL</text>
+    <text x="100" y="122" fill="#ffd88d" fontSize="13">ANGLE = {Math.round(value)}°</text>
   </g>;
 }
 
@@ -135,6 +149,7 @@ function ReactionScene({ value, running, speed }: { value: number; running: bool
       <path d="M 74 0 H 176 M 92 0 V 105 L 24 278 Q 15 310 52 310 H 198 Q 235 310 226 278 L 158 105 V 0" fill="url(#simGlass)" stroke="#c5fff4" strokeWidth="4" />
       <path d="M 52 222 Q 119 204 198 222 L 225 282 Q 232 305 199 305 H 52 Q 20 305 28 282Z" fill={liquid} fillOpacity=".64" />
       <path d="M 33 230 Q 105 210 214 230" stroke="#e9fff9" strokeOpacity=".78" strokeWidth="3" fill="none" />
+      <path d="M 46 35 V 115 M 56 18 V 75" stroke="#f4fffd" strokeOpacity=".42" strokeWidth="5" strokeLinecap="round" />
       {Array.from({ length: bubbleCount }, (_, i) => <motion.circle key={i} cx={52 + (i * 27) % 144} cy={260 + (i % 3) * 15} r={4 + (i % 3) * 2} fill="#e4fff8" opacity=".85" animate={running ? { cy: [270 + (i % 3) * 13, 150 + (i % 4) * 20], opacity: [.1, .95, .1] } : { opacity: .26 }} transition={{ duration: (2.8 - value / 75) / speed, delay: i * .16, repeat: running ? Infinity : 0 }} />)}
     </g>
     <g transform="translate(610 110)">
@@ -166,7 +181,8 @@ function PressureScene({ value, running, speed }: { value: number; running: bool
 }
 
 function DistillationScene({ value, running, speed }: { value: number; running: boolean; speed: number }) {
-  const vapourOpacity = .35 + value / 150;
+  const vapourOpacity = .28 + value / 135;
+  const vapourDuration = Math.max(1.25, 4.5 - value * .032) / speed;
   return <g>
     <path d="M 160 390 H 790" stroke="#aec8d1" strokeOpacity=".32" strokeWidth="4" />
     <path d="M 185 170 H 270 V 235 L 310 315 Q 317 330 300 345 H 170 Q 153 330 160 315 L 200 235 V 170" fill="url(#simGlass)" stroke="#c9fff4" strokeWidth="4" />
@@ -174,7 +190,7 @@ function DistillationScene({ value, running, speed }: { value: number; running: 
     <path d="M 310 240 C 375 240 350 135 438 135 H 620" fill="none" stroke="#b8f2ff" strokeWidth="18" strokeLinecap="round" opacity=".2" />
     <path d="M 310 240 C 375 240 350 135 438 135 H 620" fill="none" stroke="#baf4ff" strokeWidth="4" strokeLinecap="round" />
     <rect x="450" y="104" width="168" height="62" rx="25" fill="url(#simGlass)" stroke="#c2f7ff" strokeWidth="3" />
-    {Array.from({ length: 8 }, (_, i) => <motion.circle key={i} r="5" fill="#c4f7ff" animate={running ? { x: [0, 205, 410], opacity: [0, vapourOpacity, 0] } : { opacity: .18 }} transition={{ duration: (3.8 - value / 100) / speed, delay: i * .3, repeat: running ? Infinity : 0, ease: 'linear' }} style={{ x: 318, y: 240 - i * 12 }} />)}
+    {Array.from({ length: 8 }, (_, i) => <motion.circle key={i} r="5" fill="#c4f7ff" animate={running ? { x: [0, 205, 410], opacity: [0, vapourOpacity, 0] } : { opacity: .18 }} transition={{ duration: vapourDuration, delay: i * .24, repeat: running ? Infinity : 0, ease: 'linear' }} style={{ x: 318, y: 240 - i * 12 }} />)}
     <path d="M 618 135 H 692 V 276" stroke="#c2f2ff" strokeWidth="15" strokeLinecap="round" fill="none" opacity=".28" />
     <path d="M 618 135 H 692 V 276" stroke="#d5fbff" strokeWidth="3" strokeLinecap="round" fill="none" />
     <path d="M 640 170 H 745 V 220" stroke="#5ca6dc" strokeWidth="3" strokeDasharray="6 7" fill="none" />
@@ -201,14 +217,16 @@ function MolecularScene({ value, running, speed }: { value: number; running: boo
 
 function MechanicsScene({ value, running, speed }: { value: number; running: boolean; speed: number }) {
   const shift = value * 1.4;
+  const forceArrowEnd = Math.min(820, 525 + value * 2.35);
+  const travelDuration = Math.max(1.7, 5.7 - value * .038) / speed;
   return <g>
     <path d="M 90 360 H 865" stroke="#b4cbd2" strokeWidth="5" strokeLinecap="round" />
     <path d="M 105 370 L 150 370 M 185 370 L 230 370 M 265 370 L 310 370 M 345 370 L 390 370 M 425 370 L 470 370 M 505 370 L 550 370 M 585 370 L 630 370 M 665 370 L 710 370 M 745 370 L 790 370" stroke="#7ca0aa" strokeWidth="3" strokeLinecap="round" />
-    <motion.g animate={running ? { x: [0, shift, shift + 35, 0] } : { x: 0 }} transition={{ duration: 5 / speed, repeat: running ? Infinity : 0, ease: 'easeInOut' }}>
+    <motion.g animate={running ? { x: [0, shift, shift + 35, 0] } : { x: 0 }} transition={{ duration: travelDuration, repeat: running ? Infinity : 0, ease: 'easeInOut' }}>
       <rect x="310" y="245" width="180" height="88" rx="18" fill="url(#simGlass)" stroke="#a6fff0" strokeWidth="4" />
       <rect x="330" y="260" width="140" height="38" rx="10" fill="#65d9cb" fillOpacity=".28" />
       <circle cx="350" cy="345" r="23" fill="#153c49" stroke="#a9d7e0" strokeWidth="5"/><circle cx="450" cy="345" r="23" fill="#153c49" stroke="#a9d7e0" strokeWidth="5"/>
-      <path d="M 490 286 H 665 M 647 268 L 666 286 L 647 304" stroke="#ffca7f" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d={`M 490 286 H ${forceArrowEnd} M ${forceArrowEnd - 19} 268 L ${forceArrowEnd} 286 L ${forceArrowEnd - 19} 304`} stroke="#ffca7f" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </motion.g>
     <path d="M 130 170 H 280 M 260 151 L 280 170 L 260 189" stroke="#8be9ff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     <text x="130" y="140" fill="#a8eeff" fontSize="15">APPLIED FORCE</text><text x="310" y="420" fill="#c3e2e9" fontSize="14">LOW-FRICTION TRACK</text>
@@ -220,12 +238,13 @@ function SceneArtwork({ kind, value, running, speed }: { kind: SceneKind; value:
   const sceneProps = { value, running, speed };
   return <svg className="native-sim-svg" viewBox="0 0 960 500" role="img" aria-label={`${sceneInfo[kind].title} interactive science illustration`}>
     <defs>
-      <linearGradient id="simGlass" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#e7fff9" stopOpacity=".22"/><stop offset=".48" stopColor="#79d8e5" stopOpacity=".1"/><stop offset="1" stopColor="#6d8ce8" stopOpacity=".16"/></linearGradient>
+      <linearGradient id="simGlass" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f2fffc" stopOpacity=".34"/><stop offset=".24" stopColor="#79d8e5" stopOpacity=".13"/><stop offset=".68" stopColor="#4c9fb9" stopOpacity=".08"/><stop offset="1" stopColor="#9bafff" stopOpacity=".2"/></linearGradient>
       <linearGradient id="simCellFill" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#55ddb8" stopOpacity=".23"/><stop offset="1" stopColor="#5c9de7" stopOpacity=".15"/></linearGradient>
       <radialGradient id="simNucleus"><stop stopColor="#cdb8ff"/><stop offset="1" stopColor="#7959c8"/></radialGradient>
       <linearGradient id="simHeart" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ffb3c2"/><stop offset=".46" stopColor="#f16d91"/><stop offset="1" stopColor="#a93a70"/></linearGradient>
       <linearGradient id="simWave" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#5ee6c7"/><stop offset=".5" stopColor="#75cfff"/><stop offset="1" stopColor="#b89cff"/></linearGradient>
       <filter id="simGlow"><feGaussianBlur stdDeviation="10" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="simSoftGlow"><feGaussianBlur stdDeviation="18" result="blur"/><feColorMatrix in="blur" type="saturate" values="1.4"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       <pattern id="simGrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#9de2e2" strokeOpacity=".08" strokeWidth="1"/></pattern>
       <radialGradient id="simBackdrop"><stop stopColor="#1e6064" stopOpacity=".34"/><stop offset="1" stopColor="#071b27" stopOpacity="0"/></radialGradient>
     </defs>
@@ -234,6 +253,13 @@ function SceneArtwork({ kind, value, running, speed }: { kind: SceneKind; value:
     <rect width="960" height="500" rx="22" fill="url(#simGrid)" />
     <circle cx="790" cy="92" r="110" fill="#58b8d1" opacity=".06" filter="url(#simGlow)" />
     <g opacity=".35" fill="#c1fff1"><circle cx="90" cy="90" r="2"/><circle cx="862" cy="390" r="2.5"/><circle cx="745" cy="62" r="2"/><circle cx="180" cy="432" r="1.8"/><circle cx="650" cy="442" r="2"/></g>
+    {Array.from({ length: 12 }, (_, i) => {
+      const x = 78 + ((i * 149) % 800);
+      const y = 72 + ((i * 83) % 350);
+      return <motion.circle key={`ambient-${i}`} cx={x} cy={y} r={1.5 + (i % 3) * .7} fill={i % 3 === 0 ? '#91dfff' : '#9bffe5'} opacity={.24}
+        animate={running ? { cy: [y + 7, y - 13, y + 7], opacity: [.12, .5, .12] } : { opacity: .16 }}
+        transition={{ duration: (4.2 + (i % 5) * .7) / speed, repeat: running ? Infinity : 0, delay: i * .18, ease: 'easeInOut' }} />;
+    })}
     {kind === 'cell' && <CellScene {...sceneProps} />}
     {kind === 'photosynthesis' && <PhotosynthesisScene {...sceneProps} />}
     {kind === 'heart' && <HeartScene {...sceneProps} />}
@@ -254,6 +280,8 @@ export default function SimulationLab({ item, lang }: Props) {
   const [speed, setSpeed] = useState(1);
   const [value, setValue] = useState(info.initial);
   const [resetKey, setResetKey] = useState(0);
+  const reduceMotion = useReducedMotion();
+  const motionRunning = running && !reduceMotion;
 
   const localTitle = lang === 'si' ? 'සජීවී අන්තර්ක්‍රියාකාරී සමාකරණය' : 'LIVE INTERACTIVE SIMULATION';
   const localDescription = lang === 'si' ? 'පරාමිතීන් වෙනස් කර විද්‍යාත්මක ක්‍රියාවලිය නිරීක්ෂණය කරන්න.' : 'Adjust the experiment controls and observe how the model responds.';
@@ -278,10 +306,10 @@ export default function SimulationLab({ item, lang }: Props) {
       </div>
 
       <AnimatePresence mode="wait">
-        <motion.div key={`${kind}-${resetKey}`} className="native-sim-stage" initial={{ opacity: 0, y: 8, scale: .99 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: .38 }}>
+        <motion.div key={`${kind}-${resetKey}`} className="native-sim-stage" data-scene={kind} initial={{ opacity: 0, y: 8, scale: .99 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: .38 }}>
           <div className="native-sim-corner native-sim-corner-a">SCILAB / VISUAL ENGINE 02</div>
           <div className="native-sim-corner native-sim-corner-b">{item ? `GRADE ${item.grade} · ${item.subject.toUpperCase()}` : 'SCIENCE MODEL'}</div>
-          <SceneArtwork kind={kind} value={value} running={running} speed={speed} />
+          <SceneArtwork kind={kind} value={value} running={motionRunning} speed={speed} />
           <div className="native-sim-stage-footer"><span><Activity size={13}/> {info.subtitle}</span><span>{info.readout(value)}</span></div>
         </motion.div>
       </AnimatePresence>
