@@ -1,62 +1,61 @@
-# SciLab LK — React Virtual Science Laboratory
+# SciLab LK — React + TypeScript + Tailwind
 
-A React + TypeScript + Tailwind virtual science laboratory for Sri Lankan Grade 10 and Grade 11 students.
+A responsive virtual science laboratory for Sri Lankan Grade 10 and Grade 11 students.
 
-## 3D practical animation system
+## Requirements
 
-All practical-scene illustrations now use interactive CSS 3D models rather than the former flat SVG animation stages. The same 3D scene system is used across the Grade 10 and Grade 11 practical workbenches.
+- Node.js 18.18+ (Node 20 LTS recommended)
+- npm 9+
+- A modern browser with WebGL enabled for interactive 3D models
 
-- **Grade 10:** 50 practical activities are routed to dedicated 3D scene families for glassware, reactions, motion, forces, friction, equilibrium, atoms, mole-scale particles, bonding, biology, fluid pressure and waves.
-- **Grade 10 — Living characteristics:** the 14-activity studio uses 3D models for microscope specimens, photosynthesis, gas exchange, respirometry, plant responses, excretion, reproduction, growth, biological organization, movement, breathing, virus replication and cell development. Activity controls update the scene.
-- **Grade 11:** 32 practical activities use 3D biology, photosynthesis, separation, wave, optics and physiology scenes. Unused legacy SVG drawing payloads have been removed from the activity data.
-- **Landing and catalogue artwork:** the hero illustration, Grade 10/11 artwork and practical cards also use layered CSS 3D objects.
-- **Controls:** practical step playback, speed, pause/resume, reduced-motion preferences and pointer-based viewing-angle interaction are connected to the same 3D scene layer.
-
-## 3D rendering details
-
-The 3D scenes are authored as React elements with CSS perspective, preserve-3d transforms, layered depth, material gradients, reflections, lighting, contact shadows and particle motion. The wave and capillary scenes use 3D CSS geometry instead of their former SVG paths. The practical workbench displays one primary 3D scene rather than stacking a 3D model above a duplicate 2D schematic.
-
-This implementation uses CSS 3D transforms rather than a WebGL/Three.js renderer. It keeps the project lightweight and avoids adding a new runtime dependency. Pointer movement adjusts the scene viewing angle on supported devices; the layout remains responsive on smaller screens.
-
-## Stack
-
-- React 18 + TypeScript
-- Vite
-- Tailwind CSS
-- Framer Motion for React transitions
-- Lucide React icons
-- Interactive CSS 3D scene models for practical animations
-- LocalStorage for theme, language and progress
-
-## Local development
+## Run locally
 
 ```bash
 npm install
 npm run dev
 ```
 
+Open the local URL printed by Vite (normally `http://localhost:5173`).
+
 ## Production build
 
 ```bash
+npm run typecheck
 npm run build
+npm run preview
 ```
 
-## GitHub Pages
+## Project structure
 
-The repository is configured for the `MitsuhaAI-Team/tes` project page. The included GitHub Actions workflow builds with `GITHUB_PAGES=true`, which sets Vite's base path to `/tes/`.
+```text
+src/
+  App.tsx       React app shell, navigation, library, progress and lab bridge
+  data.ts       Grade 10 and Grade 11 practical library metadata
+  components/
+    SimulationLab.tsx    Lesson-specific 3D model panel and controls
+    Science3DScene.tsx  Self-contained WebGL 3D geometry and animation engine
+  main.tsx      React entry point
+  styles.css    Tailwind layers and SciLab LK visual system
+public/
+  labs/
+    grade10.html  Original Sinhala Grade 10 practicals and animation engine
+    grade11.html  Original Sinhala Grade 11 practicals and animation engine
+```
 
-1. Push the project root (the folder containing `package.json`) to the `main` branch.
-2. In GitHub repository Settings → Pages, set the source to **GitHub Actions**.
-3. The workflow deploys the Vite `dist/` folder automatically.
+## Textbook-aligned 3D models
 
-Expected URL: `https://mitsuhaai-team.github.io/tes/`
+The lesson mapping follows the uploaded Grade 10 and Grade 11 Sinhala-medium Science textbooks. Every lesson in the 23-module library has a matching interactive 3D model:
 
-## Notes
+- **Grade 10 (17 lessons):** chemical basis of life, linear motion, atomic structure, Newton's laws, friction, plant and animal cells, mole concept, characteristics of living things, resultant force, chemical bonding, moment of a force, equilibrium, living world, continuity of life, liquid pressure, changes in matter and rate of reaction.
+- **Grade 11 (6 lessons):** living tissues, photosynthesis, separation of mixtures, waves, geometrical optics and human body processes.
 
-- No runtime iframe or separate legacy lab HTML is required. Activity state, step changes, autoplay, playback speed and 3D scene rendering are controlled by React.
-- Do not commit `node_modules/`, `.env` files or secrets.
-- Real laboratory work involving chemicals, glassware, blades, flames or electricity must be carried out only under teacher supervision.
+The 3D model view uses the browser's built-in WebGL API; no separate 3D runtime or external model download is required. Drag to rotate, scroll or pinch to zoom, and use the Play/Pause, Reset, speed and lesson-specific slider controls. Labels and part keys are bilingual. The 3D models are simplified teaching representations and are not drawn to scale.
 
-## Build compatibility fix
+The Grade 10 and Grade 11 source practical pages remain available below the 3D model panel. Their Sinhala instructions and step-by-step activities are retained; the existing SVG illustrations receive a restrained perspective/depth treatment so labels remain easy to read. The Grade 10 chemical-basis material (textbook opening pages) and Grade 11 living-tissues diagrams and meristem descriptions (textbook opening pages) informed the model presentation and terminology.
 
-The practical animation speed CSS variable (`--motion-speed`) is applied to regular React wrapper elements, not directly to Framer Motion elements. Framer Motion now owns only enter/exit transitions. This avoids the `CSSProperties` versus `MotionStyle` type conflict seen on hosted builds while preserving pause, playback-speed, and scene animation CSS behavior.
+## Other notes
+
+- The React app shell uses React, TypeScript, Tailwind CSS, Framer Motion and Lucide React.
+- The source practical pages are served from `public/labs` so the parent app can communicate with the embedded pages and preserve their interactions.
+- Progress, theme and language preferences are saved in local storage.
+- The project does not require a database or API key.

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Activity, ArrowDownRight, ArrowRight, Atom, Beaker, Check,
@@ -7,8 +7,8 @@ import {
   Sun, Waves, X, Zap,
 } from 'lucide-react';
 import { practicals, type Practical } from './data';
-import ReactPracticalWorkbench from './components/ReactPracticalWorkbench';
-import { HeroArtwork, GradeArtwork, PracticalArtwork } from './components/ScientificArtwork';
+import SimulationLab from './components/SimulationLab';
+import Science3DScene from './components/Science3DScene';
 
 type Page = 'home' | 'practicals' | 'progress' | 'about' | 'lab10' | 'lab11';
 type Lang = 'en' | 'si';
@@ -86,6 +86,22 @@ function loadStarted(): string[] {
 
 function cn(...parts: Array<string | false | null | undefined>) { return parts.filter(Boolean).join(' '); }
 
+function HeroArtwork() {
+  return (
+    <div className="hero-art hero-art-3d" aria-label="Interactive 3D science model">
+      <div className="art-halo" />
+      <div className="art-orbit orbit-one"><span /><span /><span /></div>
+      <div className="art-orbit orbit-two"><span /><span /></div>
+      <div className="art-orbit orbit-three"><span /></div>
+      <div className="art-particle particle-a" /><div className="art-particle particle-b" /><div className="art-particle particle-c" />
+      <Science3DScene kind="living-chemistry" value={2} running speed={0.58} className="hero-3d-scene" />
+      <div className="art-caption"><span className="live-dot" /> INTERACTIVE 3D LAB <b>MODEL ACTIVE</b></div>
+      <div className="art-label label-top"><Atom size={15}/> MOLECULAR STRUCTURE</div>
+      <div className="art-label label-bottom"><Waves size={15}/> DRAG TO ROTATE</div>
+    </div>
+  );
+}
+
 function App() {
   const [page, setPage] = useState<Page>(() => {
     const hash = window.location.hash.replace('#', '') as Page;
@@ -100,6 +116,7 @@ function App() {
   const [activePractical, setActivePractical] = useState<Practical | null>(null);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [toast, setToast] = useState('');
+  const frameRef = useRef<HTMLIFrameElement>(null);
   const t = copy[lang];
 
   useEffect(() => {
@@ -110,13 +127,12 @@ function App() {
   useEffect(() => { localStorage.setItem(STORE.language, lang); document.documentElement.lang = lang === 'si' ? 'si' : 'en'; }, [lang]);
   useEffect(() => { localStorage.setItem(STORE.started, JSON.stringify(started)); }, [started]);
   useEffect(() => {
+    const doc = frameRef.current?.contentDocument;
+    if (doc) doc.documentElement.dataset.theme = theme;
+  }, [theme, page]);
+  useEffect(() => {
     document.title = page === 'lab10' ? 'Grade 10 Lab — SciLab LK' : page === 'lab11' ? 'Grade 11 Lab — SciLab LK' : page === 'practicals' ? 'Practicals — SciLab LK' : page === 'progress' ? 'Progress — SciLab LK' : page === 'about' ? 'About — SciLab LK' : 'SciLab LK — Virtual Science Laboratory';
   }, [page]);
-  useEffect(() => {
-    if (activePractical) return;
-    if (page === 'lab10') setActivePractical(practicals.find((item) => item.grade === 10) ?? null);
-    if (page === 'lab11') setActivePractical(practicals.find((item) => item.grade === 11) ?? null);
-  }, [page, activePractical]);
   useEffect(() => {
     const onHash = () => {
       const next = window.location.hash.replace('#', '') as Page;
@@ -153,6 +169,107 @@ function App() {
   const openCollection = (grade: 'all' | '10' | '11' = 'all') => {
     setGradeFilter(grade); setSubjectFilter('All'); setQuery(''); navigate('practicals');
   };
+
+  const frameReady = useCallback(() => {
+    const frame = frameRef.current;
+    const doc = frame?.contentDocument;
+    if (!doc?.body) return;
+
+    // Keep the legacy Sinhala lab material and its embedded simulation engine intact,
+    // while applying this edition's visual finish inside the same-origin frame.
+    doc.documentElement.dataset.theme = theme;
+    if (!doc.getElementById('scilab-react-polish')) {
+      const style = doc.createElement('style');
+      style.id = 'scilab-react-polish';
+      style.textContent = `
+        :root{--scilab-react-teal:#42dfc4;--scilab-react-blue:#66c8ff;--scilab-react-shadow:0 18px 54px rgba(5,28,36,.14)}
+        body{background:radial-gradient(ellipse at 85% 0%,rgba(59,220,198,.10),transparent 34%),var(--bg,#eef4f2)!important}
+        #site-layout{max-width:1740px!important;gap:22px!important;padding:22px!important}
+        #site-menu{border:1px solid rgba(93,170,171,.22)!important;border-radius:24px!important;box-shadow:var(--scilab-react-shadow)!important;backdrop-filter:blur(18px)!important}
+        #site-content{min-width:0!important}
+        #grade10-practical-complete>h2{font-size:clamp(1.3rem,2.4vw,2rem)!important;letter-spacing:-.035em!important}
+        .g10-lab-chapter{border:1px solid rgba(93,170,171,.22)!important;border-radius:22px!important;overflow:hidden!important;box-shadow:0 12px 36px rgba(10,45,53,.07)!important;transition:transform .28s ease,box-shadow .28s ease!important}
+        .g10-lab-chapter:hover{transform:translateY(-2px)!important;box-shadow:0 20px 44px rgba(10,45,53,.12)!important}
+        .g10-lab-activity{border-radius:18px!important;border:1px solid rgba(80,150,156,.20)!important;box-shadow:0 14px 34px rgba(8,35,44,.07)!important}
+        .g10-sim{border:1px solid rgba(68,185,177,.25)!important;border-radius:22px!important;overflow:hidden!important;box-shadow:0 18px 48px rgba(7,39,47,.10)!important}
+        .g10-sim-stage,.g10-sim-illustration{position:relative!important;background:radial-gradient(ellipse at 50% 45%,rgba(56,223,194,.18),transparent 62%),linear-gradient(145deg,rgba(10,44,53,.045),rgba(63,163,193,.08))!important;border-radius:18px!important;overflow:hidden!important}
+        .g10-sim-stage svg,.g10-sim-illustration svg{filter:drop-shadow(0 8px 18px rgba(30,139,141,.12))}
+        #grade10-practical-complete svg{transform:perspective(1350px) rotateX(1.45deg) rotateY(-.55deg) translateZ(2px);transform-origin:center center;backface-visibility:hidden;filter:drop-shadow(0 12px 19px rgba(24,112,126,.14));transition:transform .35s ease,filter .35s ease}
+        #grade10-practical-complete svg:hover{transform:perspective(1350px) rotateX(0deg) rotateY(0deg) translateZ(7px);filter:drop-shadow(0 16px 24px rgba(24,112,126,.2))}
+        .g10-sim-stage svg,.g10-sim-illustration svg,.g10-sim-illustration img{transform:perspective(1200px) rotateX(1.7deg) rotateY(-.6deg) translateZ(2px);transform-origin:center center;backface-visibility:hidden;filter:drop-shadow(0 12px 19px rgba(24,112,126,.16));transition:transform .35s ease,filter .35s ease}
+        .g10-sim-stage:hover svg,.g10-sim-illustration:hover svg,.g10-sim-illustration:hover img{transform:perspective(1200px) rotateX(0deg) rotateY(0deg) translateZ(8px);filter:drop-shadow(0 16px 24px rgba(24,112,126,.22))}
+        .g10-sim-illustration{perspective:1200px!important;transform-style:preserve-3d!important}
+        #s{transform:perspective(1300px) rotateX(1.5deg) rotateY(-.5deg);transform-origin:center center;backface-visibility:hidden;transition:transform .35s ease,filter .35s ease}
+        #panel:hover #s{transform:perspective(1300px) rotateX(0deg) rotateY(0deg) translateZ(7px)}
+        @media(max-width:650px){#grade10-practical-complete svg,.g10-sim-stage svg,.g10-sim-illustration svg,.g10-sim-illustration img,#s{transform:none!important}}
+        .g10-sim-controls button,.g10-lab-print,.g10-tool-button{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease!important}
+        .g10-sim-controls button:hover,.g10-lab-print:hover,.g10-tool-button:hover{transform:translateY(-2px)!important;filter:brightness(1.06)!important;box-shadow:0 8px 24px rgba(29,166,153,.18)!important}
+        #app{max-width:1680px!important;margin:0 auto!important;padding:clamp(12px,2vw,28px)!important}
+        .app{gap:22px!important;align-items:stretch!important}
+        .app>aside{border-radius:24px!important;box-shadow:var(--scilab-react-shadow)!important}
+        .app>div>section{border:1px solid rgba(93,170,171,.18)!important;border-radius:26px!important;box-shadow:var(--scilab-react-shadow)!important;overflow:hidden!important}
+        #s{border-radius:22px!important;background:radial-gradient(ellipse at 50% 55%,rgba(58,217,191,.12),transparent 68%),linear-gradient(145deg,rgba(10,40,50,.045),rgba(82,167,212,.08))!important;filter:drop-shadow(0 12px 20px rgba(24,127,143,.12))}
+        #panel{border-radius:20px!important}
+        #nav button,#pick button,#next,#re{transition:transform .2s ease,box-shadow .2s ease!important}
+        #nav button:hover,#pick button:hover,#next:hover,#re:hover{transform:translateY(-2px)!important}
+        @media(max-width:800px){#site-layout{grid-template-columns:1fr!important;padding:10px!important}.app{grid-template-columns:1fr!important}.app>aside{max-height:240px!important;overflow:auto!important}}
+        @media(prefers-reduced-motion:no-preference){.g10-sim-stage:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.18) 49%,transparent 62%);transform:translateX(-120%);animation:scilabLabSheen 8s ease-in-out infinite}@keyframes scilabLabSheen{0%,70%,100%{transform:translateX(-120%)}82%{transform:translateX(120%)}}}
+      `;
+      doc.head?.appendChild(style);
+    }
+    if (!doc.documentElement.dataset.scilabReactTracking) {
+      doc.documentElement.dataset.scilabReactTracking = '1';
+      if (doc.getElementById('grade10-practical-complete')) {
+        doc.addEventListener('click', (event) => {
+          const target = event.target;
+          const element = target as HTMLElement | null;
+          if (!element?.closest) return;
+          const chapter = element.closest('.g10-lab-chapter');
+          const match = chapter?.id.match(/g10-lab-(\d+)/);
+          if (match) markStarted(`g10-${match[1]}`);
+        }, true);
+      } else {
+        doc.addEventListener('click', (event) => {
+          const target = event.target;
+          const element = target as HTMLElement | null;
+          if (!element?.closest) return;
+          const button = element.closest('#nav button');
+          if (!button) return;
+          const nav = doc.getElementById('nav');
+          const index = nav ? Array.from(nav.querySelectorAll('button')).indexOf(button as HTMLButtonElement) : -1;
+          const ranges: Array<[number, number, string]> = [[0,2,'g11-1'],[3,8,'g11-2'],[9,15,'g11-3'],[16,19,'g11-4'],[20,26,'g11-5'],[27,31,'g11-6']];
+          const found = ranges.find(([a,b]) => index >= a && index <= b);
+          if (found) markStarted(found[2]);
+        }, true);
+      }
+    }
+  }, [markStarted, theme]);
+
+  useEffect(() => {
+    if (page !== 'lab10' && page !== 'lab11') return;
+    let attempts = 0;
+    let timer = 0;
+    const focusPractical = () => {
+      const doc = frameRef.current?.contentDocument;
+      if (!doc?.body?.children.length) {
+        if (attempts++ < 40) timer = window.setTimeout(focusPractical, 120);
+        return;
+      }
+      if (!activePractical) return;
+      if (activePractical.grade === 10 && activePractical.target) {
+        const target = doc.getElementById(activePractical.target) as HTMLDetailsElement | null;
+        if (target) { target.open = true; target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      } else if (activePractical.grade === 11 && typeof activePractical.startIndex === 'number') {
+        const nav = doc.getElementById('nav');
+        const button = nav?.querySelectorAll('button')[activePractical.startIndex] as HTMLButtonElement | undefined;
+        button?.click();
+      }
+    };
+    timer = window.setTimeout(focusPractical, 180);
+    return () => window.clearTimeout(timer);
+  }, [page, activePractical]);
+
+  const onLabFrameLoad = () => frameReady();
 
   const progressFor = (items: Practical[]) => {
     const done = items.filter((item) => started.includes(item.id)).length;
@@ -268,7 +385,18 @@ function App() {
             <motion.div key={page} className="page-stack lab-page" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25 }}>
               <div className="lab-toolbar"><button className="back-link" onClick={() => navigate('practicals')}><ArrowRight size={16}/>{t.backLibrary}</button><div><span className="live-dot"/> {page === 'lab10' ? 'GRADE 10' : 'GRADE 11'} / VIRTUAL LAB</div><span className="lab-current-name">{activePractical?.title ?? t.labNote}</span></div>
               <div className="lab-note"><Sparkles size={15}/>{t.labNote}</div>
-              {activePractical && <ReactPracticalWorkbench key={activePractical.id} item={activePractical} lang={lang} />}
+              {activePractical && <SimulationLab key={activePractical.id} item={activePractical} lang={lang} />}
+              <div className="legacy-lab-heading"><span className="section-kicker">ORIGINAL PRACTICAL WORKBENCH</span><h2>{lang === 'si' ? 'සම්පූර්ණ ප්‍රායෝගික මාර්ගෝපදේශය' : 'Full practical guide & experiment stages'}</h2><p>{lang === 'si' ? 'මුල් සිංහල උපදෙස්, සියලු ක්‍රියාකාරකම් සහ විශේෂිත සමාකරණ මෙහි අඛණ්ඩව පවතී.' : 'The original Sinhala instructions, all experiment activities and their dedicated simulations remain available below.'}</p></div>
+              <div className="lab-frame-wrap">
+                <iframe
+                  key={page}
+                  ref={frameRef}
+                  title={page === 'lab10' ? 'Grade 10 interactive practical laboratory' : 'Grade 11 interactive practical laboratory'}
+                  src={page === 'lab10' ? '/labs/grade10.html' : '/labs/grade11.html'}
+                  onLoad={onLabFrameLoad}
+                  className="lab-frame"
+                />
+              </div>
             </motion.div>
           )}
 
@@ -312,10 +440,7 @@ function GradeCard({ grade, title, description, count, activities, completed, on
   return (
     <motion.button whileHover={{ y: -5 }} whileTap={{ scale: .99 }} className={cn('grade-card', isTen ? 'grade-ten' : 'grade-eleven')} onClick={onClick}>
       <div className="grade-card-top"><span>LEARNING SPACE / 0{isTen ? '1' : '2'}</span><span className="grade-card-arrow"><ArrowDownRight size={19}/></span></div>
-      <div className={cn('grade-card-art', isTen ? 'grade-art-ten' : 'grade-art-eleven')}>
-        <GradeArtwork grade={grade}/>
-        <span className="grade-art-orbit"/><i/><b/>
-      </div>
+      <div className="grade-card-art">{isTen ? <><Beaker size={70}/><span className="grade-art-orbit"/><i/><b/></> : <><Atom size={75}/><span className="grade-art-orbit"/><i/><b/></>}</div>
       <div className="grade-card-copy"><div className="grade-tag">GRADE {grade} <span>·</span> SCIENCE</div><h3>{title}</h3><p>{description}</p><div className="grade-card-footer"><span><b>{count}</b> modules <i>·</i> <b>{activities}</b> activities</span><span>{completed}/{count} explored</span></div><div className="grade-mini-track"><i style={{ width: `${count ? completed / count * 100 : 0}%` }}/></div></div>
     </motion.button>
   );
@@ -327,10 +452,6 @@ function PracticalCard({ item, started, index, onOpen, lang }: { item: Practical
   return (
     <motion.article className={cn('practical-card', tone)} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .3, delay: Math.min(index * .018, .22) }}>
       <div className="practical-card-top"><span className="grade-pill">GRADE {item.grade}</span><span className={cn('subject-pill', tone)}><Icon size={12}/>{item.subject}</span></div>
-      <div className={cn('practical-card-art', `art-${tone}`)}>
-        <PracticalArtwork item={item}/>
-        <span className="practical-art-glow" />
-      </div>
       <div className="practical-card-symbol"><Icon size={25}/><span className="symbol-ring"/></div>
       <h3 lang="si">{item.title}</h3><p className="practical-english">{item.english}</p>
       <div className="practical-card-foot"><span>{lang === 'si' ? `ක්‍රියාකාරකම් ${item.count}` : `${item.count} guided activities`}</span>{started && <span className="explored-indicator"><Check size={12}/>{lang === 'si' ? copy.si.explored : copy.en.explored}</span>}</div>
