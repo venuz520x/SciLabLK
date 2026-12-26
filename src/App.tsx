@@ -163,7 +163,10 @@ function App() {
   const [query, setQuery] = useState('');
   const [gradeFilter, setGradeFilter] = useState<'all' | '10' | '11'>('all');
   const [subjectFilter, setSubjectFilter] = useState<Subject>('All');
-  const [activePractical, setActivePractical] = useState<Practical | null>(null);
+  const [activePractical, setActivePractical] = useState<Practical | null>(() =>
+    practicals.find((item) => item.id === started[0] &&
+      ((page === 'lab10' && item.grade === 10) || (page === 'lab11' && item.grade === 11))) ?? null
+  );
   const [mobileMenu, setMobileMenu] = useState(false);
   const [toast, setToast] = useState('');
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -201,7 +204,7 @@ function App() {
   }, []);
 
   const markStarted = useCallback((id: string) => {
-    setStarted((prev) => prev.includes(id) ? prev : [...prev, id]);
+    setStarted((prev) => prev[0] === id ? prev : [id, ...prev.filter((entry) => entry !== id)]);
   }, []);
 
   const openPractical = useCallback((item: Practical) => {
@@ -628,6 +631,22 @@ function App() {
                 </div>
               </section>
 
+              <section className="section-block">
+                <div className="section-heading"><div><div className="section-kicker">EXPLORE BY SUBJECT</div><h2>{lang === 'si' ? 'විෂය අනුව ගවේෂණය' : 'Explore the sciences'}</h2><p>{lang === 'si' ? 'විෂයක් තෝරා ප්‍රායෝගික පාඩම් බලන්න.' : 'Choose a subject to find its guided practicals.'}</p></div></div>
+                <div className="home-explore-grid">{subjects.map((subject) => {
+                  const Icon = subject === 'Biology' ? Leaf : subject === 'Chemistry' ? Beaker : Waves;
+                  const label = lang === 'si' ? { Biology: 'ජීව විද්‍යාව', Chemistry: 'රසායන විද්‍යාව', Physics: 'භෞතික විද්‍යාව' }[subject] : subject;
+                  return <button key={subject} className="subject-shortcut" onClick={() => {
+                    setGradeFilter('all'); setQuery(''); setSubjectFilter(subject); navigate('practicals');
+                  }}><span><Icon size={21}/>{label}</span><ArrowRight size={17}/></button>;
+                })}</div>
+              </section>
+              <section className="section-block">
+                <div className="section-heading"><div><div className="section-kicker">FEATURED PRACTICALS</div><h2>{lang === 'si' ? 'ප්‍රායෝගික පාඩම්' : 'Start exploring'}</h2></div><button className="text-link" onClick={() => openCollection()}>{t.viewAll}<ArrowRight size={16}/></button></div>
+                <div className="practical-grid grid">{[practicals[0], practicals[5], practicals[18]].map((item, index) =>
+                  <PracticalCard key={item.id} item={item} started={started.includes(item.id)} index={index} onOpen={openPractical} lang={lang} />
+                )}</div>
+              </section>
               <section className="safety-banner"><div className="safety-icon"><ShieldCheck size={21}/></div><div><b>{t.safety}</b><p>{t.safetyCopy}</p></div><div className="safety-orbit"><Atom size={56}/></div></section>
               <footer className="site-footer"><span>© 2026 SCILAB LK</span><span>BUILT TO MAKE SCIENCE VISIBLE <i>✳</i></span></footer>
             </motion.div>
@@ -682,6 +701,13 @@ function App() {
                   return <div className="coverage-card" key={label}><div className="coverage-head"><span>{label}</span><b>{value.done}/{value.total}</b></div><div className="coverage-track"><i className={color} style={{ width: `${value.percent}%` }}/></div><small>{value.percent}% explored</small></div>;
                 })}</div>
               </section>
+              {started.length > 0 && <section className="section-block">
+                <div className="section-heading"><div><div className="section-kicker">CONTINUE LEARNING</div><h2>{lang === 'si' ? 'මෑතකදී විවෘත කළ පාඩම්' : 'Recently opened'}</h2></div></div>
+                <div className="practical-grid grid">{started.slice(0, 3).flatMap((id, index) => {
+                  const item = practicals.find((entry) => entry.id === id);
+                  return item ? [<PracticalCard key={id} item={item} started index={index} onOpen={openPractical} lang={lang} />] : [];
+                })}</div>
+              </section>}
               <footer className="site-footer"><span>© 2026 SCILAB LK</span><span>YOUR JOURNEY, YOUR PACE <i>✳</i></span></footer>
             </motion.div>
           )}

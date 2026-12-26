@@ -1,0 +1,154 @@
+/* SciLab LK · editorial laboratory visual system */
+body { background: #0c0b0a; }
+.app-shell {
+  --bg: #0c0b0a;
+  --bg-soft: #151310;
+  --panel: rgba(27,24,21,.88);
+  --panel-solid: #1b1815;
+  --ink: #f8f5ef;
+  --muted: #b5ada4;
+  --muted-2: #92877d;
+  --line: rgba(226,201,174,.16);
+  --teal: #ff8a38;
+  --cyan: #69d9d0;
+  --purple: #baa7ff;
+  --shadow: 0 22px 65px rgba(0,0,0,.25);
+  overflow: clip;
+  background:
+    radial-gradient(ellipse at 72% 0%, rgba(181,72,12,.19), transparent 30%),
+    radial-gradient(ellipse at 0% 42%, rgba(96,51,22,.12), transparent 32%),
+    radial-gradient(rgba(217,177,137,.15) 1px, transparent 1px) 0 0 / 19px 19px,
+    var(--bg);
+}
+.app-shell.light-mode {
+  --bg: #f6f2eb;
+  --bg-soft: #eee8df;
+  --panel: rgba(255,253,249,.92);
+  --panel-solid: #fffdf9;
+  --ink: #24201c;
+  --muted: #655c54;
+  --muted-2: #74695e;
+  --line: rgba(82,55,32,.17);
+  --teal: #a6450b;
+  --cyan: #177b79;
+  background: radial-gradient(ellipse at 72% 0%,rgba(241,143,61,.15),transparent 32%),
+    radial-gradient(rgba(104,76,49,.12) 1px,transparent 1px) 0 0 / 19px 19px,var(--bg);
+}
+.ambient-one { background: #ec7426; opacity: .10; }
+.ambient-two { background: #ef842f; opacity: .06; }
+.site-header {
+  top: 12px;
+  margin: 16px auto 0;
+  width: min(1360px, calc(100% - 48px));
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: color-mix(in srgb,var(--panel-solid) 88%,transparent);
+  box-shadow: 0 10px 35px rgba(0,0,0,.16);
+}
+.header-inner { min-height: 70px; padding: 0 20px; }
+.brand-mark {
+  background: linear-gradient(145deg,#ffb269,#f46b16);
+  color: #241207;
+  box-shadow: 0 5px 20px rgba(255,115,28,.2);
+}
+.desktop-nav { background: transparent; border-color: transparent; }
+.nav-link { font-size: 13px; }
+.nav-link.active { background: rgba(255,119,35,.12); box-shadow: inset 0 0 0 1px rgba(255,119,35,.19); }
+.main-content { max-width: 1408px; padding: 0 24px 42px; }
+.page-stack { padding-top: 32px; gap: clamp(36px,5vw,76px); }
+.hero-section {
+  min-height: 530px;
+  padding: clamp(32px,5vw,76px);
+  border-radius: 26px;
+  background: radial-gradient(ellipse at 76% 46%,rgba(238,105,25,.19),transparent 40%),
+    linear-gradient(110deg,rgba(27,23,20,.95),rgba(15,13,12,.72));
+}
+.light-mode .hero-section {
+  background: radial-gradient(ellipse at 76% 46%,rgba(238,105,25,.15),transparent 40%),
+    linear-gradient(110deg,#fffdf9,#f4e8db);
+}
+.hero-section:before {
+  background-image: radial-gradient(rgba(225,182,139,.17) 1px,transparent 1px);
+  background-size: 19px 19px;
+  mask-image: linear-gradient(90deg,transparent 10%,black);
+}
+.hero-copy-block h1 {
+  font-size: clamp(42px,5.1vw,74px);
+  line-height: 1.06;
+  letter-spacing: -.065em;
+}
+.hero-copy-block h1 span {
+  background: linear-gradient(105deg,#ffb36f,#ff7a28 72%,#ffc391);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.light-mode .hero-copy-block h1 span {
+  background: none;
+  -webkit-text-fill-color: var(--teal);
+}
+.hero-description { font-size: clamp(15px,1.25vw,18px); line-height: 1.7; }
+.eyebrow,.section-kicker { font-size: 11px; }
+.primary-button {
+  background: linear-gradient(110deg,#ffad61,#ff7624);
+  color: #241207;
+  box-shadow: 0 9px 26px rgba(255,111,24,.22);
+}
+.primary-button:hover { box-shadow: 0 12px 30px rgba(255,111,24,.34); }
+.primary-button,.secondary-button { font-size: 14px; border-radius: 12px; }
+.hero-art-3d .science-3d-viewport {
+  background: radial-gradient(ellipse at 50% 52%,rgba(255,126,40,.15),transparent 65%);
+}
+.hero-art-3d .science-3d-viewport:has(.science-3d-error) {
+  background: url('/art/science-laboratory-hero.webp') center / cover no-repeat;
+}
+.hero-art-3d .science-3d-viewport:has(.science-3d-error) .science-3d-error {
+  inset: auto 12px 12px;
+  padding: 8px;
+  font-size: 11px;
+}
+.hero-proof { font-size: 11px; }
+.metric-strip,.library-panel,.progress-overview { background: var(--panel); }
+.section-heading h2,.page-heading h1 { color: var(--ink); }
+.section-heading p,.page-heading p { font-size: 15px; line-height: 1.7; }
+.grade-card,.practical-card,.coverage-card,.about-feature,.about-safety {
+  border-color: var(--line);
+  background-color: var(--panel);
+}
+.grade-ten { --card-color: #ff963e; --card-line: rgba(255,150,62,.25); }
+.grade-eleven { --card-color: #69d9d0; --card-line: rgba(105,217,208,.25); }
+.practical-card h3 { font-size: 16px; }
+.practical-english { font-size: 13px; }
+.practical-card-foot,.practical-open { font-size: 12px; }
+.practical-open { min-height: 42px; }
+.grade-pill,.subject-pill,.library-results { font-size: 11px; }
+.search-box input,.filter-group select { font-size: 14px; }
+.science-3d-hint,.art-caption,.art-label { font-size: 10px; }
+button:focus-visible,input:focus-visible,select:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+.home-explore-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.subject-shortcut {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 20px; min-height: 70px; border: 1px solid var(--line);
+  border-radius: 16px; background: var(--panel); color: var(--ink);
+  font-weight: 600; text-align: left;
+}
+.subject-shortcut span { display: inline-flex; align-items: center; gap: 10px; }
+.subject-shortcut svg { color: var(--teal); }
+.subject-shortcut:hover { border-color: var(--teal); }
+@media(max-width:820px) {
+  .site-header { width: calc(100% - 24px); margin-top: 8px; top: 8px; }
+  .header-inner { padding: 0 12px; min-height: 60px; }
+  .main-content { padding: 0 12px 32px; }
+  .hero-section { padding: 32px 24px 20px; min-height: unset; }
+  .home-explore-grid { grid-template-columns: 1fr; }
+}
+@media(max-width:560px) {
+  .hero-copy-block h1 { font-size: clamp(36px,10vw,48px); }
+  .hero-description { font-size: 15px; }
+  .practical-grid { grid-template-columns: 1fr; }
+  .practical-card h3 { font-size: 16px; }
+  .practical-english,.practical-open { font-size: 13px; }
+}
