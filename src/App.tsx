@@ -11,7 +11,7 @@ import { practicals, type Practical } from './data';
 import Science3DScene, { type SceneKind } from './components/Science3DScene';
 import SciLabMark from './components/SciLabMark';
 const TitrationBench = lazy(() => import('./bench/practicals/titration/TitrationBench'));
-const ReactPracticalWorkbench = lazy(() => import('./components/ReactPracticalWorkbench'));
+const StudentPracticalWorkbench = lazy(() => import('./components/StudentPracticalWorkbench'));
 import './components/curriculum.css';
 
 type Page = 'home' | 'practicals' | 'progress' | 'about' | 'lab10' | 'lab11' | 'titration';
@@ -172,6 +172,7 @@ function App() {
       ((page === 'lab10' && item.grade === 10) || (page === 'lab11' && item.grade === 11))) ?? (page === 'lab10' || page === 'lab11' ? practicals.find(item => item.grade === (page === 'lab10' ? 10 : 11)) ?? null : null)
   );
   const [legacyOpen, setLegacyOpen] = useState(false);
+  const [teacherReady, setTeacherReady] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [toast, setToast] = useState('');
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -224,6 +225,7 @@ function App() {
   const openPractical = useCallback((item: Practical) => {
     setActivePractical(item);
     setLegacyOpen(false);
+    setTeacherReady(false);
     markStarted(item.id);
     navigate(item.grade === 10 ? 'lab10' : 'lab11');
   }, [markStarted, navigate]);
@@ -286,6 +288,43 @@ function App() {
         #panel{border-radius:20px!important}
         #nav button,#pick button,#next,#re{transition:transform .2s ease,box-shadow .2s ease!important}
         #nav button:hover,#pick button:hover,#next:hover,#re:hover{transform:translateY(-2px)!important}
+        @media(max-width:800px){#site-layout{grid-template-columns:1fr!important;padding:10px!important}.app{grid-template-columns:1fr!important}.app>aside{max-height:240px!important;overflow:auto!important}}
+        /* Vibrant AP-LAB inspired palette for the original embedded practicals. */
+        :root{--scilab-pink:#ff79c8;--scilab-purple:#b58cff;--scilab-cyan:#62cfff;--scilab-gold:#ffd78a;--scilab-ink:#fbf8ff;--scilab-muted:#c0bee2;--scilab-panel:#191b50;--scilab-line:rgba(192,166,255,.24);--scilab-shadow:0 18px 48px rgba(5,5,35,.28)}
+        :root[data-theme=dark]{color-scheme:dark;--bg:#0b0c2d;--card:#191b50;--ink:#fbf8ff;--mut:#c0bee2;--a:#62cfff;--p:#ff79c8}
+        :root[data-theme=light]{color-scheme:light;--bg:#f3f0ff;--card:#fff;--ink:#211b48;--mut:#625b88;--a:#7950cb;--p:#d4479a}
+        html,body{background:radial-gradient(ellipse at 88% 0%,rgba(255,105,198,.15),transparent 34%),radial-gradient(ellipse at 8% 48%,rgba(108,119,255,.14),transparent 36%),var(--bg)!important;color:var(--ink)!important}
+        #site-layout,#app{max-width:1740px!important}
+        #site-menu,.app>aside,#g-app>aside{border:1px solid var(--scilab-line)!important;border-radius:22px!important;background:linear-gradient(155deg,rgba(52,39,121,.96),rgba(20,27,83,.96))!important;color:#f8f5ff!important;box-shadow:var(--scilab-shadow)!important}
+        #site-menu h2,.app>aside h2,#g-app>aside h2{color:#ffd0ec!important}
+        #site-menu .g10-side-link{color:#e2ddff!important;border-radius:11px!important}
+        #site-menu .g10-side-link:hover{background:rgba(255,255,255,.09)!important;border-color:rgba(255,255,255,.14)!important;color:#fff!important}
+        #site-menu .g10-side-link.active{background:linear-gradient(105deg,rgba(255,105,194,.32),rgba(151,111,255,.32),rgba(82,194,255,.23))!important;border-color:rgba(214,186,255,.38)!important;color:#fff!important}
+        #site-menu .g10-side-number{background:rgba(255,255,255,.12)!important;color:#ffe0f2!important}
+        #nav button,#pick button,aside #nav button{border-color:rgba(190,165,255,.22)!important;border-radius:10px!important;color:var(--ink)!important;background:rgba(144,124,218,.10)!important}
+        #nav button[aria-pressed=true],#pick button[aria-pressed=true],aside #nav button[aria-pressed=true]{background:linear-gradient(105deg,#ff70bd,#a878ff 55%,#4fbfe9)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 7px 20px rgba(157,102,255,.24)!important}
+        #site-content>section,#grade10-practical-complete,.app>div>section,#g-app #g-card{border:1px solid var(--scilab-line)!important;border-radius:23px!important;background:linear-gradient(145deg,rgba(37,34,104,.90),rgba(17,28,79,.94))!important;color:#f9f6ff!important;box-shadow:var(--scilab-shadow)!important}
+        .g10-lab-chapter,.g10-lab-activity,#revision-center,.workbook,.coverage-card{border:1px solid var(--scilab-line)!important;border-radius:18px!important;background:linear-gradient(145deg,rgba(42,37,110,.86),rgba(20,31,85,.90))!important;color:#f8f5ff!important;box-shadow:0 12px 32px rgba(4,5,32,.20)!important}
+        .g10-lab-chapter summary,.g10-lab-activity h4,.g10-lab-activity h5,.g10-lab-record h5,.workbook h2,.workbook h3{color:#fff!important}
+        .g10-lab-chapter:hover,.g10-lab-activity:hover{border-color:rgba(255,130,207,.42)!important;box-shadow:0 18px 40px rgba(107,71,193,.22)!important}
+        .g10-lab-toolbar input,.g10-lab-record textarea,.workbook textarea,.workbook select,#revision-center select{border:1px solid var(--scilab-line)!important;border-radius:12px!important;background:rgba(10,13,48,.60)!important;color:#fff!important}
+        .g10-lab-toolbar input::placeholder,.g10-lab-record textarea::placeholder,.workbook textarea::placeholder{color:#aaa6d2!important}
+        .g10-sim,.scilab-3d-stage,#s.scilab-3d-host{border:1px solid rgba(166,137,255,.34)!important;border-radius:20px!important;background:radial-gradient(ellipse at 25% 0%,rgba(255,111,199,.13),transparent 40%),linear-gradient(145deg,#151641,#0c153e)!important;box-shadow:0 14px 38px rgba(3,5,33,.25)!important}
+        .g10-sim-stage,.g10-sim-illustration,#s{background:radial-gradient(ellipse at 50% 35%,rgba(123,123,255,.24),transparent 62%),linear-gradient(145deg,#20215b,#101b4c)!important;border-radius:16px!important}
+        .scilab-3d-host .science-3d-viewport{background:radial-gradient(ellipse at 45% 30%,#383276 0%,#192052 58%,#0b1339 100%)!important}
+        .scilab-3d-host .science-3d-hint{border-color:rgba(209,184,255,.28)!important;background:rgba(11,13,48,.75)!important;color:#eee5ff!important}
+        .g10-sim-controls button,.g10-tool-button,.g10-lab-print,#next,#re,.workbook-actions button,#revision-center button{border:1px solid rgba(194,164,255,.28)!important;border-radius:11px!important;background:rgba(141,119,215,.18)!important;color:#fbf8ff!important}
+        .g10-sim-controls button[data-next],.g10-tool-button#g10-open-all,.g10-lab-print,#next,.workbook-actions button:first-child,#revision-center .rc-primary{background:linear-gradient(105deg,#ff70bd,#a878ff 55%,#4fbfe9)!important;color:#fff!important;border:0!important}
+        .g10-sim-progress i,.g10-lab-chapter .g10-lab-progress i,#bar i,.workbook .rc-progress>i{background:linear-gradient(90deg,#ff70bd,#aa7cff,#58cdf6)!important}
+        .g10-lab-observe,.g10-lab-record,.g10-prac-safety,.workbook-safety{border-color:rgba(255,160,212,.20)!important;background:rgba(255,255,255,.06)!important;color:#dedaf8!important}
+        #say,#focus,.workbook-grid article,.rc-stat,.rc-feedback{background:rgba(255,255,255,.07)!important;border-color:var(--scilab-line)!important;color:#f5f0ff!important}
+        #say{box-shadow:inset 3px 0 0 var(--scilab-pink)!important}
+        :root[data-theme=light] body,:root[data-theme=light] #site-content>section,:root[data-theme=light] #grade10-practical-complete,:root[data-theme=light] .app>div>section{color:#211b48!important}
+        :root[data-theme=light] #site-menu,:root[data-theme=light] .app>aside,:root[data-theme=light] #g-app>aside{background:linear-gradient(155deg,#6444aa,#273d95)!important}
+        :root[data-theme=light] .g10-lab-chapter,:root[data-theme=light] .g10-lab-activity,:root[data-theme=light] #revision-center,:root[data-theme=light] .workbook{background:linear-gradient(145deg,#fff,#f1edff)!important;color:#211b48!important}
+        :root[data-theme=light] .g10-lab-chapter summary,:root[data-theme=light] .g10-lab-activity h4,:root[data-theme=light] .g10-lab-activity h5,:root[data-theme=light] .g10-lab-record h5,:root[data-theme=light] .workbook h2,:root[data-theme=light] .workbook h3{color:#2a2058!important}
+        :root[data-theme=light] .g10-lab-toolbar input,:root[data-theme=light] .g10-lab-record textarea,:root[data-theme=light] .workbook textarea,:root[data-theme=light] .workbook select{background:#fff!important;color:#211b48!important}
+        :root[data-theme=light] #say,:root[data-theme=light] #focus,:root[data-theme=light] .workbook-grid article{background:#f7f4ff!important;color:#30285e!important}
         @media(max-width:800px){#site-layout{grid-template-columns:1fr!important;padding:10px!important}.app{grid-template-columns:1fr!important}.app>aside{max-height:240px!important;overflow:auto!important}}
       `;
       doc.head?.appendChild(style);
@@ -700,8 +739,8 @@ function App() {
           {(page === 'lab10' || page === 'lab11') && (
             <motion.div key={page} className="page-stack lab-page" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25 }}>
               <div className="lab-toolbar"><button className="back-link" onClick={() => navigate('practicals')}><ArrowRight size={16}/>{t.backLibrary}</button><div><span className="live-dot"/> {page === 'lab10' ? 'GRADE 10' : 'GRADE 11'} / VIRTUAL LAB</div><span className="lab-current-name">{activePractical?.title ?? t.labNote}</span></div>
-              {activePractical && activePractical.grade === (page === 'lab10' ? 10 : 11) && !legacyOpen && <Suspense fallback={<p>Loading laboratory…</p>}><ReactPracticalWorkbench key={activePractical.id} item={activePractical} lang={lang}/></Suspense>}
-              <button className="curriculum-guide-toggle" onClick={() => setLegacyOpen(v => !v)}>{legacyOpen ? (lang === 'si' ? '3D බංකුව වෙත යන්න' : 'Return to 3D bench') : (lang === 'si' ? 'මුල් ප්‍රායෝගික මාර්ගෝපදේශය' : 'Open original practical guide')}</button>
+              {activePractical && activePractical.grade === (page === 'lab10' ? 10 : 11) && !legacyOpen && <Suspense fallback={<p>Loading laboratory…</p>}><StudentPracticalWorkbench key={activePractical.id} item={activePractical} lang={lang} onRecorded={() => setTeacherReady(true)}/></Suspense>}
+              {(teacherReady || legacyOpen) && <button className="curriculum-guide-toggle" onClick={() => setLegacyOpen(v => !v)}>{legacyOpen ? (lang === 'si' ? '3D බංකුව වෙත යන්න' : 'Return to 3D bench') : (lang === 'si' ? 'මුල් ප්‍රායෝගික මාර්ගෝපදේශය' : 'Open original practical guide')}</button>}
               {legacyOpen && <>
               <div className="lab-note"><Sparkles size={15}/>{t.labNote}</div>
               <div className="legacy-lab-heading"><span className="section-kicker">ORIGINAL PRACTICAL WORKBENCH</span><h2>{lang === 'si' ? 'සම්පූර්ණ ප්‍රායෝගික මාර්ගෝපදේශය' : 'Full practical guide & experiment stages'}</h2><p>{lang === 'si' ? 'මුල් සිංහල උපදෙස්, සියලු ක්‍රියාකාරකම් සහ විශේෂිත සමාකරණ මෙහි අඛණ්ඩව පවතී.' : 'The original Sinhala instructions, all experiment activities and their dedicated simulations remain available below.'}</p></div>

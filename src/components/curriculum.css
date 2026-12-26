@@ -80,3 +80,85 @@
   .practical-motion-copy { flex-direction:column; }
 }
 @media(prefers-reduced-motion:reduce) { .react-practical-workbench * { scroll-behavior:auto!important; transition:none!important; } }
+
+/* Student-led investigations */
+.student-workbench .investigation-panel { min-width:0; display:grid; gap:16px; }
+.investigation-heading h3 { font-size:clamp(19px,2.5vw,30px); color:#e6f4f3; line-height:1.4; margin:7px 0 0; }
+.investigation-stages { display:flex; gap:8px; flex-wrap:wrap; }
+.investigation-stages span { display:flex; align-items:center; gap:7px; padding:6px 11px; color:#839da4; border:1px solid #29424a; border-radius:24px; font-size:12px; }
+.investigation-stages span.on { color:#9cebd7; border-color:#358576; background:#143b38; }
+.investigation-stages i { font-style:normal; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#213a42; }
+.investigation-controls, .investigation-stage-card, .investigation-observation, .investigation-answer, .investigation-records {
+  background:#10262f; border:1px solid #294650; border-radius:15px; padding:clamp(14px,2vw,22px); min-width:0;
+}
+.investigation-controls, .investigation-observation, .investigation-records { display:grid; gap:15px; }
+.investigation-field, .investigation-dial { display:grid; gap:8px; color:#c6dcd9; font-size:14px; }
+.investigation-field textarea, .investigation-field select {
+  width:100%; background:#0a1921; color:#e8f6f2; border:1px solid #34545d; border-radius:10px; padding:10px 12px; font:inherit;
+}
+.investigation-field textarea { resize:vertical; }
+.investigation-dial span { display:flex; justify-content:space-between; gap:10px; }
+.investigation-dial b { color:#70dfc6; }
+.investigation-dial input { accent-color:#48cbb0; width:100%; }
+.investigation-dial small, .investigation-records small { color:#97afb6; }
+.investigation-primary, .investigation-actions button {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:10px; padding:10px 15px; font-weight:700; font-size:14px;
+}
+.investigation-primary { background:#50dfc8; border:1px solid #50dfc8; color:#09231e; }
+.investigation-primary:disabled { opacity:.4; cursor:not-allowed; }
+.investigation-stage-card { text-align:center; display:grid; justify-items:center; gap:10px; color:#bad5d1; padding:32px 18px; }
+.investigation-stage-card svg, .investigation-answer h4, .investigation-records h4 { color:#60d7bf; }
+.investigation-stage-card h4, .investigation-stage-card p, .investigation-answer h4, .investigation-records h4 { margin:0; }
+.investigation-visual { width:100%; display:block; background:radial-gradient(ellipse at 50% 30%,#203e48,#091820); border:1px solid #304b54; border-radius:12px; }
+.investigation-actions { display:flex; flex-wrap:wrap; gap:9px; }
+.investigation-actions button { color:#d9eeea; background:#17353c; border:1px solid #34545d; }
+.investigation-answer p, .investigation-answer details, .investigation-records p { color:#b8cece; line-height:1.7; white-space:pre-line; }
+.investigation-records article { border-top:1px solid #304953; padding-top:12px; }
+.investigation-records h4 { display:flex; align-items:center; gap:8px; }
+.investigation-safety { display:flex; gap:8px; align-items:start; color:#b0c4c8; font-size:12px; line-height:1.6; margin:0; }
+.investigation-safety svg { flex-shrink:0; color:#e8ba73; }
+
+.investigation-task { display:grid; gap:8px; width:min(100%,420px); }
+.investigation-task button { padding:10px 14px; text-align:left; border:1px solid #34545d; border-radius:9px; background:#17353c; color:#d9eeea; }
+.investigation-task button:hover { border-color:#50dfc8; }
+.investigation-task small { color:#f3bc79; }
+.hands-bench { border:1px solid #34535c; border-radius:15px; overflow:hidden; background:#10242d; }
+.hands-top { display:flex; align-items:center; justify-content:space-between; padding:11px 14px; }
+.hands-progress { display:flex; gap:5px; flex-wrap:wrap; }
+.hands-progress i { width:19px; height:5px; border-radius:5px; background:#36515a; }
+.hands-progress i.current { background:#efb56b; box-shadow:0 0 9px #efb56b77; }
+.hands-progress i.complete { background:#52cbb0; }
+.hands-reset { color:#a8c2c2; padding:7px; border-radius:8px; border:1px solid #38535b; background:#193039; }
+.hands-scene { display:block; width:100%; height:auto; touch-action:manipulation; }
+.hands-target { cursor:pointer; }
+.hands-target:focus-visible circle { stroke:#fff; stroke-width:3; }
+.hands-tool-action { pointer-events:none; animation:bench-tool-work .7s ease-in-out; transform-box:fill-box; transform-origin:center; }
+@keyframes bench-tool-work { 0%,100% { opacity:.2; } 20%,80% { opacity:1; } 40% { filter:drop-shadow(0 0 5px #72e2c5); } }
+.hands-tray { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; padding:12px; border-top:1px solid #34535c; background:#152c35; }
+.hands-tool { display:grid; place-items:center; width:49px; height:49px; border:1px solid #3c5961; border-radius:10px; background:linear-gradient(#29454e,#1a303a); cursor:grab; touch-action:none; user-select:none; }
+.hands-tool svg, .hands-ghost svg { width:37px; height:37px; }
+.hands-tool:hover,.hands-tool.selected { border-color:#69d9bd; box-shadow:0 0 0 2px #58c8b039; }
+.hands-tool:disabled { opacity:.7; }
+.hands-ghost { position:fixed; z-index:100; transform:translate(-50%,-50%); pointer-events:none; background:#1b343e; border:1px solid #66d4bc; border-radius:10px; padding:5px; }
+.hands-feedback { padding:9px 14px; color:#efbb7b; font-size:13px; }
+.bench-settings { color:#abc3c5; border:1px solid #34515a; border-radius:10px; padding:10px 13px; }
+.bench-settings summary { cursor:pointer; font-size:13px; }
+.bench-settings .investigation-controls { margin-top:12px; }
+@media (max-width:550px) { .hands-tool { width:43px; height:43px; } .hands-tray { gap:6px; padding:8px; } }
+@media (prefers-reduced-motion:reduce) { .hands-tool-action { animation:none; } }
+
+.hands-stage { position:relative; aspect-ratio:680 / 310; overflow:hidden; background:#142830; }
+.hands-stage .micro-3d, .hands-stage .hands-scene { position:absolute; inset:0; width:100%; height:100%; }
+.micro-3d { pointer-events:none; }
+.micro-3d canvas { display:block; width:100%; height:100%; }
+
+.hands-stage {
+  background:
+    linear-gradient(transparent 50.7%,#678888 51%,transparent 51.6%),
+    repeating-linear-gradient(0deg,transparent 0,transparent 42px,#789b9b22 43px,transparent 44px),
+    radial-gradient(ellipse at 27% 48%,#28545a55,transparent 48%),
+    linear-gradient(#172b35 0%,#203940 51%,#263d46 52%,#182b34 100%);
+}
+
+.hands-tool.hint:not(.selected) { border-color:#c8995b; box-shadow:0 0 9px #e8aa6133; }
+.hands-target { touch-action:none; }

@@ -9,7 +9,7 @@ import type { DepthKind } from './PracticalDepthScene';
 type Props = {
   kind: DepthKind; variant?: number; activityId?: string; lang: 'en' | 'si';
   active: boolean; speed: number; step: number; stepCount: number; stepText?: string;
-  optionIndex?: number; progress?: number; energyOn?: boolean; touched?: boolean; mode?: string; secondaryMode?: string;
+  optionIndex?: number; progress?: number; energyOn?: boolean; touched?: boolean; mode?: string; secondaryMode?: string; studentMode?: boolean;
 };
 
 export default function CurriculumBenchScene(props: Props) {
@@ -66,10 +66,10 @@ export default function CurriculumBenchScene(props: Props) {
   return <section className="curriculum-scene">
     <div className="curriculum-scene-bar">
       <span><i/> {si ? 'අන්තර්ක්‍රියාකාරී ආකෘතිය' : 'Interactive model'}</span>
-      <div className="curriculum-view-switch">
+      {!props.studentMode && <div className="curriculum-view-switch">
         <button className={view === 'bench' ? 'selected' : ''} onClick={() => setView('bench')}><Box size={15}/> {si ? 'බංකුව' : 'Bench'}</button>
         <button className={view === 'board' ? 'selected' : ''} onClick={() => setView('board')}><ClipboardList size={15}/> {si ? 'පුවරුව' : 'Board'}</button>
-      </div>
+      </div>}
     </div>
     {view === 'bench' ? <div className="curriculum-canvas-wrap"
       onPointerDown={e => { drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId }; e.currentTarget.setPointerCapture(e.pointerId); }}
@@ -88,7 +88,7 @@ export default function CurriculumBenchScene(props: Props) {
         : <div className="curriculum-board-step"><small>{si ? 'පියවර' : 'Step'} {step + 1} / {stepCount}</small><p>{stepText}</p></div>}
     </div>}
     <div className="curriculum-scene-foot">
-      <span>{si ? 'පියවර' : 'Step'} {step + 1} / {stepCount}</span>
+      <span>{props.studentMode ? (si ? 'නිරීක්ෂණ දර්ශනය' : 'Observation view') : <>{si ? 'පියවර' : 'Step'} {step + 1} / {stepCount}</>}</span>
       {view === 'bench' && <div>
         <button aria-label="Zoom out" onClick={() => changeZoom(zoom - .15)}><ZoomOut size={16}/></button>
         <button aria-label="Zoom in" onClick={() => changeZoom(zoom + .15)}><ZoomIn size={16}/></button>

@@ -69,7 +69,7 @@ export function resolveMotionKind(grade: 10 | 11, lessonId: string, activityId?:
   return 'reaction';
 }
 
-function resolveDepthKind(grade: 10 | 11, lessonId: string, motionKind: MotionKind): DepthKind {
+export function resolveDepthKind(grade: 10 | 11, lessonId: string, motionKind: MotionKind): DepthKind {
   if (grade === 11) return motionKind;
   const lesson = Number(lessonId.match(/g10-(\d+)/)?.[1] ?? 1);
   if (lesson === 13) return 'organism';

@@ -1,0 +1,297 @@
+/* SciLab LK · VIBRANT FANTASY EDITION
+   Presentation-only theme layer. Practical logic and learning content remain untouched. */
+
+.app-shell {
+  --bg: #090a28;
+  --bg-soft: #151744;
+  --panel: rgba(22, 25, 73, .78);
+  --panel-solid: #171a4b;
+  --ink: #fbf8ff;
+  --muted: #c0bee2;
+  --muted-2: #8989bb;
+  --line: rgba(192, 166, 255, .22);
+  --teal: #57e8e6;
+  --cyan: #62cfff;
+  --purple: #bb91ff;
+  --pink: #ff79c8;
+  --gold: #ffd78a;
+  --shadow: 0 24px 72px rgba(3, 5, 30, .34);
+  background:
+    radial-gradient(ellipse at 8% 4%, rgba(255, 91, 190, .17), transparent 28%),
+    radial-gradient(ellipse at 88% 12%, rgba(92, 111, 255, .19), transparent 31%),
+    radial-gradient(ellipse at 50% 85%, rgba(34, 197, 235, .10), transparent 40%),
+    radial-gradient(rgba(219, 206, 255, .16) .8px, transparent .8px) 0 0 / 28px 28px,
+    linear-gradient(145deg, #090a28 0%, #10133b 48%, #11103a 100%);
+  color: var(--ink);
+}
+
+.app-shell.light-mode {
+  --bg: #f3f0ff;
+  --bg-soft: #e9e4ff;
+  --panel: rgba(255, 255, 255, .82);
+  --panel-solid: #fff;
+  --ink: #211b48;
+  --muted: #625b88;
+  --muted-2: #827aa9;
+  --line: rgba(111, 82, 180, .18);
+  --teal: #078f9b;
+  --cyan: #287acb;
+  --purple: #7950cb;
+  --pink: #d4479a;
+  --gold: #b77919;
+  --shadow: 0 22px 65px rgba(70, 49, 130, .12);
+  background:
+    radial-gradient(ellipse at 8% 4%, rgba(255, 113, 197, .17), transparent 28%),
+    radial-gradient(ellipse at 88% 12%, rgba(111, 130, 255, .17), transparent 31%),
+    radial-gradient(ellipse at 50% 85%, rgba(49, 197, 218, .11), transparent 40%),
+    radial-gradient(rgba(104, 82, 165, .12) .8px, transparent .8px) 0 0 / 28px 28px,
+    linear-gradient(145deg, #f8f5ff 0%, #f0edff 50%, #eaf7ff 100%);
+}
+
+body { background: #090a28; }
+::selection { background: rgba(255, 121, 200, .34); color: inherit; }
+.ambient-one { background: #ff68c3; opacity: .18; }
+.ambient-two { background: #6377ff; opacity: .18; }
+
+.site-header {
+  border: 1px solid rgba(198, 170, 255, .22);
+  border-radius: 22px;
+  background: rgba(15, 17, 60, .78);
+  box-shadow: 0 12px 38px rgba(4, 5, 34, .22), inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter: blur(24px) saturate(145%);
+}
+.light-mode .site-header {
+  background: rgba(255, 255, 255, .76);
+  box-shadow: 0 12px 36px rgba(80, 59, 142, .12), inset 0 1px 0 rgba(255,255,255,.85);
+}
+.brand-mark {
+  color: #fff;
+  background: linear-gradient(135deg, #ff79c8 0%, #a77aff 48%, #4ecdf5 100%);
+  box-shadow: 0 7px 26px rgba(173, 102, 255, .34), 0 0 0 1px rgba(255,255,255,.24) inset;
+}
+.brand-type em {
+  color: var(--pink);
+  background: linear-gradient(100deg, #ff82ca, #ad8aff, #68d8ff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.desktop-nav {
+  border-color: rgba(191, 166, 255, .17);
+  background: rgba(9, 11, 43, .34);
+}
+.light-mode .desktop-nav { background: rgba(244, 240, 255, .68); }
+.nav-link { color: var(--muted); }
+.nav-link:hover { color: #fff; background: rgba(176, 143, 255, .15); }
+.light-mode .nav-link:hover { color: var(--ink); }
+.nav-link.active {
+  color: #fff;
+  background: linear-gradient(110deg, rgba(255, 111, 199, .22), rgba(151, 112, 255, .22), rgba(77, 198, 255, .17));
+  box-shadow: inset 0 0 0 1px rgba(209, 179, 255, .25), 0 4px 18px rgba(135, 95, 255, .12);
+}
+.light-mode .nav-link.active { color: #51328e; }
+.icon-button {
+  border-color: var(--line);
+  color: var(--muted);
+  background: rgba(128, 113, 196, .12);
+}
+.icon-button:hover { color: var(--pink); border-color: rgba(255, 121, 200, .52); box-shadow: 0 0 18px rgba(255, 121, 200, .16); }
+
+.hero-section {
+  min-height: 570px;
+  border: 1px solid rgba(195, 166, 255, .30);
+  background-image:
+    linear-gradient(90deg, rgba(10, 11, 43, .96) 0%, rgba(16, 17, 62, .88) 39%, rgba(22, 19, 70, .48) 73%, rgba(14, 22, 67, .24) 100%),
+    url('/art/scilab-fantasy-world.webp');
+  background-position: center, center right;
+  background-size: cover, cover;
+  box-shadow: 0 24px 72px rgba(3, 5, 30, .36), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.light-mode .hero-section {
+  background-image:
+    linear-gradient(90deg, rgba(250, 247, 255, .96) 0%, rgba(246, 242, 255, .90) 40%, rgba(240, 237, 255, .62) 76%, rgba(239, 248, 255, .30) 100%),
+    url('/art/scilab-fantasy-world.webp');
+}
+.hero-section:before {
+  background-image:
+    linear-gradient(rgba(214, 193, 255, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(214, 193, 255, .08) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(90deg, black, transparent 96%);
+}
+.hero-copy-block h1 span {
+  background: linear-gradient(100deg, #ff8bcc 0%, #c19aff 46%, #63d9ff 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.light-mode .hero-copy-block h1 span {
+  background: linear-gradient(100deg, #c83f93, #8052ce 48%, #218fba);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.eyebrow, .section-kicker { color: var(--pink); }
+.eyebrow-line { background: linear-gradient(90deg, var(--pink), var(--purple), var(--cyan)); box-shadow: 0 0 14px rgba(255, 121, 200, .7); }
+.hero-description { color: #dedaf8; }
+.light-mode .hero-description { color: #544d79; }
+.hero-proof { color: #d4d1f3; }
+.light-mode .hero-proof { color: #5f5884; }
+.hero-proof svg { color: var(--cyan); }
+.hero-art-3d .science-3d-viewport {
+  background: radial-gradient(ellipse at 52% 52%, rgba(165, 120, 255, .12), transparent 68%);
+  border: 1px solid rgba(206, 177, 255, .12);
+  box-shadow: 0 12px 42px rgba(5, 6, 38, .12);
+}
+.art-halo { background: rgba(255, 105, 202, .16); }
+.art-orbit { border-color: rgba(255, 130, 210, .34); }
+.art-orbit span { background: #ff91d5; box-shadow: 0 0 18px #ff78c8; }
+.orbit-two { border-color: rgba(110, 191, 255, .3); }
+.orbit-two span { background: #73d8ff; box-shadow: 0 0 18px #69cfff; }
+.orbit-three { border-color: rgba(188, 145, 255, .28); }
+.orbit-three span { background: #c7a0ff; box-shadow: 0 0 18px #b58aff; }
+.art-particle { background: #fff; box-shadow: 0 0 16px #a9eaff; }
+.art-caption b, .site-footer i { color: var(--pink); }
+.art-label {
+  border-color: rgba(203, 173, 255, .30);
+  color: #eee8ff;
+  background: rgba(22, 20, 76, .72);
+  box-shadow: 0 10px 28px rgba(4, 5, 30, .22), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.light-mode .art-label { color: #3b2b70; background: rgba(255,255,255,.78); }
+.live-dot, .status-pulse { background: var(--cyan); box-shadow: 0 0 13px rgba(98, 207, 255, .9); }
+
+.primary-button {
+  color: #fff;
+  background: linear-gradient(105deg, #ff6dbb 0%, #a46eff 52%, #45bff2 100%);
+  box-shadow: 0 10px 30px rgba(160, 91, 245, .32), inset 0 1px 0 rgba(255,255,255,.34);
+}
+.primary-button:hover {
+  box-shadow: 0 14px 34px rgba(190, 89, 225, .38), 0 0 0 3px rgba(157, 121, 255, .12);
+  filter: saturate(1.16) brightness(1.06);
+}
+.secondary-button {
+  border-color: rgba(191, 168, 255, .34);
+  color: var(--ink);
+  background: rgba(115, 101, 195, .17);
+  backdrop-filter: blur(10px);
+}
+.secondary-button:hover { border-color: var(--cyan); box-shadow: 0 0 20px rgba(98, 207, 255, .13); }
+.text-link { color: var(--cyan); }
+.text-link:hover { color: var(--pink); }
+
+.metric-strip, .library-panel, .progress-overview {
+  border-color: var(--line);
+  background: linear-gradient(135deg, rgba(43, 35, 106, .72), rgba(22, 34, 91, .74));
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.055);
+  backdrop-filter: blur(20px) saturate(140%);
+}
+.light-mode .metric-strip, .light-mode .library-panel, .light-mode .progress-overview {
+  background: linear-gradient(135deg, rgba(255,255,255,.88), rgba(241,237,255,.88));
+}
+.metric-item strong { background: linear-gradient(95deg, #ff8dca, #b99aff, #74d8ff); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.metric-status b { color: var(--cyan); }
+.metric-status .status-pulse { background: var(--pink); box-shadow: 0 0 13px var(--pink); }
+
+.grade-card, .practical-card, .coverage-card, .about-feature, .about-safety, .subject-shortcut {
+  border-color: var(--line);
+  background: linear-gradient(145deg, rgba(37, 35, 99, .82), rgba(19, 31, 82, .82));
+  box-shadow: 0 14px 34px rgba(4, 5, 33, .17), inset 0 1px 0 rgba(255,255,255,.055);
+}
+.light-mode .grade-card, .light-mode .practical-card, .light-mode .coverage-card,
+.light-mode .about-feature, .light-mode .about-safety, .light-mode .subject-shortcut {
+  background: linear-gradient(145deg, rgba(255,255,255,.92), rgba(244,240,255,.92));
+  box-shadow: 0 12px 30px rgba(76, 57, 134, .09), inset 0 1px 0 #fff;
+}
+.grade-card:hover, .subject-shortcut:hover {
+  border-color: rgba(188, 145, 255, .58);
+  box-shadow: 0 18px 42px rgba(100, 73, 200, .22), 0 0 0 1px rgba(202, 156, 255, .10);
+}
+.grade-ten { --card-color: #ff8bc8; --card-line: rgba(255,139,200,.42); }
+.grade-eleven { --card-color: #68d7ff; --card-line: rgba(104,215,255,.42); }
+.practical-card { background: linear-gradient(145deg, rgba(38, 34, 100, .88), rgba(18, 30, 80, .88)); }
+.practical-card.biology { --card-glow: rgba(255, 107, 188, .22); --card-line: rgba(255, 126, 198, .56); --card-color: #ff91ca; }
+.practical-card.chemistry { --card-glow: rgba(255, 197, 105, .2); --card-line: rgba(255, 199, 108, .55); --card-color: #ffd486; }
+.practical-card.physics { --card-glow: rgba(102, 190, 255, .22); --card-line: rgba(102, 190, 255, .56); --card-color: #80d8ff; }
+.practical-card:hover { box-shadow: 0 20px 44px rgba(7, 6, 38, .30), 0 0 25px color-mix(in srgb, var(--card-color) 17%, transparent); }
+.practical-card-symbol { box-shadow: 0 8px 22px color-mix(in srgb, var(--card-color) 15%, transparent); }
+.practical-open { border-color: var(--line); background: rgba(150, 132, 225, .11); }
+.practical-open:hover { border-color: var(--card-color); }
+.subject-shortcut { color: var(--ink); }
+.subject-shortcut svg { color: var(--pink); }
+.subject-shortcut:nth-child(2) svg { color: var(--gold); }
+.subject-shortcut:nth-child(3) svg { color: var(--cyan); }
+
+.section-heading h2, .page-heading h1, .hero-copy-block h1 { text-wrap: balance; }
+.section-heading p, .page-heading p { color: var(--muted); }
+.progress-ring {
+  background: conic-gradient(var(--pink) 0deg, var(--purple) 135deg, var(--cyan) var(--progress), rgba(150, 132, 225, .14) 0);
+  box-shadow: 0 0 28px rgba(171, 116, 255, .17);
+}
+.coverage-track { background: rgba(171, 155, 228, .19); }
+.coverage-track i { background: linear-gradient(90deg, #ff77c7, #ae83ff, #5bcfff); }
+.coverage-track i.blue { background: linear-gradient(90deg, #8c83ff, #55caff); }
+.coverage-track i.green { background: linear-gradient(90deg, #ff83bc, #8edda8); }
+.coverage-track i.amber { background: linear-gradient(90deg, #ffb978, #ffe08e); }
+.reset-button { border-color: var(--line); color: var(--muted); background: var(--panel); }
+.reset-button:hover { border-color: rgba(255, 121, 200, .55); color: var(--pink); }
+
+.safety-banner {
+  border-color: rgba(255, 201, 128, .25);
+  background: linear-gradient(105deg, rgba(255, 129, 196, .10), rgba(151, 114, 255, .10), rgba(89, 204, 255, .08));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+}
+.safety-icon { color: #ffd68a; background: rgba(255, 205, 120, .14); }
+.safety-banner b { color: #ffcf8d; }
+.light-mode .safety-banner b { color: #9c5c13; }
+.safety-orbit { color: rgba(186, 145, 255, .30); }
+.about-feature-icon { color: var(--pink); background: rgba(255, 121, 200, .14); }
+.about-feature-icon.safety { color: var(--gold); background: rgba(255, 215, 138, .15); }
+.about-decoration { color: rgba(169, 137, 255, .16); }
+.about-safety-rule { color: var(--gold); }
+.light-mode .about-safety-rule { color: #946018; }
+
+.search-box, .filter-group select, .reset-button, .back-link, .lab-note, .icon-button {
+  border-color: var(--line);
+  background-color: rgba(122, 107, 194, .12);
+}
+.light-mode .search-box, .light-mode .filter-group select, .light-mode .reset-button,
+.light-mode .back-link, .light-mode .lab-note, .light-mode .icon-button { background-color: rgba(255,255,255,.78); }
+.search-box:focus-within, input:focus-visible, select:focus-visible { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255, 121, 200, .12); }
+.filter-group select { color: var(--ink); }
+.filter-group select option { color: #211b48; background: #fff; }
+.back-link { color: var(--cyan); }
+.lab-note { border-color: rgba(98, 207, 255, .24); background: rgba(96, 187, 255, .08); }
+.lab-note svg { color: var(--cyan); }
+.lab-frame-wrap { border-color: var(--line); background: var(--panel-solid); }
+.toast { border-color: rgba(255, 121, 200, .30); background: var(--panel-solid); }
+.toast svg { color: var(--pink); }
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+@media (max-width: 820px) {
+  .hero-section {
+    background-position: center, 62% center;
+    background-image:
+      linear-gradient(180deg, rgba(10, 11, 43, .96) 0%, rgba(16, 17, 62, .82) 48%, rgba(20, 19, 69, .58) 100%),
+      url('/art/scilab-fantasy-world.webp');
+  }
+  .light-mode .hero-section {
+    background-image:
+      linear-gradient(180deg, rgba(250, 247, 255, .96) 0%, rgba(246, 242, 255, .85) 52%, rgba(240, 237, 255, .55) 100%),
+      url('/art/scilab-fantasy-world.webp');
+  }
+  .desktop-nav.mobile-open { border-color: var(--line); background: var(--panel-solid); }
+}
+
+@media (max-width: 560px) {
+  .site-header { border-radius: 17px; }
+  .hero-section { border-radius: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grade-card, .practical-card, .primary-button, .secondary-button, .subject-shortcut { transition: none !important; }
+}

@@ -30,6 +30,8 @@ const activities: Activity[] = [
   { id: 'development', title: 'වර්ධනය හා විකසනය', sub: 'සෛල ප්‍රමාණය, සෛල සංඛ්‍යාව හා විශේෂීකරණය', kind: 'development', steps: ['සෛල විශාල වීමෙන් ප්‍රමාණය වැඩි වේ.', 'සෛල විභාජනයෙන් සෛල සංඛ්‍යාව වැඩි වේ.', 'සෛල විශේෂීකරණයෙන් විවිධ කාර්ය සඳහා ව්‍යුහ සකස් වේ.'] },
 ];
 
+export { activities as livingActivities };
+
 const specimenInfo: Record<string, { label: string; note: string; color: string }> = {
   chlamy: { label: 'Chlamydomonas', note: 'ද්වි කශිකා මඟින් ගමන් කරයි. හරිතප්‍රද අඩංගු බැවින් ප්‍රභාසංශ්ලේෂණය කළ හැක.', color: '#56b985' },
   euglena: { label: 'Euglena', note: 'දිගැටි සිරුරක්, ඉදිරිපස කශිකාවක්, හරිතප්‍රද සහ අක්ෂි ලපයක් නිරීක්ෂණය කළ හැක.', color: '#78bd79' },

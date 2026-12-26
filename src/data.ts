@@ -160,7 +160,7 @@ export const practicals: Practical[] = [
     "title": "ජීවී පටක",
     "english": "Living tissues",
     "subject": "Biology",
-    "count": 3,
+    "count": 4,
     "startIndex": 0
   },
   {
@@ -187,7 +187,7 @@ export const practicals: Practical[] = [
     "title": "තරංග",
     "english": "Waves",
     "subject": "Physics",
-    "count": 4,
+    "count": 5,
     "startIndex": 16
   },
   {
