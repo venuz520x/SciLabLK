@@ -319,7 +319,7 @@ function makeScene(kind: SceneKind, value: number, t: number): DrawItem[] {
     for (let x = -3.7; x <= 3.71; x += 0.45) rod([x, -1.976, -2.2], [x, -1.976, 2.2], 0.006, 0x2a5965, 0.6);
     for (let z = -2.2; z <= 2.21; z += 0.45) rod([-4, -1.976, z], [4, -1.976, z], 0.006, 0x2a5965, 0.6);
   };
-  floor();
+  if (kind !== 'living-chemistry') floor();
   if (kind === 'living-chemistry') {
     // Carbohydrate chain, protein-like folded chain and a lipid head/tail.
     const sugarUnits = Math.round(3 + value * 1.5);

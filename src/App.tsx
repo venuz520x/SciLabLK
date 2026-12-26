@@ -5,7 +5,7 @@ import {
   Activity, ArrowDownRight, ArrowRight, Atom, Beaker, Check,
   CircleHelp, FlaskConical, Layers3, Leaf,
   Menu, Microscope, Moon, RotateCcw, Search, ShieldCheck, Sparkles,
-  Sun, Waves, X, Zap,
+  Sun, Waves, X,
 } from 'lucide-react';
 import { practicals, type Practical } from './data';
 import Science3DScene, { type SceneKind } from './components/Science3DScene';
@@ -146,15 +146,34 @@ function HeroArtwork() {
       <div className="art-halo" />
       <div className="art-orbit orbit-one"><span /><span /><span /></div>
       <div className="art-orbit orbit-two"><span /><span /></div>
-      <div className="art-orbit orbit-three"><span /></div>
       <div className="art-particle particle-a" /><div className="art-particle particle-b" /><div className="art-particle particle-c" />
       <Science3DScene kind="living-chemistry" value={2} running speed={0.58} className="hero-3d-scene" />
-      <div className="art-caption"><span className="live-dot" /> INTERACTIVE 3D LAB <b>MODEL ACTIVE</b></div>
-      <div className="art-label label-top"><Atom size={15}/> MOLECULAR STRUCTURE</div>
-      <div className="art-label label-bottom"><Waves size={15}/> DRAG TO ROTATE</div>
+      <div className="art-label label-top"><span className="chip-dot" /> LEARN BY DOING</div>
+      <div className="art-label label-bottom"><b>✦</b> DRAG TO ROTATE</div>
     </div>
   );
 }
+
+/** Slowly drifting stars behind the page. Positions are fixed per visit. */
+function Stars() {
+  const stars = useMemo(() => Array.from({ length: window.innerWidth < 760 ? 18 : 34 }, () => ({
+    left: `${Math.random() * 100}%`, size: 1.5 + Math.random() * 3, opacity: .2 + Math.random() * .6,
+    duration: 10 + Math.random() * 14, delay: -Math.random() * 20,
+  })), []);
+  return <div className="stars" aria-hidden="true">{stars.map((s, i) => <span key={i} style={{ left: s.left, width: s.size, height: s.size, opacity: s.opacity, animationDuration: `${s.duration}s`, animationDelay: `${s.delay}s` }} />)}</div>;
+}
+
+/** Paints the last word of a heading with the aurora gradient. */
+function accent(text: string) {
+  const i = text.lastIndexOf(' ');
+  return i < 0 ? text : <>{text.slice(0, i + 1)}<span className="grad">{text.slice(i + 1)}</span></>;
+}
+
+const subjectInfo: Record<Practical['subject'], Record<Lang, { name: string; copy: string }>> = {
+  Biology: { si: { name: 'ජීව විද්‍යාව', copy: 'සෛල, පටක, ප්‍රභාසංශ්ලේෂණය සහ ජීවීන්ගේ ක්‍රියාවලි.' }, en: { name: 'Biology', copy: 'Cells, tissues, photosynthesis and how living things work.' } },
+  Chemistry: { si: { name: 'රසායන විද්‍යාව', copy: 'පදාර්ථ, බන්ධන, මිශ්‍රණ වෙන් කිරීම සහ ප්‍රතික්‍රියා.' }, en: { name: 'Chemistry', copy: 'Matter, bonding, separating mixtures and reactions.' } },
+  Physics: { si: { name: 'භෞතික විද්‍යාව', copy: 'චලිතය, බල, තරංග සහ ප්‍රකාශ විද්‍යාව.' }, en: { name: 'Physics', copy: 'Motion, forces, waves and the behaviour of light.' } },
+};
 
 function App() {
   const [page, setPage] = useState<Page>(() => {
@@ -254,56 +273,44 @@ function App() {
       const style = doc.createElement('style');
       style.id = 'scilab-react-polish';
       style.textContent = `
-        :root{--scilab-react-teal:#42dfc4;--scilab-react-blue:#66c8ff;--scilab-react-shadow:0 18px 54px rgba(5,28,36,.14)}
-        body{background:radial-gradient(ellipse at 85% 0%,rgba(59,220,198,.10),transparent 34%),var(--bg,#eef4f2)!important}
+        :root{--bg:#eef2ff;--card:#fff;--ink:#141f57;--mut:#47528a;--a:#3f4cc0;--p:#b0246b}
+        :root[data-theme=dark]{--bg:#111b4f;--card:#1b2866;--ink:#f8faff;--mut:#c3cdf0;--a:#62f1ed;--p:#ff82ca}
+        h1,h2,h3{font-family:Outfit,'Noto Sans Sinhala',sans-serif!important}
+        :root{--scilab-react-shadow:0 18px 44px rgba(2,8,38,.22)}
+        body{background:radial-gradient(ellipse at 85% 0%,rgba(177,139,255,.16),transparent 34%),var(--bg,#eef2ff)!important}
         #site-layout{max-width:1740px!important;gap:22px!important;padding:22px!important}
-        #site-menu{border:1px solid rgba(93,170,171,.22)!important;border-radius:24px!important;box-shadow:var(--scilab-react-shadow)!important;backdrop-filter:blur(18px)!important}
+        #site-menu{border:1px solid rgba(130,150,255,.22)!important;border-radius:24px!important;box-shadow:var(--scilab-react-shadow)!important;backdrop-filter:blur(18px)!important}
         #site-content{min-width:0!important}
         #grade10-practical-complete>h2{font-size:clamp(1.3rem,2.4vw,2rem)!important;letter-spacing:-.035em!important}
-        .g10-lab-chapter{border:1px solid rgba(93,170,171,.22)!important;border-radius:22px!important;overflow:hidden!important;box-shadow:0 12px 36px rgba(10,45,53,.07)!important;transition:transform .28s ease,box-shadow .28s ease!important}
-        .g10-lab-chapter:hover{transform:translateY(-2px)!important;box-shadow:0 20px 44px rgba(10,45,53,.12)!important}
-        .g10-lab-activity{border-radius:18px!important;border:1px solid rgba(80,150,156,.20)!important;box-shadow:0 14px 34px rgba(8,35,44,.07)!important}
-        .g10-sim{border:1px solid rgba(68,185,177,.25)!important;border-radius:22px!important;overflow:hidden!important;box-shadow:0 18px 48px rgba(7,39,47,.10)!important}
-        .g10-sim-stage,.g10-sim-illustration{position:relative!important;background:radial-gradient(ellipse at 50% 45%,rgba(56,223,194,.18),transparent 62%),linear-gradient(145deg,rgba(10,44,53,.045),rgba(63,163,193,.08))!important;border-radius:18px!important;overflow:hidden!important}
-        .g10-sim-illustration{min-height:230px!important;aspect-ratio:600/310!important;overflow:hidden!important;background:#09232d!important}
-        .scilab-3d-host{position:relative!important;display:block!important;width:100%!important;height:100%!important;min-height:inherit!important;overflow:hidden!important;border-radius:inherit!important;background:#09232d!important}
-        .scilab-3d-host .science-3d-viewport{position:relative!important;width:100%!important;height:100%!important;min-height:inherit!important;overflow:hidden!important;isolation:isolate!important;border-radius:inherit!important;background:radial-gradient(ellipse at 50% 32%,#18495a 0%,#0c2d39 58%,#071c26 100%)!important}
+        .g10-lab-chapter{border:1px solid rgba(130,150,255,.22)!important;border-radius:22px!important;overflow:hidden!important;box-shadow:0 12px 36px rgba(17,27,74,.07)!important;transition:transform .28s ease,box-shadow .28s ease!important}
+        .g10-lab-chapter:hover{transform:translateY(-2px)!important;box-shadow:0 20px 44px rgba(17,27,74,.12)!important}
+        .g10-lab-activity{border-radius:18px!important;border:1px solid rgba(130,150,255,.20)!important;box-shadow:0 14px 34px rgba(15,23,62,.07)!important}
+        .g10-sim{border:1px solid rgba(130,150,255,.25)!important;border-radius:22px!important;overflow:hidden!important;box-shadow:0 18px 48px rgba(15,23,64,.10)!important}
+        .g10-sim-stage,.g10-sim-illustration{position:relative!important;background:radial-gradient(ellipse at 50% 45%,rgba(177,139,255,.2),transparent 62%),linear-gradient(145deg,rgba(17,27,74,.045),rgba(63,163,193,.08))!important;border-radius:18px!important;overflow:hidden!important}
+        .g10-sim-illustration{min-height:230px!important;aspect-ratio:600/310!important;overflow:hidden!important;background:#0f1740!important}
+        .scilab-3d-host{position:relative!important;display:block!important;width:100%!important;height:100%!important;min-height:inherit!important;overflow:hidden!important;border-radius:inherit!important;background:#0f1740!important}
+        .scilab-3d-host .science-3d-viewport{position:relative!important;width:100%!important;height:100%!important;min-height:inherit!important;overflow:hidden!important;isolation:isolate!important;border-radius:inherit!important;background:radial-gradient(ellipse at 50% 32%,#1e2e7e 0%,#131d50 58%,#0d1437 100%)!important}
         .scilab-3d-host .science-3d-canvas{display:block!important;width:100%!important;height:100%!important;min-height:inherit!important;touch-action:none!important;cursor:grab!important;outline:none!important}
-        .scilab-3d-host .science-3d-hint{position:absolute!important;right:12px!important;bottom:10px!important;z-index:2!important;padding:5px 9px!important;border:1px solid rgba(190,235,241,.2)!important;border-radius:20px!important;background:rgba(4,19,27,.62)!important;color:#c6e5e8!important;font:600 10px/1.3 system-ui,sans-serif!important;letter-spacing:.04em!important;pointer-events:none!important}
-        .scilab-3d-host .science-3d-error{position:absolute!important;inset:12px!important;display:grid!important;place-items:center!important;padding:14px!important;border-radius:12px!important;background:#1a2c34!important;color:#ffd7c8!important;font:600 13px/1.6 system-ui,sans-serif!important;text-align:center!important}
-        .scilab-3d-stage{position:relative!important;display:block!important;width:100%!important;height:clamp(240px,38vw,330px)!important;min-height:240px!important;margin:10px 0!important;overflow:hidden!important;border:1px solid rgba(75,155,160,.22)!important;border-radius:17px!important;background:#09232d!important;isolation:isolate!important}
+        .scilab-3d-host .science-3d-hint{position:absolute!important;right:12px!important;bottom:10px!important;z-index:2!important;padding:5px 9px!important;border:1px solid rgba(190,203,241,.2)!important;border-radius:20px!important;background:rgba(9,15,40,.62)!important;color:#c6cee8!important;font:600 10px/1.3 system-ui,sans-serif!important;letter-spacing:.04em!important;pointer-events:none!important}
+        .scilab-3d-host .science-3d-error{position:absolute!important;inset:12px!important;display:grid!important;place-items:center!important;padding:14px!important;border-radius:12px!important;background:#1e2650!important;color:#ffd7c8!important;font:600 13px/1.6 system-ui,sans-serif!important;text-align:center!important}
+        .scilab-3d-stage{position:relative!important;display:block!important;width:100%!important;height:clamp(240px,38vw,330px)!important;min-height:240px!important;margin:10px 0!important;overflow:hidden!important;border:1px solid rgba(130,150,255,.22)!important;border-radius:17px!important;background:#0f1740!important;isolation:isolate!important}
         .scilab-3d-stage>.scilab-3d-host{position:absolute!important;inset:0!important;height:100%!important;min-height:0!important}
         .scilab-3d-original-hidden{position:absolute!important;left:-10000px!important;top:0!important;width:1px!important;height:1px!important;max-width:1px!important;max-height:1px!important;overflow:hidden!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;clip-path:inset(50%)!important}
-        #s.scilab-3d-host{height:clamp(280px,42vw,430px)!important;min-height:280px!important;margin:14px 0!important;border:1px solid rgba(75,155,160,.22)!important;border-radius:20px!important;background:#09232d!important;overflow:hidden!important}
+        #s.scilab-3d-host{height:clamp(280px,42vw,430px)!important;min-height:280px!important;margin:14px 0!important;border:1px solid rgba(130,150,255,.22)!important;border-radius:20px!important;background:#0f1740!important;overflow:hidden!important}
         #s.scilab-3d-host .science-3d-viewport{height:100%!important;min-height:280px!important}
         .g10-sim-illustration.g10-animated-visual{min-height:230px!important}
         @media(max-width:650px){.g10-sim-illustration{min-height:205px!important}.scilab-3d-stage{height:260px!important;min-height:240px!important}#s.scilab-3d-host{height:300px!important;min-height:280px!important}}
         .g10-sim-controls button,.g10-lab-print,.g10-tool-button{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease!important}
-        .g10-sim-controls button:hover,.g10-lab-print:hover,.g10-tool-button:hover{transform:translateY(-2px)!important;filter:brightness(1.06)!important;box-shadow:0 8px 24px rgba(29,166,153,.18)!important}
+        .g10-sim-controls button:hover,.g10-lab-print:hover,.g10-tool-button:hover{transform:translateY(-2px)!important;filter:brightness(1.06)!important;box-shadow:0 8px 24px rgba(48,75,207,.18)!important}
         #app{max-width:1680px!important;margin:0 auto!important;padding:clamp(12px,2vw,28px)!important}
         .app{gap:22px!important;align-items:stretch!important}
         .app>aside{border-radius:24px!important;box-shadow:var(--scilab-react-shadow)!important}
-        .app>div>section{border:1px solid rgba(93,170,171,.18)!important;border-radius:26px!important;box-shadow:var(--scilab-react-shadow)!important;overflow:hidden!important}
-        #s{border-radius:22px!important;background:radial-gradient(ellipse at 50% 55%,rgba(58,217,191,.12),transparent 68%),linear-gradient(145deg,rgba(10,40,50,.045),rgba(82,167,212,.08))!important;filter:drop-shadow(0 12px 20px rgba(24,127,143,.12))}
+        .app>div>section{border:1px solid rgba(130,150,255,.18)!important;border-radius:26px!important;box-shadow:var(--scilab-react-shadow)!important;overflow:hidden!important}
+        #s{border-radius:22px!important;background:radial-gradient(ellipse at 50% 55%,rgba(177,139,255,.16),transparent 68%),linear-gradient(145deg,rgba(17,26,70,.045),rgba(82,167,212,.08))!important;filter:drop-shadow(0 12px 20px rgba(43,66,181,.12))}
         #panel{border-radius:20px!important}
         #nav button,#pick button,#next,#re{transition:transform .2s ease,box-shadow .2s ease!important}
         #nav button:hover,#pick button:hover,#next:hover,#re:hover{transform:translateY(-2px)!important}
         @media(max-width:800px){#site-layout{grid-template-columns:1fr!important;padding:10px!important}.app{grid-template-columns:1fr!important}.app>aside{max-height:240px!important;overflow:auto!important}}
-        /* AP LAB-style fantasy glass finish for the original Sinhala practical iframe */
-        :root{--scilab-world-cyan:#68f3ed;--scilab-world-violet:#b996ff;--scilab-world-pink:#ff91d1;--scilab-world-line:rgba(255,255,255,.22)}
-        body{position:relative!important;min-height:100vh!important;color:#f7faff!important;background:linear-gradient(90deg,rgba(8,16,54,.88),rgba(11,22,68,.66)),url('/art/ap-lab-world.webp') center/cover fixed no-repeat!important}
-        #site-layout{max-width:1760px!important;gap:18px!important;padding:clamp(12px,2vw,26px)!important}
-        #site-menu{border:1px solid var(--scilab-world-line)!important;border-radius:22px!important;background:linear-gradient(145deg,rgba(12,29,83,.84),rgba(29,34,101,.65))!important;box-shadow:0 22px 56px rgba(3,8,39,.30),inset 0 1px 0 rgba(255,255,255,.13)!important;backdrop-filter:blur(18px)!important;color:#fff!important}
-        #site-content{color:#f7faff!important}
-        #site-content h1,#site-content h2,#site-content h3,#site-content h4{color:#fff!important}
-        #site-content p,#site-content li,#site-content label,#site-content small{color:rgba(241,247,255,.82)!important}
-        .g10-lab-chapter,.g10-lab-activity,.g10-sim,.g10-lab-section,#grade10-practical-complete>section,.app>aside,.app>div>section{border:1px solid rgba(255,255,255,.21)!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(13,26,78,.55))!important;box-shadow:0 16px 42px rgba(3,8,39,.22),inset 0 1px 0 rgba(255,255,255,.10)!important;backdrop-filter:blur(14px)!important;color:#fff!important}
-        .g10-sim-stage,.g10-sim-illustration,.scilab-3d-host,.scilab-3d-stage,#s{border:1px solid rgba(125,225,255,.25)!important;border-radius:18px!important;background:radial-gradient(ellipse at 50% 35%,rgba(81,210,240,.22),transparent 62%),linear-gradient(145deg,rgba(12,33,89,.88),rgba(24,24,79,.88))!important}
-        .g10-lab-chapter button,.g10-sim-controls button,.g10-lab-print,.g10-tool-button,#nav button,#pick button,#next,#re{border:1px solid rgba(255,255,255,.30)!important;border-radius:11px!important;background:linear-gradient(105deg,rgba(99,226,237,.30),rgba(142,135,255,.32),rgba(255,132,208,.24))!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.13)!important}
-        .g10-lab-chapter button:hover,.g10-sim-controls button:hover,.g10-lab-print:hover,.g10-tool-button:hover,#nav button:hover,#pick button:hover,#next:hover,#re:hover{filter:brightness(1.15)!important;transform:translateY(-2px)!important}
-        input,select,textarea{border:1px solid rgba(255,255,255,.24)!important;border-radius:10px!important;background:rgba(7,18,61,.65)!important;color:#fff!important}
-        .g10-sim-illustration svg text,.scilab-3d-host svg text{fill:#fff!important}
-        @media(max-width:650px){#site-layout{grid-template-columns:1fr!important;padding:10px!important}.g10-sim-illustration{min-height:205px!important}.scilab-3d-stage{height:260px!important;min-height:240px!important}#s.scilab-3d-host{height:300px!important;min-height:280px!important}}
       `;
       doc.head?.appendChild(style);
     }
@@ -602,12 +609,15 @@ function App() {
 
   return (
     <div className={cn('app-shell min-h-screen', theme === 'light' && 'light-mode')}>
-      <div className="ambient ambient-one" /><div className="ambient ambient-two" />
+      <div className="world-bg" aria-hidden="true" />
+      <div className={cn('world-overlay', (page === 'lab10' || page === 'lab11') && 'dimmed')} aria-hidden="true" />
+      <div className="ambient ambient-one" aria-hidden="true" /><div className="ambient ambient-two" aria-hidden="true" />
+      <Stars />
       {page !== 'titration' && <header className="site-header">
         <div className="header-inner mx-auto flex items-center justify-between">
           <button className="brand" onClick={() => navigate('home')} aria-label="SciLab LK home">
             <span className="brand-mark"><SciLabMark/><i /></span>
-            <span className="brand-type"><strong>SciLab <em>LK</em></strong><small>INTERACTIVE SCIENCE LAB</small></span>
+            <span className="brand-type"><strong>SciLab <em>LK</em></strong><small>SCIENCE PRACTICALS</small></span>
           </button>
           <nav className={cn('desktop-nav', mobileMenu && 'mobile-open')} aria-label="Main navigation">
             {navItems.map(({ id, label, icon: Icon }) => (
@@ -616,10 +626,8 @@ function App() {
               </button>
             ))}
           </nav>
-          <button className="nav-cta" onClick={() => openCollection()}>
-            {lang === 'si' ? 'ප්‍රායෝගික ගවේෂණය' : 'Explore the lab'} <ArrowRight size={15}/>
-          </button>
           <div className="header-actions">
+            <button className="nav-cta" onClick={() => openCollection()}>{lang === 'si' ? 'විද්‍යාගාරය ගවේෂණය කරන්න' : 'Explore the lab'} <span aria-hidden="true">↗</span></button>
             <button className="icon-button language-button" onClick={() => setLang((v) => v === 'en' ? 'si' : 'en')} aria-label="Change language">
               <span>{lang === 'en' ? 'සිං' : 'EN'}</span>
             </button>
@@ -646,10 +654,14 @@ function App() {
                     <button className="primary-button" onClick={() => openCollection('10')}>{t.explore10}<ArrowRight size={17}/></button>
                     <button className="secondary-button" onClick={() => openCollection('11')}>{t.explore11}<ArrowDownRight size={17}/></button>
                   </div>
-                  <div className="hero-proof"><span><ShieldCheck size={15}/> Teacher-guided learning</span><span><Zap size={15}/> Interactive experiments</span></div>
+                  <div className="feature-row">
+                    <span><i>✦</i> {lang === 'si' ? 'අන්තර්ක්‍රියාකාරී ඉගෙනුම' : 'Interactive learning'}</span>
+                    <span><i>◈</i> {lang === 'si' ? 'දෘශ්‍ය පැහැදිලි කිරීම්' : 'Visual explanations'}</span>
+                    <span><i>⌁</i> {lang === 'si' ? 'සිංහල + English' : 'Sinhala + English'}</span>
+                  </div>
                 </div>
                 <HeroArtwork />
-                <div className="hero-index"><span>01</span><i/> SCIENCE / VISUALIZED</div>
+                <div className="scroll-cue"><i/> SCROLL TO EXPLORE</div>
               </section>
 
               <section className="metric-strip">
@@ -667,7 +679,7 @@ function App() {
               </section>
 
               <section className="section-block grade-section">
-                <div className="section-heading"><div><div className="section-kicker">LEARNING SPACES / 01—02</div><h2>{t.learningSpaces}</h2><p>{t.learningCopy}</p></div><button className="text-link" onClick={() => openCollection()}>{t.viewAll}<ArrowRight size={16}/></button></div>
+                <div className="section-heading"><div><div className="section-kicker">LEARNING SPACES / 01—02</div><h2>{accent(t.learningSpaces)}</h2><p>{t.learningCopy}</p></div><button className="text-link" onClick={() => openCollection()}>{t.viewAll}<ArrowRight size={16}/></button></div>
                 <div className="grade-grid grid">
                   <GradeCard grade={10} title={t.grade10} description={t.grade10Copy} count={grade10.length} activities={grade10.reduce((sum, item) => sum + item.count, 0)} completed={grade10.filter((item) => started.includes(item.id)).length} onClick={() => openCollection('10')} />
                   <GradeCard grade={11} title={t.grade11} description={t.grade11Copy} count={grade11.length} activities={grade11.reduce((sum, item) => sum + item.count, 0)} completed={grade11.filter((item) => started.includes(item.id)).length} onClick={() => openCollection('11')} />
@@ -675,23 +687,34 @@ function App() {
               </section>
 
               <section className="section-block">
-                <div className="section-heading"><div><div className="section-kicker">EXPLORE BY SUBJECT</div><h2>{lang === 'si' ? 'විෂය අනුව ගවේෂණය' : 'Explore the sciences'}</h2><p>{lang === 'si' ? 'විෂයක් තෝරා ප්‍රායෝගික පාඩම් බලන්න.' : 'Choose a subject to find its guided practicals.'}</p></div></div>
-                <div className="home-explore-grid">{subjects.map((subject) => {
+                <div className="section-heading"><div><div className="section-kicker">EXPLORE BY SUBJECT</div><h2>{accent(lang === 'si' ? 'විෂය අනුව ගවේෂණය' : 'Explore the sciences')}</h2><p>{lang === 'si' ? 'විෂයක් තෝරා ප්‍රායෝගික පාඩම් බලන්න.' : 'Choose a subject to find its guided practicals.'}</p></div></div>
+                <div className="home-explore-grid">{subjects.map((subject, index) => {
                   const Icon = subject === 'Biology' ? Leaf : subject === 'Chemistry' ? Beaker : Waves;
-                  const label = lang === 'si' ? { Biology: 'ජීව විද්‍යාව', Chemistry: 'රසායන විද්‍යාව', Physics: 'භෞතික විද්‍යාව' }[subject] : subject;
-                  return <button key={subject} className="subject-shortcut" onClick={() => {
+                  const info = subjectInfo[subject][lang];
+                  return <button key={subject} className={cn('subject-card', subjectTone[subject])} onClick={() => {
                     setGradeFilter('all'); setQuery(''); setSubjectFilter(subject); navigate('practicals');
-                  }}><span><Icon size={21}/>{label}</span><ArrowRight size={17}/></button>;
+                  }}>
+                    <span className="card-number">0{index + 1}</span><span className="subject-icon"><Icon size={24}/></span>
+                    <h3>{info.name}</h3><p>{info.copy}</p>
+                    <span className="card-tag">{practicals.filter((item) => item.subject === subject).length} MODULES →</span>
+                  </button>;
                 })}</div>
               </section>
               <section className="section-block">
-                <div className="section-heading"><div><div className="section-kicker">FEATURED PRACTICALS</div><h2>{lang === 'si' ? 'ප්‍රායෝගික පාඩම්' : 'Start exploring'}</h2></div><button className="text-link" onClick={() => openCollection()}>{t.viewAll}<ArrowRight size={16}/></button></div>
+                <div className="section-heading"><div><div className="section-kicker">FEATURED PRACTICALS</div><h2>{accent(lang === 'si' ? 'ප්‍රායෝගික පාඩම්' : 'Start exploring')}</h2></div><button className="text-link" onClick={() => openCollection()}>{t.viewAll}<ArrowRight size={16}/></button></div>
                 <div className="practical-grid grid">{[practicals[0], practicals[5], practicals[18]].map((item, index) =>
                   <PracticalCard key={item.id} item={item} started={started.includes(item.id)} index={index} onOpen={openPractical} lang={lang} />
                 )}</div>
               </section>
+              <section className="about-strip">
+                <div className="about-orb" aria-hidden="true">✦</div>
+                <div><div className="section-kicker">ABOUT SCILAB LK</div>
+                  <h2>{accent(lang === 'si' ? 'විද්‍යාව අත්විඳින විට වඩා හොඳයි.' : 'Science is better when you experience it.')}</h2>
+                  <p>{lang === 'si' ? 'දැකලා, අත්හදා බලලා, තේරුම් ගන්න — විද්‍යාවට අලුත් අත්දැකීමක්.' : 'See it, try it, understand it — a new way into school science.'}</p></div>
+                <button className="about-link" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>{lang === 'si' ? 'ඉහළට' : 'Back to top'} ↑</button>
+              </section>
               <section className="safety-banner"><div className="safety-icon"><ShieldCheck size={21}/></div><div><b>{t.safety}</b><p>{t.safetyCopy}</p></div><div className="safety-orbit"><Atom size={56}/></div></section>
-              <footer className="site-footer"><span>© 2026 SCILAB LK</span><span>BUILT TO MAKE SCIENCE VISIBLE <i>✳</i></span></footer>
+              <footer className="site-footer"><span>© 2026 SCILAB LK · SCIENCE PRACTICALS</span><span>NO LOGIN REQUIRED <i>✦</i></span></footer>
             </motion.div>
           )}
 
@@ -709,7 +732,7 @@ function App() {
                 <div className="library-results"><span>{filtered.length} <i>/</i> {practicals.length} MODULES</span><span>GRADE 10 + 11 · SINHALA MEDIUM</span></div>
                 {filtered.length ? <div className="practical-grid grid">{filtered.map((item, index) => <PracticalCard key={item.id} item={item} started={started.includes(item.id)} index={index} onOpen={openPractical} lang={lang} />)}</div> : <div className="empty-state"><Search size={28}/><b>{t.noResults}</b><span>{t.noResultsCopy}</span></div>}
               </section>
-              <footer className="site-footer"><span>© 2026 SCILAB LK</span><span>23 LEARNING MODULES <i>✳</i></span></footer>
+              <footer className="site-footer"><span>© 2026 SCILAB LK</span><span>23 LEARNING MODULES <i>✦</i></span></footer>
             </motion.div>
           )}
 
@@ -759,7 +782,7 @@ function App() {
                   return item ? [<PracticalCard key={id} item={item} started index={index} onOpen={openPractical} lang={lang} />] : [];
                 })}</div>
               </section>}
-              <footer className="site-footer"><span>© 2026 SCILAB LK</span><span>YOUR JOURNEY, YOUR PACE <i>✳</i></span></footer>
+              <footer className="site-footer"><span>© 2026 SCILAB LK</span><span>YOUR JOURNEY, YOUR PACE <i>✦</i></span></footer>
             </motion.div>
           )}
 
@@ -767,7 +790,7 @@ function App() {
             <motion.div key="about" className="page-stack inner-page" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: .3 }}>
               <PageHeading kicker="ABOUT SCILAB LK" title={t.aboutTitle} description={t.aboutCopy} />
               <div className="about-grid"><div className="about-feature"><div className="about-feature-icon"><Microscope size={28}/></div><span className="section-kicker">OUR PURPOSE</span><h2>{t.mission}</h2><p>{t.missionCopy}</p><div className="about-decoration"><Atom size={150}/></div></div><div className="about-safety"><div className="about-feature-icon safety"><ShieldCheck size={25}/></div><span className="section-kicker">SAFE LEARNING</span><h2>{t.safety}</h2><p>{t.safetyCopy}</p><div className="about-safety-rule"><Check size={16}/> Simulations are for learning, not a replacement for supervised experiments.</div></div></div>
-              <footer className="site-footer"><span>© 2026 SCILAB LK</span><span>SCIENCE / EXPLORED <i>✳</i></span></footer>
+              <footer className="site-footer"><span>© 2026 SCILAB LK</span><span>SCIENCE / EXPLORED <i>✦</i></span></footer>
             </motion.div>
           )}
         </AnimatePresence>
@@ -791,7 +814,7 @@ function App() {
 }
 
 function PageHeading({ kicker, title, description }: { kicker: string; title: string; description: string }) {
-  return <div className="page-heading"><div className="section-kicker">{kicker}</div><h1>{title}</h1><p>{description}</p></div>;
+  return <div className="page-heading"><div className="section-kicker">{kicker}</div><h1>{accent(title)}</h1><p>{description}</p></div>;
 }
 
 function GradeCard({ grade, title, description, count, activities, completed, onClick }: { grade: 10 | 11; title: string; description: string; count: number; activities: number; completed: number; onClick: () => void }) {

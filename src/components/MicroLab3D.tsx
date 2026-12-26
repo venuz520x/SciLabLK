@@ -54,7 +54,7 @@ export default function MicroLab3D(props:Props) {
       const screenY=6*310/680-py*12/680;
       return new THREE.Vector3((px/680-.5)*12,height,(height*11/Math.sqrt(185)-screenY)/(8/Math.sqrt(185)));
     };
-    const floor=material(0x263b43,.35,.49);allMaterials.push(floor);
+    const floor=material(0x273064,.35,.49);allMaterials.push(floor);
     const desk=pos(340,247);
     box(0,-.12,desk.z,24,.2,6.5,floor);
     const grainPoints:number[]=[];
@@ -63,12 +63,12 @@ export default function MicroLab3D(props:Props) {
       grainPoints.push(x,.001,z,x+.2+(i%7)*.18,.001,z);
     }
     const grainGeo=new THREE.BufferGeometry();grainGeo.setAttribute('position',new THREE.Float32BufferAttribute(grainPoints,3));
-    const grainMat=new THREE.LineBasicMaterial({color:0x7d9899,transparent:true,opacity:.045});allMaterials.push(grainMat);
+    const grainMat=new THREE.LineBasicMaterial({color:0x8a93c8,transparent:true,opacity:.045});allMaterials.push(grainMat);
     scene.add(new THREE.LineSegments(grainGeo,grainMat));
-    const mat=material(0x294047,.15,.72);allMaterials.push(mat);
+    const mat=material(0x2b356c,.15,.72);allMaterials.push(mat);
     const matCenter=pos(225,242);
     box(matCenter.x,.005,matCenter.z,6.7,.025,2.5,mat);
-    const shadowMat=new THREE.MeshBasicMaterial({color:0x081b20,transparent:true,opacity:.28,depthWrite:false});allMaterials.push(shadowMat);
+    const shadowMat=new THREE.MeshBasicMaterial({color:0x080d30,transparent:true,opacity:.28,depthWrite:false});allMaterials.push(shadowMat);
     const shadow=(p:THREE.Vector3,rx:number,rz:number)=>{
       const m=mesh(new THREE.CircleGeometry(1,32),shadowMat);m.rotation.x=-Math.PI/2;m.scale.set(rx,rz,1);m.position.set(p.x,.036,p.z);
     };

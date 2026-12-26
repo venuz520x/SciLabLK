@@ -42,9 +42,3 @@ Open Practicals, select a lesson and choose an activity. The bench displays the 
 The microscope sequence includes cutting, lifting the specimen, adding water, mounting the coverslip, placing the slide and focusing. Students can record observations after completing the interaction. Explanations remain behind the recorded observation. The next activity can be opened from the notebook.
 
 The bench uses lightweight 3D models where WebGL is available, with schematic fallbacks. The original topic models and the new interaction recipes cover the existing activity library. These are simplified simulations. Some interactions use a shared tool or model and do not yet reproduce every physical movement or every textbook procedure. A science teacher should review the content and specimen representations before classroom use.
-
-## Visual design update
-
-This edition uses the AP LAB-inspired fantasy science-world interface: a full-viewport floating-island observatory background, transparent glass navigation, vivid cyan/blue/violet/pink gradients, dimensional glass cards, animated 3D hero model framing and matching interior page styling. The original practical library, Sinhala lesson content, 3D simulations, laboratory interactions and local progress records are retained. No login screen has been added.
-
-The background artwork is stored at `public/art/ap-lab-world.webp` and is loaded locally by the app.

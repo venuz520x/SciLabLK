@@ -1,6 +1,6 @@
 (()=>{
 const box=document.createElement('canvas');
-box.style.cssText='display:block;width:100%;height:320px;margin:12px 0;border-radius:18px;background:radial-gradient(circle at 50% 30%,#1d4e63,#081c2b);touch-action:pan-y;cursor:grab';
+box.style.cssText='display:block;width:100%;height:320px;margin:12px 0;border-radius:18px;background:radial-gradient(circle at 50% 30%,#26367f,#0b1445);touch-action:pan-y;cursor:grab';
 box.setAttribute('aria-label','කරකවිය හැකි 3D ආකෘතිය');
 document.getElementById('s').after(box);
 const c=box.getContext('2d');let yaw=.5,drag=null,Q=[],W,H,sy,cy;

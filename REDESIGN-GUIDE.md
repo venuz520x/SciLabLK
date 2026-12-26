@@ -1,8 +1,9 @@
-# SciLab LK — Premium edition
+# SciLab LK — Aurora edition
 
-This edition preserves the supplied Grade 10 and 11 practical collections and
-adds an Elix-inspired dark, orange-accented visual system. Scientific models
-remain interactive, with teal retained as a secondary scientific accent.
+This edition keeps the Grade 10 and 11 practical collections and uses the
+AP LAB visual system: the floating-island observatory backdrop, glass cards,
+cyan, violet and pink gradients, and Outfit headings. Light and dark themes
+are both available.
 
 ## Run locally
 
@@ -58,7 +59,7 @@ transparent glass in place of the desktop refraction pass.
 ## Project notes
 
 The React shell is in `src/App.tsx`, the original styles are in
-`src/styles.css`, and the redesign overrides are in `src/premium.css`.
+`src/styles.css`, and the theme is in `src/aurora.css`.
 The WebGL scene engine and original practical pages remain in the project.
 No database, login or API key is required.
 
