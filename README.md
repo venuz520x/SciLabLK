@@ -43,8 +43,8 @@ The microscope sequence includes cutting, lifting the specimen, adding water, mo
 
 The bench uses lightweight 3D models where WebGL is available, with schematic fallbacks. The original topic models and the new interaction recipes cover the existing activity library. These are simplified simulations. Some interactions use a shared tool or model and do not yet reproduce every physical movement or every textbook procedure. A science teacher should review the content and specimen representations before classroom use.
 
-## Vibrant fantasy theme edition
+## Visual design update
 
-This edition adds a colourful blue, violet, pink and cyan visual theme inspired by a fantasy science-lab setting. The homepage uses an optimized fantasy landscape image, while navigation, learning-space cards, practical cards, progress panels and buttons share a glass/neon visual style. The same palette is applied to the embedded Grade 10 and Grade 11 practical pages. This is a presentation update; the existing practical data, 3D models, lab interactions, local progress storage and Sinhala/English controls are retained.
+This edition uses the AP LAB-inspired fantasy science-world interface: a full-viewport floating-island observatory background, transparent glass navigation, vivid cyan/blue/violet/pink gradients, dimensional glass cards, animated 3D hero model framing and matching interior page styling. The original practical library, Sinhala lesson content, 3D simulations, laboratory interactions and local progress records are retained. No login screen has been added.
 
-The hero artwork is stored at `public/art/scilab-fantasy-world.webp`.
+The background artwork is stored at `public/art/ap-lab-world.webp` and is loaded locally by the app.
