@@ -1,0 +1,30 @@
+<!doctype html><html lang="si"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SciLab Lk · ප්‍රායෝගික මේසය</title>
+<style>body{margin:0;padding:16px;font:16px/1.6 "Noto Sans Sinhala",sans-serif;background:#eef5f4;color:#12333d}main{max-width:900px;margin:auto}button{font:inherit;padding:8px 14px;border:1px solid #2a7c78;border-radius:8px;background:#fff;color:#12333d;cursor:pointer}button[aria-pressed=true],#rec{background:#1f6f6b;color:#fff}canvas{width:100%;background:#fff;border-radius:12px;margin-top:12px}input{width:100%}table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid #c5d8d7;padding:4px;text-align:center}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start}a{color:#1f6f6b}</style>
+<main><a href="grade11.html">← ප්‍රායෝගික වෙත</a><h1>ප්‍රායෝගික මේසය</h1><nav id="nav"></nav><p id="how"></p>
+<canvas id="v" width="900" height="300"></canvas>
+<label><span id="lab"></span><input id="in" type="range"></label><p id="out" aria-live="polite"></p>
+<button id="rec">පාඨාංකය සටහන් කරන්න</button> <button id="clr">මකන්න</button>
+<div class="g"><table id="tb"></table><canvas id="gr" width="450" height="320"></canvas></div>
+<p>මේවා සරල කළ ආකෘතියක අගයන් ය. සැබෑ පරීක්ෂණයේ පාඨාංක වෙනස් විය හැක.</p></main>
+<script>
+const E=[
+{n:'ඝර්ෂණය',how:'ලී කුට්ටිය මත ස්කන්ධය වෙනස් කර, චලනය ආරම්භ වන බලය කියවන්න.',x:'ස්කන්ධය (kg)',y:'සීමාකාරී ඝර්ෂණ බලය (N)',min:.5,max:5,s:.5,f:m=>.4*m*9.8,
+ d(c,m,t){c.fillStyle='#8a6a48';c.fillRect(0,230,900,20);const p=t%3,dx=p>2?(p-2)**2*150:0;c.fillStyle='#d29a5b';c.fillRect(200+dx,170,180,60);c.fillStyle='#456';for(let i=0;i<m*2;i++)c.fillRect(215+dx+(i%5)*31,150-Math.floor(i/5)*22,28,20);line(c,380+dx,200,520+dx,200);c.strokeRect(520+dx,180,180,40);c.fillStyle='#d33';c.fillRect(525+dx,190,Math.min(1,p/2)*m*8,20)}},
+{n:'ප්‍රභාසංශ්ලේෂණ වේගය',how:'පහන හයිඩ්‍රිල්ලා වෙත ළං කර හෝ ඈත් කර, මිනිත්තුවක බුබුලු ගණන බලන්න.',x:'පහනට දුර (cm)',y:'බුබුලු / මිනිත්තු',min:10,max:60,s:5,f:d=>Math.min(48,Math.round(4800/d/d)+2),
+ d(c,d,t){const lx=520+d*5;c.fillStyle='#bfe4f2';c.fillRect(330,60,160,220);c.fillStyle='#ffd34d';circle(c,lx,160,24);c.globalAlpha=Math.min(.6,8/d);c.beginPath();c.moveTo(lx,160);c.lineTo(490,60);c.lineTo(490,280);c.fill();c.globalAlpha=1;c.strokeStyle='#2f9e44';line(c,410,280,410,150);for(let i=0;i<9;i++){c.fillStyle='#3fae55';circle(c,410+(i%2?18:-18),260-i*13,11)}const r=this.f(d)/20;c.fillStyle='#fff';for(let i=0;i<8;i++)circle(c,410+Math.sin(i*4)*9,150-((t*r+i/8)%1)*90,5)}},
+{n:'තාරතාව',how:'කියත් තලයේ නිදහස් දිග වෙනස් කර, කම්පන සංඛ්‍යාතය බලන්න.',x:'නිදහස් දිග (cm)',y:'සංඛ්‍යාතය (Hz)',min:10,max:30,s:2,f:l=>Math.round(8000/l/l),
+ d(c,l,t){c.fillStyle='#8a6a48';c.fillRect(80,170,300,110);const tip=Math.sin(t*this.f(l)/2)*35;c.strokeStyle='#567';c.lineWidth=8;c.beginPath();c.moveTo(150,165);c.lineTo(380,165);c.quadraticCurveTo(380+l*8,165,380+l*16,165+tip);c.stroke()}}];
+const $=i=>document.getElementById(i),c=$('v').getContext('2d'),g=$('gr').getContext('2d');let a=0,R=[];
+const line=(c,a,b,x,y)=>{c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke()},circle=(c,x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+const val=()=>+$('in').value,num=v=>Math.round(v*10)/10;
+function show(){const e=E[a];$('out').textContent=`${e.x}: ${val()}  |  ${e.y}: ${num(e.f(val()))}`;
+$('tb').innerHTML=`<tr><th>${e.x}<th>${e.y}`+R.map(r=>`<tr><td>${r[0]}<td>${r[1]}`).join('');
+g.clearRect(0,0,450,320);g.fillStyle=g.strokeStyle='#12333d';g.lineWidth=1.5;line(g,50,20,50,270);line(g,50,270,430,270);g.font='14px sans-serif';g.fillText(e.y,8,14);g.fillText(e.x,180,310);
+if(!R.length)return;const X=Math.max(...R.map(r=>r[0])),Y=Math.max(...R.map(r=>r[1])),p=r=>[50+r[0]/X*360,270-r[1]/Y*230];g.fillText(X,400,288);g.fillText(Y,8,44);g.fillText(0,36,286);
+g.beginPath();R.forEach((r,i)=>g[i?'lineTo':'moveTo'](...p(r)));g.stroke();R.forEach(r=>circle(g,...p(r),5))}
+function pick(i){a=i;R=[];const e=E[i],n=$('in');n.min=e.min;n.max=e.max;n.step=e.s;n.value=e.min;$('how').textContent=e.how;$('lab').textContent=e.x;[...$('nav').children].forEach((b,j)=>b.setAttribute('aria-pressed',j==i));show()}
+E.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e.n;b.onclick=()=>pick(i);$('nav').append(b,' ')});
+$('in').oninput=show;$('rec').onclick=()=>{if(!R.some(r=>r[0]==val())){R.push([val(),num(E[a].f(val()))]);R.sort((p,q)=>p[0]-q[0]);show()}};$('clr').onclick=()=>{R=[];show()};
+(function loop(ms=0){c.clearRect(0,0,900,300);c.save();c.lineWidth=3;c.strokeStyle='#345';E[a].d(c,val(),ms/1000);c.restore();requestAnimationFrame(loop)})();
+pick(0);
+</script></html>

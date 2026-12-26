@@ -1,19 +1,20 @@
-SciLab LK TypeScript build fix
+SciLab LK - Cloudflare Workers static-assets deployment bundle
 
-Fixes the TS2740 error where SceneKind was extended in Science3DScene.tsx
-but SimulationLab.tsx did not define matching SceneInfo entries.
+Contents:
+- dist/: production build output from the supplied ZIP
+- wrangler.jsonc: explicit Cloudflare static-assets configuration
 
-How to apply:
-1. Extract this patch at the root of your current SciLab LK project.
-2. Allow it to replace src/components/SimulationLab.tsx.
-3. Keep your current src/components/Science3DScene.tsx (the one that declares
-   the expanded SceneKind union).
-4. Run: npm run build
+Deploy:
+1. Extract this ZIP.
+2. Open a terminal in the extracted folder (the folder containing wrangler.jsonc).
+3. Run: npx wrangler deploy
+4. Follow Cloudflare authentication prompts if required.
 
-The replacement adds SceneInfo entries for all 14 added SceneKind values:
-excretion, reproduction, virus, food-tests, sodium, fungus,
-plant-propagation, flower, germination, buoyancy, conductivity,
-plant-response, phototropism, plant-growth.
+For the original Git-connected repository, put this same wrangler.jsonc
+in the repository root (next to package.json), and keep the Cloudflare
+build command as: npm run build
+Set the deploy command to: npx wrangler deploy
+The Vite build must output to ./dist.
 
-This is a focused patch for the reported TS2740 error. It does not replace
-other project files or claim to verify the deployment/browser build.
+This is a deployment bundle containing the built site only. It is not the
+full React/Vite source repository.

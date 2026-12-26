@@ -1,0 +1,771 @@
+<!doctype html><html lang="si"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SciLab Lk – 11 ශ්‍රේණිය විද්‍යා ප්‍රායෝගික</title>
+<meta name="claude:search" content="SciLab Lk is a Sinhala-medium virtual science lab for Grade 11 living tissues, photosynthesis, mixture separation and wave practicals. Students step through 2D animations and adjust a simulated microscope's focus.">
+
+<style>
+:root{color-scheme:light;--bg:#eeeff4;--card:#fff;--ink:#10142c;--mut:#4d5168;--a:#0b1a7a;--p:#b0246b;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c0e1e;--card:#14172c;--ink:#e6e8f2;--mut:#9da1b8;--a:#3f50c1;--p:#f27ab4}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c0e1e;--card:#14172c;--ink:#e6e8f2;--mut:#9da1b8;--a:#3f50c1;--p:#f27ab4}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 'Noto Sans Sinhala',sans-serif}
+main{max-width:760px;margin:auto;padding:16px}h1{margin:0;font-size:2.2rem;color:var(--a)}h2{font-size:1.15rem;margin:8px 0}
+p{margin:6px 0}small{color:var(--mut)}nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{font:600 .95rem 'Noto Sans Sinhala',sans-serif;border:2px solid var(--a);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true],.go{background:var(--a);color:var(--bg)}button:disabled{opacity:.4}
+section{background:var(--card);border-radius:14px;padding:14px}svg{width:100%;background:#dcdff0;border-radius:10px;display:block}
+svg text{font:600 15px 'Noto Sans Sinhala',sans-serif;fill:#10142c}
+.m{transition:opacity .5s}#h{transition:transform 1.6s ease-in-out}#view{transform-origin:200px 150px}
+.dv{animation:dv 4s ease-in-out infinite alternate}.dv2{animation-name:dv2}.wall{animation:wall 4s ease-in-out infinite alternate}
+@keyframes dv{0%,25%{transform:none}100%{transform:translateX(-9px)}}@keyframes dv2{0%,25%{transform:none}100%{transform:translateX(9px)}}@keyframes wall{0%,55%{opacity:0}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.dv,.wall{animation:none}}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}input{flex:1;min-width:140px}
+
+[hidden]{display:none!important}
+body{line-height:1.6}main{max-width:1060px}
+header{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px}
+#nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);padding:4px;border-radius:12px}
+#nav button{border:0;padding:10px 4px;line-height:1.35}
+section{display:grid;gap:0 20px;grid-template-areas:"t" "n" "p" "s" "c"}
+#title{grid-area:t}#need{grid-area:n;color:var(--mut);font-size:.92rem}#pick{grid-area:p;margin:6px 0}
+#s{grid-area:s;background:linear-gradient(#dcdff0 72%,#c3a27c 72%);border-radius:10px}
+#panel{grid-area:c;align-self:start}
+#bar{height:6px;background:var(--bg);border-radius:3px;margin-top:12px}#bar i{display:block;height:100%;background:var(--a);border-radius:3px;transition:width .4s}
+#say{font-size:1.05rem;min-height:3.2em}#next{flex:1}
+input[type=range]{accent-color:var(--a)}
+@media(min-width:820px){section{grid-template-columns:1.5fr 1fr;grid-template-rows:auto auto auto 1fr;grid-template-areas:"s t" "s n" "s p" "s c";padding:18px}#s{align-self:start}}
+main{max-width:1200px}.app{display:grid;gap:14px;margin-top:12px;align-items:start}aside{background:var(--card);border-radius:12px;padding:10px}aside h2{margin:2px 8px 8px}
+#nav{grid-template-columns:1fr;margin:0;padding:0}#nav button{text-align:left;padding:10px 12px}
+@media(min-width:700px){.app{grid-template-columns:230px minmax(0,1fr)}aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}}
+@media(max-width:1059px){section{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"t" "n" "p" "s" "c"}}
+aside h2{margin:10px 8px 4px;font-size:1rem}aside{max-height:none}@media(min-width:700px){aside{max-height:calc(100vh - 30px);overflow:auto}}
+.bb{animation:bb 2s linear infinite}@keyframes bb{from{transform:translateY(0)}to{transform:translateY(-60px);opacity:0}}
+.fl{transform-box:fill-box;transform-origin:center bottom;animation:fl .4s ease-in-out infinite alternate}@keyframes fl{to{transform:scale(.9,1.12)}}
+@media(prefers-reduced-motion:reduce){.bb,.fl{animation:none}}
+/* lesson 3 motion: every one-off ends in the drawn state */
+.rise,.fall,.stir,.shake,.pop,.mv,.drip{transform-box:fill-box;animation:var(--t,3s) ease-in-out var(--w,0s) both}
+.rise{transform-origin:center bottom;animation-name:rise}@keyframes rise{from{transform:scaleY(0)}}
+.fall{transform-origin:center bottom;animation-name:fall}@keyframes fall{to{transform:scaleY(0)}}
+.mv{animation-name:mv}@keyframes mv{from{transform:translate(var(--x,0px),var(--y,0px))}}
+.pop{transform-origin:center;animation-name:pop;--t:.6s}@keyframes pop{from{opacity:0;transform:scale(0)}}
+.drip{animation:drip 1s ease-in var(--w,0s) infinite both}@keyframes drip{0%{opacity:0}15%{opacity:1}100%{transform:translateY(var(--y));opacity:1}}
+.flow{stroke-dasharray:14 5;animation:flow .6s linear infinite}@keyframes flow{to{stroke-dashoffset:-19}}
+.stir{transform-origin:center top;animation:stir 1s ease-in-out infinite alternate}@keyframes stir{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.shake{transform-origin:center;animation:shake .35s ease-in-out 8 alternate}@keyframes shake{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.trav{animation:trav 3s linear var(--w) infinite both}@keyframes trav{0%{transform:translate(0,0);opacity:0}10%{opacity:1}35%{transform:translate(0px,-85px)}55%{transform:translate(55px,-65px)}100%{transform:translate(215px,60px);opacity:.3}}
+@media(prefers-reduced-motion:reduce){.rise,.fall,.stir,.shake,.pop,.mv,.drip,.flow,.trav{animation:none}.drip,.trav{display:none}}
+.tw{animation:tw 1s ease-in-out infinite alternate}@keyframes tw{from{transform:translateY(-26px)}to{transform:translateY(26px)}}
+.lw{animation:lw 1s ease-in-out infinite alternate}@keyframes lw{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){.tw,.lw{animation-play-state:paused}}
+/* menu always on the left */
+.app{grid-template-columns:clamp(112px,28vw,230px) minmax(0,1fr)}
+aside{grid-column:1;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);align-self:start;max-height:calc(100vh - 30px);overflow:auto}
+@media(max-width:699px){main{padding:8px}.app{gap:8px}aside{padding:4px}aside h2{font-size:.8rem;margin:8px 4px 2px}#nav button{font-size:.74rem;padding:8px 5px;overflow-wrap:anywhere}section{padding:8px}svg text{font-size:18px}}
+.vs,.vf{transform-origin:150px 160px;animation:vb .5s ease-in-out infinite alternate}.vf{animation-duration:.15s}@keyframes vb{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.ry{stroke-dasharray:9 4;animation:ry 1s linear infinite}@keyframes ry{to{stroke-dashoffset:-13}}
+@media(prefers-reduced-motion:reduce){.vs,.vf,.ry{animation:none}}
+.beat,.inh,.exh{transform-box:fill-box;transform-origin:center}
+.beat{animation:beat 1.1s ease-in-out infinite}@keyframes beat{15%{transform:scale(1.07)}30%{transform:scale(1)}45%{transform:scale(1.04)}60%{transform:scale(1)}}
+.inh{animation:inh 2.4s ease-in-out both}@keyframes inh{from{transform:scale(.57)}}
+.exh{animation:exh 2.4s ease-in-out both}@keyframes exh{from{transform:scale(1.75)}}
+#s ellipse{filter:drop-shadow(0 3px 3px #0003)}
+@media(prefers-reduced-motion:reduce){.beat,.inh,.exh{animation:none}}
+</style></head><body><main>
+<header><h1>SciLab Lk</h1><p>11 ශ්‍රේණිය විද්‍යා ප්‍රායෝගික</p><p><a href="bench.html" style="color:inherit">ප්‍රායෝගික මේසය: පාඨාංක ගෙන ප්‍රස්ථාර අඳින්න</a></p></header>
+<div class="app"><aside><nav id="nav" aria-label="ප්‍රායෝගික පරීක්ෂණ"></nav></aside><div>
+<section><h2 id="title"></h2><p id="need"></p><nav id="pick"></nav>
+<div id="s" role="img" aria-label="පරීක්ෂණයේ ත්‍රිමාණ සජීවී ආකෘතිය"></div>
+<div id="panel"><div id="bar"><i></i></div><p id="say" aria-live="polite"></p>
+<div class="row" id="focus" hidden><label for="f">නාභිගත කරන්න</label><input id="f" type="range" min="0" max="100" value="10"></div>
+<div class="row" id="row"><button id="prev" type="button" disabled>← පෙර පියවර</button><button class="go" id="next" type="button"></button><button id="re" type="button">නැවත මුල සිට</button></div></div></section></div></div>
+<section id="practical-workbook" class="workbook" aria-label="ප්‍රායෝගික වාර්තා පොත">
+  <div class="workbook-heading">
+    <span>SCIENCE WORKBOOK</span>
+    <h2>ප්‍රායෝගික වාර්තාව</h2>
+    <p id="workbook-current">තෝරාගත් ප්‍රායෝගිකයට අදාළ සටහන් පුරවන්න. ඔබේ සටහන් මෙම උපාංගයේ සුරැකේ.</p>
+  </div>
+  <div class="workbook-grid">
+    <article><h3>අරමුණ</h3><textarea id="wb-aim" rows="3" placeholder="මෙම පරීක්ෂණයෙන් සොයා බැලීමට බලාපොරොත්තු වන දේ ලියන්න..."></textarea></article>
+    <article><h3>අවශ්‍ය ද්‍රව්‍ය / සැකසුම</h3><p id="wb-materials"></p></article>
+    <article class="workbook-wide"><h3>ක්‍රමය – පියවර අනුපිළිවෙළ</h3><ol id="wb-method"></ol></article>
+    <article><h3>නිරීක්ෂණ / මිනුම්</h3><textarea id="wb-observations" rows="4" placeholder="ඔබ දුටු වෙනස්කම්, මිනුම් සහ දත්ත මෙහි සටහන් කරන්න..."></textarea></article>
+    <article><h3>නිගමනය</h3><textarea id="wb-conclusion" rows="4" placeholder="නිරීක්ෂණවලින් ලැබෙන නිගමනය ලියන්න..."></textarea></article>
+    <article class="workbook-wide"><h3>අමතර සටහන් / දෝෂ මූලාශ්‍ර</h3><textarea id="wb-extra" rows="3" placeholder="පරීක්ෂණයේදී සැලකිලිමත් විය යුතු කරුණු හෝ ඇතිවූ දෝෂ ලියන්න..."></textarea></article>
+  </div>
+  <div class="workbook-actions"><button id="wb-save" type="button">සටහන් සුරකින්න</button><button id="wb-print" type="button">වාර්තාව මුද්‍රණය කරන්න</button><span id="wb-status" role="status" aria-live="polite">ස්වයංක්‍රීයව සුරැකීම සූදානම්.</span></div>
+  <p class="workbook-safety">ආරක්ෂාව: සැබෑ පරීක්ෂණයකදී බ්ලේඩ්, ගිනිදැල්, රසායන ද්‍රව්‍ය, වීදුරු උපකරණ හෝ ජීවී නිදර්ශක භාවිතය ගුරුවරයාගේ උපදෙස් හා අධීක්ෂණය යටතේ පමණක් සිදු කරන්න. Animation එක සංකල්පය පැහැදිලි කරන ආකෘතියක් පමණි.</p>
+</section>
+<p><small>රූප සටහන් සරල කර ඇත. සැබෑ පාසල් පරීක්ෂණාගාරයේදී බ්ලේඩ් තල, දැල්ල සහ රසායන ද්‍රව්‍ය භාවිත කරන්නේ ගුරුවරයාගේ අධීක්ෂණය යටතේ පමණි.</small></p>
+</main><script>
+const $=i=>document.getElementById(i);
+const C=(x,y,r,f,s='#3b6b3b',w=1.5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
+const T=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
+const R=(x,y,w,h,f,r=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const G=(id,b,st='')=>`<g id="${id}" class="m" style="${st}">${b}</g>`;
+function grid(n,fn){let o='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)o+=fn(105+c*38+(r%2)*19,65+r*34,r,c);return o}
+const lens=b=>`<clipPath id="cp"><circle cx="200" cy="150" r="125"/></clipPath>${R(0,0,400,300,'#111',0)}<circle cx="200" cy="150" r="125" fill="#f4f8e8"/><g clip-path="url(#cp)"><g id="view">${b}</g></g>`;
+/* microscope images */
+const potato=grid(6,(x,y,r,c)=>C(x,y,21,'#fbf3d6','#8a7440',2)+C(x-6,y+5,4,'#5b4a9a','none')+C(x+7,y-4,5,'#5b4a9a','none'));
+let betel=grid(6,(x,y)=>`<path d="M${x-20} ${y-8}q10-16 22-7t17 6q-5 14 0 22q-14 0-21 8q-8-11-20-7q8-11 2-22z" fill="#dff0d0" stroke="#3f7b3f" stroke-width="1.5"/>`);
+[[150,115],[245,150],[175,205]].forEach(([x,y])=>betel+=`<ellipse cx="${x-7}" cy="${y}" rx="8" ry="15" fill="#69a84f"/><ellipse cx="${x+7}" cy="${y}" rx="8" ry="15" fill="#69a84f"/><ellipse cx="${x}" cy="${y}" rx="3" ry="9" fill="#123"/>`);
+function stem(){let o=C(200,150,112,'#d9eec4','#356b35',5)+C(200,150,101,'none','#b0246b',7);
+for(let i=0;i<90;i++){let a=i*2.4,d=8+Math.sqrt(i)*9.5;o+=C(200+d*Math.cos(a),150+d*Math.sin(a),7,'#eef7e2','#7aa36a',1)}
+for(let i=0;i<8;i++){let a=i*Math.PI/4,P=d=>[200+d*Math.cos(a),150+d*Math.sin(a)];
+o+=C(...P(82),10,'#5fb7a5')+C(...P(60),12,'#c2397b')+C(...P(72),4,'#f0c23b')}return o}
+/* stage drawings */
+const slide=G('slide',R(120,215,190,34,'#fff',3)+T(215,272,'වීදුරු කදාව'));
+const drop=G('drop',`<ellipse cx="215" cy="230" rx="30" ry="9" fill="#5ab4e8"/>`,'transform-origin:215px 230px;opacity:0');
+const cover=G('cover',R(182,222,66,7,'#bfe0ee',1),'transform-origin:182px 229px;opacity:0');
+const piece=(col)=>G('piece',R(198,224,34,8,col),'transform:translate(-135px,-90px);opacity:0');
+const blade=G('blade',R(30,45,75,14,'#8d99a3',2)+R(105,47,30,10,'#444'),'opacity:0');
+const prep=(sample,col,cutText,view,info)=>[
+['ද්‍රව්‍ය සූදානම් කර ඇත.',sample+blade+slide+drop+piece(col)+cover],
+[cutText,cut,'කපන්න'],
+['කදාව මත ජල බිංදුවක් තබන්න.',water,'ජලය දමන්න'],
+['තුනී කොටස ජල බිංදුව මතට තබන්න.',place,'කොටස තබන්න'],
+['වායු බුබුළු නොරැඳෙන සේ වැසුම් පෙත්ත ඇලයකට පහත් කරන්න.',lower,'වැසුම් පෙත්ත තබන්න'],
+[info,lens(view),'අණ්වීක්ෂයෙන් බලන්න']];
+const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function play(id,frames,ms,o={}){const e=$(id);if(e&&e.animate&&!calm())e.animate(frames,{duration:ms,easing:'ease-in-out',...o})}
+const tr=(x,y,r=0)=>({transform:`translate(${x}px,${y}px) rotate(${r}deg)`,opacity:1});
+function cut(){set('blade',1,'translate(0px,70px)');
+play('blade',[tr(0,0),tr(0,55),tr(22,62),tr(-8,68),tr(20,74),tr(0,70)],1100);
+set('piece',1,'translate(-135px,-20px)');
+play('piece',[{...tr(-135,-90),opacity:0},{...tr(-135,-90),opacity:0,offset:.7},tr(-135,-20)],1400)}
+function water(){set('blade',0);set('drop',1,'none');
+play('drop',[{transform:'translate(0px,-170px) scale(.25,1.6)',opacity:1},{transform:'translate(0px,-8px) scale(.25,1.6)',opacity:1,offset:.6},{transform:'translate(0px,0px) scale(1.35,.7)',offset:.75},{transform:'none'}],1200,{easing:'ease-in'})}
+function place(){set('piece',1,'none');play('piece',[tr(-135,-20),tr(-60,-105,-14),tr(0,-45),tr(0,0)],1400)}
+function lower(){set('cover',1,'none');play('cover',[{...tr(0,-70,-45),opacity:0},{...tr(0,0,-42),offset:.35},{...tr(0,0,-12),offset:.75},tr(0,0)],1500)}
+const leaf=`<path d="M40 130Q50 60 100 55Q160 80 150 140Q90 175 40 130z" fill="#3f9142"/><path d="M45 132L140 80" stroke="#bfe3a0" stroke-width="3" fill="none"/>`+T(95,190,'බුලත් පත්‍රය');
+const P=[
+{n:'1.1 ශාක පටක',need:'තාවකාලික කදා පිළියෙල කර අණ්වීක්ෂයෙන් නිරීක්ෂණය කිරීම. නිදර්ශකයක් තෝරන්න.',v:[
+['බුලත් අපිචර්මය',prep(leaf,'#9ccf7a','පත්‍රයේ යටි පැත්තෙන් තුනී අපිචර්මීය සිවියක් ගලවා ගන්න.',betel,'අපිචර්මීය සෛල තදින් ඇසිරී ඇත. කොළ පැහැති පාලක සෛල යුගල අතර පූටිකා පෙනේ.')],
+['අර්තාපල්',prep(`<ellipse cx="90" cy="115" rx="60" ry="45" fill="#c9a15a"/>`+T(90,190,'අර්තාපල්'),'#f3e3a8','ඉතා තුනී අර්තාපල් පෙත්තක් කපා ගන්න.',potato,'මෘදුස්තර පටකය: තුනී බිත්ති සහිත සජීවී සෛල, අන්තර් සෛලීය අවකාශ, සංචිත පිෂ්ට කණිකා. (පිෂ්ටය පැහැදිලිව පෙනෙන සේ මෙහි වර්ණ ගන්වා ඇත.)')],
+['කුඩළු කඳ',prep(R(72,55,36,110,'#69a84f',14)+T(90,190,'කුඩළු කඳ'),'#bfe0a0','කඳෙන් ඉතා තුනී හරස්කඩක් කපා ගන්න.',stem(),'හරස්කඩේ විවිධ පටක කාණ්ඩ පෙනේ: පිටතින් අපිචර්මය, ඇතුළත මෘදුස්තර සෛල සහ වළල්ලක් ලෙස සනාල කලාප.')]]},
+{n:'1.2 අග්‍රස්ථ විභාජක',need:'අවශ්‍ය ද්‍රව්‍ය: නුග කරු මුලක් (හෝ වැටකෙයියා / රම්පේ කයිරු මුලක්), අත් කාචයක්.',v:[['',[
+['නුග කරු මුලක අග්‍රය තෝරා ගන්න.',[0,1,2,3,4].map(i=>`<path d="M${170+i*15} 0Q${150+i*25} 110 ${185+i*8} 210" stroke="#9a5b34" stroke-width="6" fill="none"/>`).join('')+G('h',C(0,0,62,'rgba(255,255,255,.15)','#333',8)+R(42,42,80,16,'#333'),'transform:translate(70px,90px)')],
+['අත් කාචය මුල් අග්‍රය වෙත ගෙන යන්න.',()=>set('h',1,'translate(200px,200px)'),'අත් කාචය ගෙනයන්න'],
+['අග්‍රයේ ලා පැහැති, මෘදු වර්ධනය වන කොටස නිරීක්ෂණය කරන්න.',lens(`<path d="M150 0H250V170Q245 265 200 270Q155 265 150 170z" fill="#a8683d"/><path d="M150 130H250V170Q245 265 200 270Q155 265 150 170z" fill="#efd9a0"/><path d="M170 232Q200 285 230 232z" fill="#c99a62"/>`+T(200,190,'විභාජක කලාපය')+T(200,100,'පරිණත කලාපය')),'විශාල කර බලන්න'],
+['විභාජක සෛල කුඩා ය, විශාල න්‍යෂ්ටියක් ඇත, අන්තර් සෛලීය අවකාශ නැත. ඒවා අනූනනයෙන් බෙදීම නිසා මුල දිගින් වැඩේ.',lens(grid(6,(x,y)=>R(x-18,y-16,37,33,'#fde9c2',3).replace('/>',' stroke="#8a6a30"/>')+((x+y)%3?C(x,y,10,'#8c3f8f'):`<g class="dv">${C(x,y,7,'#8c3f8f')}</g><g class="dv dv2">${C(x,y,7,'#8c3f8f')}</g><path class="wall" d="M${x} ${y-16}v33" stroke="#8a6a30" stroke-width="2"/>`))),'සෛල බලන්න']]]]},
+{n:'1.3 ද්විබීජපත්‍රී කඳ',need:'අවශ්‍ය ද්‍රව්‍ය: වට්ටක්කා වැනි තුනී ශාක කඳක්, බ්ලේඩ් තලයක්, වීදුරු කදාවක්, අණ්වීක්ෂයක්.',v:[['',null]]}];
+P[2].v[0][1]=prep(R(72,45,36,120,'#5d9e45',14)+T(90,190,'ශාක කඳ'),'#bfe0a0','කඳට ලම්බකව ඉතා තුනී හරස්කඩක් කපා ගන්න.',stem()+[['ශෛලමය','#c2397b'],['කැම්බියම','#f0c23b'],['ප්ලෝයමය','#5fb7a5']].map(([t,c],i)=>R(150,118+i*26,100,23,'#fff')+C(163,130+i*26,6,c)+T(210,135+i*26,t)).join(''),'පිටත සිට ඇතුළට: අපිචර්මය, බාහිකය, සනාල කලාප වළල්ල (පිටතින් ප්ලෝයමය, මැද කැම්බියම, ඇතුළතින් ශෛලමය) සහ මජ්ජාව.');
+/* unit 2 */
+const sun=G('',C(350,45,24,'#ffc928','none'),''),bench=(...a)=>a.join('');
+const L=(x,y,f,t='')=>`<g transform="translate(${x} ${y})"><path d="M-55 0Q-30-45 15-35T60 0Q35 42-10 36T-55 0z" fill="${f}" stroke="#2f6b30" stroke-width="2"/><path d="M-55 0H55" stroke="#bfe3a0" stroke-width="2"/></g>`+(t?T(x,y+65,t):'');
+const beaker=(x,liq)=>R(x-55,135,110,100,liq,6)+`<path d="M${x-55} 110V235H${x+55}V110" fill="none" stroke="#456" stroke-width="3"/>`;
+const flame=x=>`<path class="fl" d="M${x} 242q22 24 0 42q-22-18 0-42z" fill="#ff8a1f"/>`;
+const bub=(x,y,n)=>Array.from({length:n},(_,i)=>`<circle class="bb" style="animation-delay:${i*.35}s" cx="${x+(i%3)*9-9}" cy="${y}" r="4" fill="#fff" stroke="#47a"/>`).join('');
+const pot=R(165,215,70,50,'#b5653a')+`<path d="M200 215V70" stroke="#3c7a35" stroke-width="7"/>`;
+const starch=(res,msg)=>[
+['පත්‍රය තම්බා සෛල මිය යවන්න.',beaker(200,'#bfe4f5')+L(200,185,'#3f9142')+bub(200,215,8)+flame(200)+T(200,30,'නටන ජලය'),'පත්‍රය තම්බන්න'],
+['මධ්‍යසාර නළය ජල තාපකයක බහා රත් කරන්න (කිසිවිටෙක කෙළින්ම ගිනිදැල්ලට නොවේ). හරිතප්‍රද ඉවත් වේ.',beaker(200,'#bfe4f5')+R(170,90,60,135,'#a9d98a',18)+L(200,180,'#e8e6c8')+flame(200)+T(200,45,'මධ්‍යසාර නළය'),'හරිතප්‍රද ඉවත් කරන්න'],
+['පත්‍රය සේදා, සුදු පිඟන් ගඩොලක් මත තබා අයඩීන් දමන්න.',R(90,120,220,120,'#fff',14)+L(200,180,'#f0e7c0')+`<circle class="bb" cx="200" cy="175" r="7" fill="#b86a12"/>`,'අයඩීන් දමන්න'],
+[msg,R(90,70,220,190,'#fff',14)+res,'ප්‍රතිඵලය බලන්න']];
+const blue='#252a63',brown='#c9861f';
+const dark=['ශාකය පැය 48ක් අඳුරේ තබා පත්‍රවල පිෂ්ටය ඉවත් කරන්න.',R(0,0,400,300,'#263040',0)+pot+L(145,110,'#3f9142')+L(255,150,'#3f9142'),''];
+const q=(t,need,steps)=>({n:t,u:2,need,v:[['',steps]]});
+P.push(
+q('2.1 හරිතලව නිරීක්ෂණය','හයිඩ්‍රිල්ලා හෝ වැලිස්නේරියා පත්‍රයක්, වීදුරු කදාවක්, අණ්වීක්ෂයක්.',[
+['හයිඩ්‍රිල්ලා පත්‍රයක් ගන්න.',L(110,140,'#4fa64a','හයිඩ්‍රිල්ලා පත්‍රය')+R(200,200,160,30,'#fff')],
+['පත්‍ර කොටසක් ජල බිංදුවක් සමඟ කදාව මත තබන්න.',R(120,180,180,40,'#fff')+`<ellipse cx="210" cy="200" rx="40" ry="12" fill="#5ab4e8"/>`+R(195,195,30,8,'#4fa64a'),'කදාව පිළියෙල කරන්න'],
+['හරිතලව (කොළ පැහැති තැටි) හිරු එළිය දෙසට චලනය වන අයුරු බලන්න.',lens(grid(6,(x,y)=>R(x-18,y-16,37,33,'#e4f5d6')+[0,1,2].map(i=>`<ellipse class="dv dv2" style="animation-delay:${i*.6}s" cx="${x-6+i*5}" cy="${y-8+i*8}" rx="6" ry="4" fill="#2f8a2f"/>`).join(''))),'අණ්වීක්ෂයෙන් බලන්න']]),
+q('2.2 පිෂ්ට පරීක්ෂාව','ශාක පත්‍රයක්, බීකර, නටන නළයක්, මධ්‍යසාර, අයඩීන් ද්‍රාවණය.',[
+['හොඳින් හිරු එළිය ලැබුණු පත්‍රයක් ගන්න.',sun+pot+L(250,120,'#3f9142')],...starch(L(200,160,blue),'පත්‍රය තද නිල් පැහැ වේ. එනම් පිෂ්ටය ඇත.')]),
+q('2.3 ආලෝකය අවශ්‍ය බව','බඳුනක සිටවූ ශාකයක්, කළු පොලිතීන්, පිෂ්ට පරීක්ෂා ද්‍රව්‍ය.',[dark,
+['පත්‍රයක කොටසක් කළු පොලිතීන් තීරුවකින් ආවරණය කර හිරු එළියේ තබන්න.',sun+pot+L(130,120,'#3f9142','A')+L(270,120,'#3f9142','B')+R(255,75,28,85,'#111'),'ආවරණය කරන්න'],
+...starch(L(200,160,blue)+R(186,120,28,80,brown,0),'ආවරණය කළ තීරුව නිල් නොවේ. ප්‍රභාසංශ්ලේෂණයට ආලෝකය අවශ්‍යයි.')]),
+q('2.4 CO₂ අවශ්‍ය බව','ශාකයක්, විනිවිද පෙනෙන පොලිතීන් බෑග් 2ක්, KOH ද්‍රාවණය, ජලය.',[dark,
+['එක් පත්‍රයක් KOH සහිත බෑගයකත් අනෙක ජලය සහිත බෑගයකත් බහා හිරු එළියේ තබන්න. KOH, CO₂ අවශෝෂණය කරයි.',sun+pot+['KOH','ජලය'].map((t,i)=>{const x=105+i*190;return L(x,125,'#3f9142')+R(x-65,75,130,110,'rgba(255,255,255,.4)',20)+R(x-30,165,60,15,i?'#5ab4e8':'#c9b6ee')+T(x,210,t)}).join(''),'බෑග් බඳින්න'],
+...starch(L(145,150,brown,'KOH')+L(265,150,blue,'ජලය'),'KOH බෑගයේ පත්‍රය නිල් නොවේ. ප්‍රභාසංශ්ලේෂණයට CO₂ අවශ්‍යයි.')]),
+q('2.5 හරිතප්‍රද අවශ්‍ය බව','විචිත්‍ර පත්‍ර සහිත ශාකයක් (ජපන් බොවිටියා / ක්‍රෝටන් වැනි), සුදු කඩදාසියක්.',[
+['විචිත්‍ර පත්‍රයක කොළ සහ සුදු කොටස් කඩදාසියක ඇඳ ගන්න.',sun+L(200,150,'#3f9142','විචිත්‍ර පත්‍රය')+`<ellipse cx="200" cy="150" rx="27" ry="20" fill="#f4f1d0"/>`],
+...starch(L(200,160,blue)+`<ellipse cx="200" cy="160" rx="27" ry="20" fill="${brown}"/>`,'කොළ පැහැති කොටස් පමණක් නිල් වේ. හරිතප්‍රද අවශ්‍යයි.')]),
+q('2.6 O₂ පිටවන බව','බීකරයක්, පුනීලයක්, පරීක්ෂා නළයක්, හයිඩ්‍රිල්ලා, ජලය.',(()=>{
+const set26=(gas,n,light)=>(light?sun:'')+beaker(200,'#bfe4f5')+`<path d="M155 222L190 175V150H210V175L245 222" fill="none" stroke="#456" stroke-width="3"/>`+R(183,55,34,110,'#bfe4f5',14)+R(183,55,34,gas,'#fff',14)+[175,195,215].map(x=>`<path d="M${x} 232q-12-20 4-45" stroke="#2f8a2f" stroke-width="7" stroke-dasharray="5 3" fill="none"/>`).join('')+bub(200,185,n);
+return[['ජලය පිරවූ පරීක්ෂා නළය පුනීලය මත යටිකුරු කර තබන්න.',set26(0,0)],
+['ඇටවුම හිරු එළියේ තබන්න. වායු බුබුළු ඉහළ නගී.',set26(10,8,1),'හිරු එළියේ තබන්න'],
+['නළය තුළ වායුව එකතු වී ජලය පහළ බසී.',set26(55,8,1),'පැය කිහිපයක් තබන්න'],
+['පුලිඟු කිරක් නළයට ඇතුළු කළ විට එය දීප්තව දැල්වේ. වායුව ඔක්සිජන් ය.',R(178,100,44,150,'#eef',18)+R(195,40,9,130,'#8a5a30')+`<path class="fl" d="M200 205q-30-28 0-65q30 37 0 65z" fill="#ff8a1f"/>`,'වායුව පරීක්ෂා කරන්න']]})()));
+/* unit 3 */
+const u3=(t,need,steps)=>({n:t,u:3,need,v:[['',steps]]});
+const line=(d,c='#456',w=3,k='')=>`<path class="${k}" d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+const shape=(d,f)=>`<path d="${d}" fill="${f}" stroke="#456" stroke-width="3"/>`;
+const A=(cls,body,st='')=>`<g class="${cls}" style="${st}">${body}</g>`;
+const drips=(x,y,d,c,r=5)=>[0,.5].map(w=>A('drip',C(x,y,r,c,'none'),`--y:${d}px;--w:${w}s`)).join('');
+const filt=(pour,done)=>shape('M135 70H265L207 150V205H193V150z','#fff')+line('M148 80L200 148L252 80','#b9a77c',4)
++A(pour?'rise':'',`<path d="M177 115H223L200 146z" fill="#8a5a30"/>`,'--t:4s')
++(pour?line('M285 45Q235 55 212 125','#b89a72',8,'flow')+A('mv',shape('M270 20L325 40L305 85L268 48z','rgba(255,255,255,.6)'),'--x:30px;--y:-20px;--t:1s')+drips(200,208,40,'#8fd0ee'):'')
++shape('M180 175H220V200L255 270H145L180 200z','rgba(255,255,255,.3)')+A(done?'':'rise',R(157,245,86,22,'#8fd0ee'),'--t:5s;--w:.8s');
+const dish=x=>flame(200)+`<path d="M130 190Q200 265 270 190z" fill="#fff" stroke="#456" stroke-width="3"/>`+x;
+const vapour=(x,y)=>[0,1,2,3].map(i=>A('bb',C(x+i*22,y,6,'#fff','#9bc'),`animation-delay:${i*.4}s`)).join('');
+const funnel=(top,low,extra='',k='')=>A(k,shape('M200 60C130 80 140 170 193 220V250H207V220C260 170 270 80 200 60z','#fff')+`<path d="M152 110H248Q250 135 238 165H162Q150 135 152 110z" fill="${top}"/>`+low+R(183,226,34,8,'#456'))+extra;
+const low=(f,k='',st='')=>A(k,`<path d="M162 165H238Q225 195 200 212Q175 195 162 165z" fill="${f}"/>`,st);
+const still=(mode)=>flame(90)+C(90,190,45,'#bfe4f5','#456',3)+line('M90 145V80L140 95','#456',8)+`<path d="M135 95L300 185" stroke="#bfe4f5" stroke-width="34"/>`+line('M135 95L315 193','#456',7)
++line('M300 205L140 118','#5ab4e8',4,'flow')+shape('M295 205H345V270H295z','#fff')
++(mode?bub(90,200,7)+[0,.5,1,1.5,2,2.5].map(w=>A('trav',C(90,165,5,'#fff','#47a'),`--w:${w}s`)).join(''):'')
++(mode>1?drips(318,196,50,'#5ab4e8',4)+A('rise',R(298,223,44,45,'#8fd0ee',1),'--t:8s;--w:2s'):'')
++T(225,70,'ලීබිග් කන්ඩෙන්සරය')+T(215,200,'සිසිල් ජලය')+T(90,290,'ලුණු ජලය');
+const paper=(run)=>{const t=`--t:${run?7:1}s;--w:.3s`;
+return shape('M155 40V250Q200 290 245 250V40','rgba(255,255,255,.4)')+R(145,25,110,20,'#b33a3a')+A(run?'':'mv',R(182,45,36,215,'#fffdf2',1)+(run?A('rise',R(182,80,36,180,'#e3f0d0',0),t)
++[[100,'#e8901c','කැරොටීන්'],[145,'#e6cf2a','සැන්තොෆිල්'],[175,'#1f8a6a','ක්ලෝරොෆිල් a'],[205,'#7d9a2e','ක්ලෝරොෆිල් b']].map(([y,c,n])=>A('mv',C(200,y,8,c,'none'),`--y:${232-y}px;${t}`)+A('pop',T(300,y+5,n),'--w:7s')).join(''):C(200,232,8,'#2f7a32','none')),'--y:-60px;--t:2s')+`<path d="M158 245H242Q235 270 200 270Q165 270 158 245z" fill="#d9a8d8" opacity=".7"/>`};
+P.push(
+u3('3.3.1 පෙරීම','වියළි පස්, ලුණු, පෙරහන් කඩදාසි, පුනීලය, බීකරය, වීදුරු කූර, ප්ලාස්කුව.',[
+['වියළි පස් 10 g සහ ලුණු 5 g මිශ්‍ර කර ජලය 50 ml කට දමා කලතන්න.',beaker(200,'#b89a72')+A('stir',line('M200 60V215','#789',7))+[0,1,2,3,4,5].map(i=>A('bb',C(160+i*16,220-i%3*12,4,'#8a5a30','none'),`animation-delay:${i*.3}s`)).join('')],
+['මිශ්‍රණය වීදුරු කූර දිගේ පෙරහන් කඩදාසියට වත් කරන්න.',filt(true),'පෙරන්න'],
+['පස් අවශේෂය ලෙස කඩදාසියේ රැඳේ. ලුණු දියවූ ජලය පෙරනය ලෙස ප්ලාස්කුවට එකතු වේ.',filt(false,true)+A('pop',T(320,110,'අවශේෂය'))+A('pop',T(320,260,'පෙරනය'),'--w:.6s'),'නිරීක්ෂණය කරන්න'],
+['පෙරනයෙන් 10 ml පමණ වාෂ්පීකරණ දීසියකට දමා රත් කරන්න.',dish(R(160,195,80,18,'#8fd0ee',8)+bub(200,205,6)+vapour(167,175)),'වාෂ්පීකරණය කරන්න'],
+['ජලය වාෂ්ප වී දීසියේ සුදු පැහැති ලුණු ඉතිරි වේ.',dish(A('fall',R(160,195,80,18,'#8fd0ee',8),'--t:4s')+[165,180,195,210,225].map((x,i)=>A('pop',R(x,198+i%2*9,10,10,'#cfd8e0',1),`--w:${2+i*.4}s`)).join('')+vapour(167,180)),'දීසිය බලන්න']]),
+u3('3.3 ද්‍රාවක නිස්සාරණය','අයඩීන් ජලීය ද්‍රාවණයක්, කාබන් ටෙට්‍රාක්ලෝරයිඩ්, බෙරුම් පුනීලයක්. (මෙම ද්‍රාවකය විෂ සහිත බැවින් ගුරු ආදර්ශනයක් ලෙස පමණි.)',[
+['බෙරුම් පුනීලයේ කහ-දුඹුරු අයඩීන් ජලීය ද්‍රාවණය ඇත.',funnel('#d9a13c',low('#d9a13c'))],
+['කාබන් ටෙට්‍රාක්ලෝරයිඩ් එකතු කරන්න. එය ජලය සමඟ මිශ්‍ර නොවී පහළ ස්තරය සාදයි.',funnel('#d9a13c',low('#e8eef0','rise','--w:.5s'),drips(200,20,140,'#cfe0e6',7)),'ද්‍රාවකය එකතු කරන්න'],
+['පුනීලය වසා හොඳින් සොලවා නිශ්චලව තබන්න. අයඩීන් පහළ ස්තරයට ගමන් කර එය දම් පැහැ වේ.',funnel('#f3e7b5',low('#7b3fa0'),[0,1,2,3,4,5,6].map(i=>A('mv',A('pop',C(170+i*10,175+i%3*8,3,'#4b1d70','none'),`--w:${3+i*.2}s`),`--y:-55px;--t:2s;--w:${3+i*.2}s`)).join(''),'shake'),'සොලවා තබන්න'],
+['කරාමය විවෘත කර පහළ ස්තරය වෙන් කර ගන්න. අයඩීන්, ජලයට වඩා මෙම ද්‍රාවකයේ හොඳින් දිය වේ.',funnel('#f3e7b5',low('#7b3fa0','fall','--t:5s'),drips(200,255,22,'#7b3fa0')+A('rise',R(175,272,50,24,'#7b3fa0'),'--t:5s')),'ස්තරය වෙන් කරන්න']]),
+u3('3.3.3 සරල ආසවනය','ලුණු ජලය, ආසවන ප්ලාස්කුව, ලීබිග් කන්ඩෙන්සරය, බන්සන් දාහකය, එකතු කිරීමේ බඳුනක්.',[
+['ආසවන ඇටවුම සකසන්න. සිසිල් ජලය කන්ඩෙන්සරයේ පහළින් ඇතුළු වී ඉහළින් පිටවේ.',still(0)],
+['ප්ලාස්කුව රත් කරන්න. ජලය නටා හුමාලය කන්ඩෙන්සරයට යයි.',still(1),'රත් කරන්න'],
+['හුමාලය සිසිල් වී ඝනීභවනය වේ. ආසුත ජලය බඳුනට එකතු වන අතර ලුණු ප්ලාස්කුවේ ඉතිරි වේ.',still(2),'ආසුතය එකතු කරන්න']]),
+u3('3.3.4 කඩදාසි වර්ණලේඛ ශිල්පය','නිවිති පත්‍ර, වංගෙඩිය හා මෝල්ගස, වර්ණලේඛ කඩදාසි, කැකෑරුම් නළය, ඇසිටෝන් (ගිනිදැල් අසලින් තබන්න).',[
+['නිවිති පත්‍ර අඹරා හරිතප්‍රද නිස්සාරකය ලබා ගන්න.',shape('M130 150H270Q260 240 200 240Q140 240 130 150z','#ddd')+L(200,175,'#2f7a32')+A('stir',line('M200 50V190','#888',18))],
+['කඩදාසි තීරුවේ පහළ කෙළවරට මඳක් ඉහළින් නිස්සාරක බිංදුවක් තබා වියළන්න.',R(182,40,36,230,'#fffdf2',1)+drips(200,20,215,'#2f7a32',4)+A('pop',C(200,235,8,'#2f7a32','none'),'--t:2s;--w:1s'),'බිංදුව තබන්න'],
+['තීරුවේ කෙළවර පමණක් ද්‍රාවකයේ ගිල්වන්න. පැල්ලම ද්‍රාවකයට යටවිය යුතු නැත.',paper(false),'ද්‍රාවකයේ ගිල්වන්න'],
+['ද්‍රාවකය ඉහළට ගමන් කරන විට වර්ණක විවිධ වේගවලින් ගොස් වෙන් වේ.',paper(true),'ටික වේලාවක් තබන්න']]));
+const cond=()=>`<path d="M180 70L300 165" stroke="#bfe4f5" stroke-width="30"/>`+line('M180 70L310 173','#456',7)+line('M290 175L190 96','#5ab4e8',4,'flow')+shape('M290 185H350V270H290z','#fff');
+const rising=(x,y,d)=>[0,.4,.8,1.2,1.6].map(w=>A('drip',C(x,y,5,'#fff','#47a'),`--y:${-d}px;--w:${w}s;--t:2s`)).join('');
+const steam=on=>flame(70)+shape('M30 170H110V240H30z','#bfe4f5')+line('M70 170V140H140V225H165','#456',8)+shape('M140 100H220V240H140z','#eef6e8')+[0,1,2,3,4,5,6,7,8].map(i=>`<ellipse cx="${160+i%3*20}" cy="${150+Math.floor(i/3)*28}" rx="15" ry="6" fill="#5d9e45"/>`).join('')+line('M180 100V70','#456',8)+cond()+(on?bub(70,200,6)+rising(180,225,150)+drips(314,177,60,'#e6cf2a',4):'')+(on>1?A('rise',R(293,232,54,35,'#8fd0ee',0),'--t:6s;--w:1s')+A('rise',R(293,220,54,12,'#e6cf2a',0),'--t:3s;--w:6s'):'')+T(75,290,'හුමාලය')+T(180,290,'පැඟිරි පත්‍ර');
+const frac=on=>flame(100)+C(100,200,42,'#d5ecf2','#456',3)+shape('M84 60H116V160H84z','#fff')+[75,90,105,120,135,150].map((y,i)=>C(92+i%2*16,y,7,'#bfd4dc','#678')).join('')+line('M100 60V45L180 70','#456',8)+line('M100 20V55','#c0392b',4)+cond()+(on?bub(100,210,7)+rising(100,160,100)+drips(314,177,75,'#9ad',4):'')+(on>1?A('rise',R(293,232,54,35,'#b9d8f0',0),'--t:6s;--w:1s'):'')+T(150,25,'78 °C')+T(100,290,'එතනෝල් + ජලය');
+P.push(
+u3('3.3 හුමාල ආසවනය','පැඟිරි පත්‍ර, හුමාල ජනකයක්, කන්ඩෙන්සරයක්, එකතු කිරීමේ බඳුනක්.',[
+['පැඟිරි පත්‍ර බඳුනක අසුරා හුමාල ජනකයට සම්බන්ධ කරන්න.',steam(0)],
+['හුමාලය පත්‍ර හරහා යවන්න. සගන්ධ තෙල් 100 °C ට අඩු උෂ්ණත්වයකදී හුමාලය සමඟ වාෂ්ප වේ.',steam(1),'හුමාලය යවන්න'],
+['වාෂ්ප ඝනීභවනය වේ. තෙල් ජලය සමඟ මිශ්‍ර නොවී ඉහළ ස්තරයක් සාදයි.',steam(2),'තෙල් එකතු කරන්න']]),
+u3('3.3 භාගික ආසවනය','එතනෝල් හා ජලය මිශ්‍රණයක්, භාගික කුළුණක්, උෂ්ණත්වමානයක්, කන්ඩෙන්සරයක්.',[
+['එතනෝල් (තාපාංකය 78 °C) සහ ජලය (100 °C) මිශ්‍රණය ප්ලාස්කුවට දමන්න.',frac(0)],
+['රත් කරන්න. වාෂ්ප භාගික කුළුණ දිගේ ඉහළ යන විට වැඩිපුර ජලය ඝනීභවනය වී ආපසු වැටේ.',frac(1),'රත් කරන්න'],
+['එතනෝල් බහුල වාෂ්පය පළමුව කන්ඩෙන්සරයට ගොස් බඳුනට එකතු වේ.',frac(2),'පළමු භාගය එකතු කරන්න']]));
+const crystals=(y,w)=>[145,163,181,199,217,235].map((x,i)=>A('pop',R(x,y-i%2*10,11,11,'#fff',1),`--w:${w+i*.5}s;--t:1.5s`)).join('');
+P.splice(10,0,u3('3.3.2 පුනස්ඵටිකීකරණය','සාමාන්‍ය කැට ලුණු 50 g පමණ, 90 °C පමණ ජලය 50 cm³, බීකර, පෙරහන් කඩදාසි, පුනීලයක්, අයිස් බඳුනක්.',[
+['90 °C පමණ උණු ජලයට ලුණු කැට එකතු කරමින් සංතෘප්ත වන තුරු කලතන්න.',beaker(200,'#bfe4f5')+flame(200)+A('stir',line('M200 60V215','#789',7))+[0,1,2,3,4].map(i=>A('mv',R(165+i*16,220-i%2*8,9,9,'#fff',1),`--y:-190px;--w:${i*.5}s;--t:1.5s`)).join('')],
+['උණු අවස්ථාවේ ම ද්‍රාවණය පෙරහන් කඩදාසියකින් පෙරා අපද්‍රව්‍ය ඉවත් කරන්න.',filt(true),'උණුවෙන් පෙරන්න'],
+['පෙරනය බීකරයකට ගෙන අයිස් බඳුනක තබා සෙමින් කලතන්න.',R(95,185,210,75,'#dff3ff',10)+beaker(200,'#bfe4f5')+[105,130,255,280].map((x,i)=>R(x,195+i%2*30,20,20,'#fff',3)).join('')+A('stir',line('M200 60V215','#789',7),'--t:2s'),'සිසිල් කරන්න'],
+['ද්‍රාවණය සිසිල් වන විට පිරිසිදු ලුණු ස්ඵටික සෑදෙයි. අපද්‍රව්‍ය ද්‍රාවණයේ ම ඉතිරි වේ.',beaker(200,'#bfe4f5')+crystals(222,.5),'ස්ඵටික නිරීක්ෂණය කරන්න']]));
+const coils=(mode)=>Array.from({length:26},(_,i)=>{const x=55+i*12,f=i==13?'#e0218a':'#47606b';return A(mode,`<ellipse cx="${x}" cy="150" rx="9" ry="30" fill="none" stroke="${f}" stroke-width="${i==13?5:2.5}"/>`,`animation-delay:${-(26-i)*.15}s`)}).join('');
+const arrow=(d,c)=>line(d,c,4);
+const hand=R(18,132,34,36,'#e8b48f',10),wall=R(362,95,12,110,'#7a5a3c',2);
+const dir=arrow('M110 235H290M278 226L292 235L278 244','#102a2c')+T(200,265,'තරංගය ගමන් කරන දිශාව');
+const slink=(m,extra='')=>hand+wall+coils(m)+extra;
+const up=arrow('M200 62V105M192 74L200 62L208 74M192 93L200 105L208 93','#e0218a')+T(200,45,'අංශු චලිතය');
+const side=arrow('M165 90H235M177 82L165 90L177 98M223 82L235 90L223 98','#e0218a')+T(200,65,'අංශු චලිතය');
+const L4=P.length;
+P.push(
+u3('4.1 යාන්ත්‍රික තරංග','ස්ලින්කියක් සහ සුමට මේසයක්.',[
+['ස්ලින්කිය මේසය මත තබා එක් කෙළවරක් සවි කරන්න.',slink('')],
+['අනෙක් කෙළවර අතින් අල්ලා දෙපසට චලනය කරන්න. තරංගයක් ස්ලින්කිය දිගේ ගමන් කරයි.',slink('tw',dir),'චලනය කරන්න'],
+['ප්‍රචාරණය සඳහා මාධ්‍යයක් අවශ්‍ය තරංග යාන්ත්‍රික තරංග වේ. උදා: ජල තරංග, ධ්වනි තරංග.',slink('tw',dir),'නිගමනය බලන්න']]),
+u3('4.2 තීර්යක් තරංග','ස්ලින්කියක් සහ රිබන් පටි කැබැල්ලක්.',[
+['ස්ලින්කියේ එක් පොටකට රිබන් පටියක් (රෝස පාටින්) ගැට ගසන්න.',slink('')],
+['කෙළවර දෙපසට චලනය කර රිබන් පටිය නිරීක්ෂණය කරන්න.',slink('tw',dir),'චලනය කරන්න'],
+['පටිය තරංග දිශාවට ලම්බකව චලනය වේ. එබැවින් මෙය තීර්යක් තරංගයකි.',slink('tw',dir+up),'නිගමනය බලන්න']]),
+u3('4.3 අන්වායාම තරංග','ස්ලින්කියක් සහ රිබන් පටියක්.',[
+['ස්ලින්කියේ එක් කෙළවරක් සවි කර, පොටකට රිබන් පටියක් ගැට ගසන්න.',slink('')],
+['නිදහස් කෙළවර ඉදිරියට හා පසුපසට චලනය කරන්න. සම්පීඩන හා විරලන ගමන් කරයි.',slink('lw',dir),'තල්ලු කර අදින්න'],
+['පටිය තරංග දිශාවට සමාන්තරව දෝලනය වේ. එබැවින් මෙය අන්වායාම තරංගයකි.',slink('lw',dir+side),'නිගමනය බලන්න']]));
+const rule=(len,c)=>R(40,160,170,40,'#7a5a3c')+R(150,140,60,20,'#99a')+A(c,line(`M${150+len} 160H150`,'#e0a020',7))+T(200,260,`නිදහස් කොටස ${len===100?'දිග':'කෙටි'}`);
+P.push(u3('4.4 තාරතාව','කියත් තලයක් සහ මේසයක්.',[
+['කියත් තලයේ දිගු කොටසක් මේසයෙන් පිටතට සිටින සේ එක් කෙළවරක් තද කරන්න.',rule(100,'')],
+['නිදහස් කෙළවර කම්පනය කරන්න. සෙමින් කම්පනය වන අතර බර (තාරතාව අඩු) හඬක් ඇසේ.',rule(100,'vs'),'කම්පනය කරන්න'],
+['නිදහස් කොටස කෙටි කරන්න. කම්පන සංඛ්‍යාතය වැඩි වී තියුණු (තාරතාව වැඩි) හඬක් ඇසේ.',rule(55,'vf'),'කෙටි කරන්න']]));
+const L5=P.length;
+const axis=line('M15 150H385','#667',1.5);
+const candle=(x,h,flip)=>{const d=flip?1:-1;return line(`M${x} 150v${d*h}`,'#c0392b',9)+`<ellipse class="fl" cx="${x}" cy="${150+d*(h+9)}" rx="6" ry="10" fill="#f5a623"/>`};
+const cave=line('M325 60Q370 150 325 240','#2a6f97',8),vex=line('M300 60Q255 150 300 240','#2a6f97',8);
+const cvx=`<ellipse cx="200" cy="150" rx="18" ry="90" fill="#a9d8f0" stroke="#2a6f97" stroke-width="2"/>`;
+const clens=`<path d="M180 60H220Q195 150 220 240H180Q205 150 180 60Z" fill="#a9d8f0" stroke="#2a6f97" stroke-width="2"/>`;
+const ray=d=>line(d,'#e67e22',2.5,'ry');
+const lab=t=>T(200,285,t);
+const addP=(n,need,st)=>P.push(u3(n,need,st));
+addP('5.1 අවතල දර්පණයේ නාභි දුර','අවතල දර්පණයක් සහ සුදු තිරයක්.',[
+['කාමරයක ජනේලයකට ඉදිරියෙන් අවතල දර්පණය තබන්න.',axis+cave],
+['දුර වස්තුවකින් එන සමාන්තර කිරණ පරාවර්තනය වී එක් ලක්ෂ්‍යයකට එක්වේ.',axis+cave+ray('M20 100H344L245 150')+ray('M20 200H344L245 150'),'කිරණ බලන්න'],
+['පැහැදිලි ප්‍රතිබිම්බය ලැබෙන තැනට තිරය ගෙන යන්න. දර්පණයේ සිට තිරයට දුර නාභි දුර වේ.',axis+cave+R(240,125,7,50,'#fff')+ray('M20 100H344L245 150')+ray('M20 200H344L245 150')+lab('f = නාභි දුර'),'නාභි දුර මනින්න']]);
+addP('5.2 අවතල දර්පණ ප්‍රතිබිම්බ','අවතල දර්පණයක්, ඉටිපන්දමක් සහ තිරයක්.',[
+['නාභි දුර මෙන් දෙගුණයකට වඩා ඈතින් ඉටිපන්දම තබන්න.',axis+cave+candle(60,70)],
+['තිරය චලනය කර පැහැදිලි ප්‍රතිබිම්බයක් ලබාගන්න. එය තාත්වික, යටිකුරු සහ කුඩා වේ.',axis+cave+candle(60,70)+A('pop',candle(220,35,1))+lab('තාත්වික, යටිකුරු, කුඩා'),'තිරය සකසන්න']]);
+addP('5.3 උත්තල දර්පණ ප්‍රතිබිම්බ','උත්තල දර්පණයක් සහ ඉටිපන්දමක්.',[
+['උත්තල දර්පණය ඉදිරියේ ඉටිපන්දම තබන්න.',axis+vex+candle(90,80)],
+['ප්‍රතිබිම්බය තිරයකට ගත නොහැක. එය අතාත්වික, උඩුකුරු සහ කුඩා වේ.',axis+vex+candle(90,80)+A('pop',`<g opacity=".45">${candle(320,35)}</g>`)+lab('අතාත්වික, උඩුකුරු, කුඩා'),'ප්‍රතිබිම්බය බලන්න']]);
+const block=R(100,100,200,100,'#bfe4f5',0)+line('M160 40V160','#667',1);
+addP('5.4 වීදුරු කුට්ටියක වර්තනය','වීදුරු කුට්ටියක්, සුදු කඩදාසියක් සහ අල්පෙනෙති.',[
+['කඩදාසිය මත වීදුරු කුට්ටිය තබා දාර ලකුණු කරන්න.',block],
+['ආනතව පතන කිරණයක් වීදුරුවට ඇතුළු වන විට අභිලම්බය දෙසට නැමේ.',block+ray('M90 30L160 100L205 200'),'පතන කිරණය යවන්න'],
+['පිටවන විට අභිලම්බයෙන් ඉවතට නැමේ. නිර්ගත කිරණය පතන කිරණයට සමාන්තර වේ.',block+ray('M90 30L160 100L205 200L275 270'),'නිර්ගත කිරණය බලන්න']]);
+const par=ray('M20 100H200L300 150')+ray('M20 200H200L300 150');
+addP('5.5 උත්තල කාචයේ නාභි දුර','උත්තල කාචයක් සහ සුදු කඩදාසියක්.',[
+['දුර වස්තුවක් දෙසට උත්තල කාචය අල්ලන්න.',axis+cvx],
+['කඩදාසිය පැහැදිලි ප්‍රතිබිම්බයක් ලැබෙන තුරු චලනය කරන්න. කාචයේ සිට එතැනට දුර නාභි දුර වේ.',axis+cvx+R(300,110,7,80,'#fff')+par+lab('f = නාභි දුර'),'කඩදාසිය සකසන්න']]);
+addP('5.6 උත්තල කාච ප්‍රතිබිම්බ','උත්තල කාචයක් සහ තිරයක්.',[
+['නාභි දුර මෙන් දෙගුණයකට වඩා ඈත වස්තුවක් තෝරන්න.',axis+cvx+candle(45,80)],
+['තිරය මත තාත්වික, යටිකුරු, කුඩා ප්‍රතිබිම්බයක් සෑදේ.',axis+cvx+candle(45,80)+R(318,100,7,120,'#fff')+A('pop',candle(310,40,1))+lab('තාත්වික, යටිකුරු, කුඩා'),'තිරය සකසන්න']]);
+addP('5.7 අවතල කාච ප්‍රතිබිම්බ','අවතල කාචයක් සහ ඉටිපන්දමක්.',[
+['අවතල කාචය ඉදිරියේ ඉටිපන්දම තබන්න.',axis+clens+candle(70,80)],
+['කාචය තුළින් බලන්න. අතාත්වික, උඩුකුරු, කුඩා ප්‍රතිබිම්බයක් වස්තුව ඇති පැත්තේම පෙනේ.',axis+clens+candle(70,80)+A('pop',`<g opacity=".45">${candle(145,35)}</g>`)+lab('අතාත්වික, උඩුකුරු, කුඩා'),'කාචය තුළින් බලන්න']]);
+const L6=P.length;
+const O=(x,y,rx,ry,f,c='')=>`<ellipse class="${c}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="#555" stroke-width="1.5"/>`;
+const tag=(x,y,x2,y2,t)=>line(`M${x} ${y-5}L${x2} ${y2}`,'#333',1)+T(x,y,t);
+const jar=(m,c='')=>line('M120 250V110Q200 20 280 110V250','#2a6f97',5)+line('M200 20V100M160 140L200 100L240 140','#666',7)+O(160,160,m?32:18,m?42:24,'#e5737f',c)+O(240,160,m?32:18,m?42:24,'#e5737f',c)+line(m?'M120 250Q200 310 280 250':'M120 250H280','#8e44ad',7);
+addP('6.1 වායු සංසරණය','සීනු භාජනයක්, Y නළයක්, රබර් බැලුන් දෙකක්, රබර් පටලයක්.',[
+['සරාව තුළ Y නළයට බැලුන් සවි කර පහළින් රබර් පටලය බඳින්න.',jar(0)],
+['පටලය පහළට අදින්න. ඇතුළත පරිමාව වැඩි වී පීඩනය අඩු වන නිසා වාතය ඇතුළු වී බැලුන් පිම්බේ.',jar(1,'inh'),'පටලය අදින්න'],
+['පටලය මුදා හරින්න. පරිමාව අඩු වී පීඩනය වැඩි වන නිසා වාතය පිටවේ.',jar(0,'exh'),'පටලය මුදන්න']]);
+const kid=O(170,150,80,115,'#a94a3f')+O(185,150,50,85,'#d9877a')+O(222,150,22,45,'#f3e0b0')+line('M240 190Q275 210 270 280','#d4a017',7)+line('M230 130H300','#c0392b',7)+line('M235 150H300','#2a5db0',7)+line('M300 130H230','#fbb',3,'ry')+line('M235 150H300','#bcd6ff',3,'ry')+line('M240 190Q275 210 270 280','#fff3b0',3,'ry');
+addP('6.2 වෘක්කයේ ව්‍යුහය','ගව හෝ එළු වෘක්කයක් හෝ වෘක්ක ආකෘතියක්.',[
+['ගුරුවරයාගේ අධීක්ෂණයෙන් වෘක්කය දික් අතට කැපූ හරස්කඩ නිරීක්ෂණය කරන්න.',kid],
+['කොටස් හඳුනාගන්න.',kid+tag(55,60,115,80,'බාහිකය')+tag(55,150,150,150,'මජ්ජාව')+tag(335,75,225,125,'ශ්‍රෝණිය')+tag(345,190,285,152,'රුධිර වාහිනී')+tag(345,265,272,260,'මූත්‍ර වාහිනිය'),'කොටස් නම් කරන්න']]);
+const cap=R(30,70,340,160,'#d5ecd0',60)+line('M40 115C140 90 260 200 360 150','#e9a3a3',24)+line('M40 185C140 210 260 90 360 120','#e9a3a3',24);
+const cells=A('',line('M40 115C140 90 260 200 360 150','#a11d1d',9,'ry')+line('M40 185C140 210 260 90 360 120','#a11d1d',9,'ry'));
+addP('6.3 කේශනාලිකා සංසරණය','කුඩා මත්ස්‍යයෙක් හෝ ඉස්ගෙඩියෙක්, විදුරු කදාවක්, තෙත් පුළුන්, අණ්වීක්ෂයක්.',[
+['සත්ත්වයා කදාව මත තබා කරමල් ප්‍රදේශය තෙත් පුළුන්වලින් ආවරණය කරන්න.',O(200,150,90,35,'#8a9a5b')+line('M110 150L50 115V185Z','#8a9a5b',8)+R(215,110,80,80,'#fff',20)],
+['වලිග ප්‍රදේශය අණ්වීක්ෂයෙන් නිරීක්ෂණය කරන්න. කේශනාලිකා තුළ රුධිරය ගලා යයි.',cap+cells,'නිරීක්ෂණය කරන්න'],
+['විනාඩි 10කට වරක් සත්ත්වයා මාරු කරමින් ජීවත්ව තබාගන්න. පසුව නැවත ජලයට මුදා හරින්න.',cap+cells,'ආරක්ෂාව බලන්න']]);
+const heart=A('beat',O(165,110,48,40,'#7f9fd9')+O(245,110,48,40,'#e88b8b')+O(170,195,50,62,'#5b7fc7')+O(245,195,50,62,'#c94f4f'));
+addP('6.4 හෘදයේ ව්‍යුහය','හෘදයක නිදර්ශකයක් හෝ ආකෘතියක්.',[
+['හෘදයේ බාහිර ව්‍යුහය හා සම්බන්ධ රුධිර වාහිනී නිරීක්ෂණය කරන්න.',line('M180 80V25M230 80V20Q290 10 295 60','#a33',16)+heart],
+['කුටීර හතර හඳුනාගන්න. කෝෂිකා බිත්ති කර්ණිකා බිත්තිවලට වඩා ඝනකම් වන අතර වම් කෝෂිකා බිත්තිය වඩාත් ඝනකම් ය.',heart+tag(60,70,140,105,'දකුණු කර්ණිකාව')+tag(340,70,270,105,'වම් කර්ණිකාව')+tag(60,260,145,210,'දකුණු කෝෂිකාව')+tag(340,260,270,210,'වම් කෝෂිකාව'),'කුටීර නම් කරන්න']]);
+const brain=O(190,120,125,85,'#e8a0a0')+O(285,205,45,32,'#c97b9b')+line('M225 190Q240 240 235 285','#d9a066',20);
+addP('6.5 මොළයේ කොටස්','ක්ෂීරපායී මොළයක නිදර්ශකයක් හෝ ආකෘතියක්.',[
+['නිදර්ශකය හෝ ආකෘතිය නිරීක්ෂණය කරන්න.',brain],
+['ප්‍රධාන කොටස් හඳුනාගන්න.',brain+tag(150,110,190,75,'මස්තිෂ්කය')+tag(345,265,300,215,'අනුමස්තිෂ්කය')+tag(100,265,232,265,'සුෂුම්නා ශීර්ෂකය'),'කොටස් නම් කරන්න']]);
+function liven(){if(calm())return;
+[...$('s').querySelectorAll('rect,circle,ellipse,path,text')].forEach((e,i)=>{
+if(e.closest('[class]:not(svg)'))return;
+const d=Math.min(i*45,900),o={duration:650,delay:d,easing:'ease-out',fill:'backwards'};
+if(e.tagName=='path'&&e.getAttribute('fill')=='none'&&!e.hasAttribute('stroke-dasharray')){const n=e.getTotalLength();e.animate([{strokeDasharray:n,strokeDashoffset:n},{strokeDasharray:n,strokeDashoffset:0}],{...o,duration:1100})}
+else if(e.tagName=='text')e.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],o);
+else e.animate([{opacity:0},{opacity:1}],o)})}
+// The practical artwork is rendered by SciLab's integrated 3D scene engine.
+let a=0,b=0,k=0;
+function set(id,o,t){const e=$(id);if(!e)return;e.style.opacity=o;if(t)e.style.transform=t}
+const steps=()=>P[a].v[b][1];
+function focus(){const v=$('view');if(v)v.style.filter=`blur(${Math.abs($('f').value-65)/9}px)`}
+function show(){const [say]=steps()[k];
+$('s').dataset.sceneGroup=String(a);
+$('s').dataset.sceneVariation=String(b);
+$('s').dataset.sceneStep=String(k);
+$('s').dataset.sceneTotal=String(steps().length);
+$('focus').hidden=true;$('f').value=10;
+$('say').textContent=`පියවර ${k+1}/${steps().length}: ${say}`;
+$('bar').firstChild.style.width=(k+1)/steps().length*100+'%';
+$('prev').disabled=k===0;
+const n=steps()[k+1];$('next').textContent=n?n[2]||'ඊළඟ පියවර':'අවසන්';$('next').disabled=!n;
+renderWorkbook()}
+function btns(el,names,on,fn){el.innerHTML='';names.forEach((t,i)=>{const x=document.createElement('button');x.textContent=t;x.setAttribute('aria-pressed',i==on);x.onclick=()=>fn(i);el.append(x)})}
+function open(i,j=0){a=i;b=j;k=0;btns($('nav'),P.map(p=>p.n),a,open);
+[[L6,'පාඩම 6: මානව දේහ ක්‍රියාවලි'],[L5,'පාඩම 5: ජ්‍යාමිතික ප්‍රකාශ විද්‍යාව'],[L4,'පාඩම 4: තරංග සහ ඒවායේ යෙදීම්'],[9,'පාඩම 3: මිශ්‍රණ'],[3,'පාඩම 2: ප්‍රභාසංශ්ලේෂණය'],[0,'පාඩම 1: ජීවී පටක']].forEach(([i,t])=>{const h=document.createElement('h2');h.textContent=t;$('nav').insertBefore(h,$('nav').children[i])});
+$('title').textContent='ක්‍රියාකාරකම '+P[a].n;$('need').textContent=P[a].need;
+$('pick').hidden=P[a].v.length<2;btns($('pick'),P[a].v.map(v=>v[0]),b,j=>open(a,j));show()}
+let busy;
+$('next').onclick=()=>{if(busy||$('next').disabled)return;busy=1;k++;show();setTimeout(()=>busy=0,450)};
+$('prev').onclick=()=>{if(k>0){k--;show();}};
+$('re').onclick=()=>open(a,b);$('f').oninput=focus;
+
+// The workbook is shared by all Grade 11 practicals but stored separately per activity.
+const workbookFields=['wb-aim','wb-observations','wb-conclusion','wb-extra'];
+const workbookKey=()=>`scilab-lk-grade11-record-v1:${a}:${b}`;
+function renderWorkbook(){
+ const p=P[a], current=p.v[b];
+ $('workbook-current').textContent=`${p.n} · ${current[0] || p.n} — සටහන් සකස් කරන්න.`;
+ $('wb-materials').textContent=p.need;
+ const list=$('wb-method');list.innerHTML='';
+ current[1].forEach(([step])=>{const li=document.createElement('li');li.textContent=step;list.append(li);});
+ try{const saved=JSON.parse(localStorage.getItem(workbookKey())||'{}');workbookFields.forEach(id=>{$(id).value=typeof saved[id]==='string'?saved[id]:'';});$('wb-status').textContent='මෙම ප්‍රායෝගිකයේ සටහන් සූදානම්.';}
+ catch(error){workbookFields.forEach(id=>{$(id).value='';});$('wb-status').textContent='සටහන් ගබඩාව කියවීමට නොහැකි විය.';}
+}
+function saveWorkbook(){
+ try{const saved={};workbookFields.forEach(id=>saved[id]=$(id).value);localStorage.setItem(workbookKey(),JSON.stringify(saved));$('wb-status').textContent='සටහන් මෙම උපාංගයේ සුරැකුණි.';}
+ catch(error){$('wb-status').textContent='සටහන් සුරැකීමට නොහැකි විය. Browser storage පරීක්ෂා කරන්න.';}
+}
+workbookFields.forEach(id=>$(id).addEventListener('input',saveWorkbook));
+$('wb-save').addEventListener('click',saveWorkbook);
+$('wb-print').addEventListener('click',()=>{saveWorkbook();window.print();});
+open(0);
+</script><style>main>header{display:none}.app{grid-template-columns:230px minmax(0,1fr)!important;margin-top:0}aside{position:sticky!important;top:8px;max-height:92vh;overflow:auto}@media(max-width:699px){main{padding:6px}.app{grid-template-columns:112px minmax(0,1fr)!important;gap:6px}#nav button{font-size:.72rem;padding:6px;overflow-wrap:anywhere}aside{padding:4px}aside h2,#nav h2{font-size:.75rem}section{padding:8px}}</style>
+<style>800&family=Noto+Sans+Sinhala:wght@400;600;800&display=swap');:root:root:root{--paper:#f6f8ff;--sheet:#fff;--text:#14195a;--ink:#14195a;--line:#14195a;--hi:#ffd43b;--blue:#2b46d9;--grid:#2b46d91a;--side:#14195a}
+@media(prefers-color-scheme:dark){:root:root:root{--paper:#0d1033;--sheet:#171b4a;--text:#eef0ff;--ink:#eef0ff;--line:#8f9cff;--blue:#8f9cff;--grid:#8f9cff1c;--side:#080a24}}
+:root:root:root{--b:var(--paper);--c:var(--sheet);--i:var(--text);--m:var(--text);--a:var(--blue);--bg:var(--paper);--card:var(--sheet);--mut:var(--text);--gb:var(--paper);--gc:var(--sheet);--gi:var(--text);--gm:var(--text);--ga:var(--blue)}
+h1,h2,.logo,.grades b{font-family:'Gemunu Libre','Noto Sans Sinhala',sans-serif!important}body{background-color:var(--paper)!important;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)!important;background-size:24px 24px!important}
+#g-app>aside,.app>aside{background:var(--side)!important;border-radius:6px!important;border:0!important;color:#fff}
+aside h2,aside #g-nav h2,aside #nav h2{color:#ffd43b!important;font-size:1.15rem!important;line-height:1.3}
+aside #g-nav button,aside #nav button{background:transparent!important;color:#fff!important;border:0!important;border-left:4px solid transparent!important;border-radius:0!important}
+aside #g-nav button[aria-pressed=true],aside #nav button[aria-pressed=true]{background:#ffd43b!important;color:#14195a!important;border-left-color:#e5484d!important}
+aside .sl-q{background:#fff;color:#14195a;border:0;border-radius:99px}
+#g-app #g-card,.app section{background:var(--sheet)!important;border:3px solid var(--line)!important;border-radius:6px!important;box-shadow:8px 8px 0 var(--line)!important}
+#g-svg,.app #s{border:2px solid #14195a;border-radius:4px!important}
+#g-title,#title{font-size:1.7rem!important;line-height:1.3;background:linear-gradient(transparent 62%,#ffd43b66 62%)}
+#g-row button,#next,#re{border:3px solid var(--line)!important;border-radius:99px!important;box-shadow:3px 3px 0 var(--line)!important}
+#g-row #g-next,#next{background:#ffd43b!important;color:#14195a!important}button:active{translate:2px 2px}
+#g-bar,#bar{height:12px!important;border:2px solid var(--line);border-radius:99px!important}#g-bar i,#bar i{background:var(--blue)!important;border-radius:99px}
+.sl-t{border:2px solid var(--line);background:var(--sheet);color:var(--text)}</style><script id="scilab-professional-tools">
+(()=>{
+  const init=()=>{
+    const nav=document.querySelector('#g-nav')||document.querySelector('#nav');
+    if(!nav || nav.dataset.scSearchReady) return;
+    nav.dataset.scSearchReady='1';
+    const aside=nav.parentElement;
+    const label=document.createElement('div');
+    label.className='sc-rail-heading';
+    label.innerHTML='<span class="sc-rail-kicker">LEARNING SPACE</span><strong>පාඩම් මෙනුව</strong>';
+    aside.insertBefore(label,nav);
+    const search=document.createElement('input');
+    search.className='sc-nav-search'; search.type='search';
+    search.placeholder='පාඩමක් සොයන්න'; search.setAttribute('aria-label','පාඩමක් සොයන්න');
+    aside.insertBefore(search,nav);
+    const filter=()=>{
+      const q=search.value.trim().toLocaleLowerCase();
+      let currentHeading=null, visibleInGroup=0;
+      const finish=()=>{if(currentHeading) currentHeading.hidden=!!q && visibleInGroup===0;};
+      [...nav.children].forEach(el=>{
+        if(el.tagName==='H2') { finish(); currentHeading=el; visibleInGroup=0; el.hidden=false; }
+        else if(el.tagName==='BUTTON') {
+          const match=!q || el.textContent.toLocaleLowerCase().includes(q) || (currentHeading && currentHeading.textContent.toLocaleLowerCase().includes(q));
+          el.hidden=!match; if(match) visibleInGroup++;
+        }
+      });
+      finish();
+    };
+    search.addEventListener('input',filter);
+    new MutationObserver(filter).observe(nav,{childList:true,subtree:false});
+    filter();
+  };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>setTimeout(init,80));
+  else setTimeout(init,80);
+  const watch=new MutationObserver(()=>{
+    if(document.querySelector('#g-nav')||document.querySelector('#nav')){
+      watch.disconnect(); init();
+    }
+  });
+  if(document.documentElement) watch.observe(document.documentElement,{childList:true,subtree:true});
+  setTimeout(init,900);
+})();
+</script><style id="scilab-professional-system-2026">
+:root{
+  color-scheme:light;
+  --sc-bg:#f3f4f8; --sc-surface:#ffffff; --sc-surface-2:#f8f8fb;
+  --sc-ink:#172637; --sc-muted:#69798a; --sc-line:#e2e8ed;
+  --sc-brand:#16237a; --sc-brand-strong:#101b66; --sc-brand-soft:#e8eaf4;
+  --sc-navy:#13253a; --sc-navy-2:#1b3048; --sc-gold:#d4a85c;
+  --sc-shadow:0 16px 42px rgba(21,42,62,.08);
+  font-family:'Noto Sans Sinhala',sans-serif;
+}
+html,body{min-height:100%!important;background:var(--sc-bg)!important;color:var(--sc-ink)!important;}
+body{margin:0!important;font:15px/1.72 'Noto Sans Sinhala',sans-serif!important;letter-spacing:0!important;}
+main{max-width:none!important;width:100%!important;margin:0!important;padding:0!important;box-sizing:border-box!important;}
+main>header,#g-head{display:none!important;}
+.g-off,[hidden]{display:none!important;}
+button,input,select,textarea{font:inherit!important;}
+button{cursor:pointer;}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid rgba(22,35,122,.28)!important;outline-offset:3px!important;}
+
+/* Grade 10 workspace */
+#g-app{
+  display:grid!important;grid-template-columns:292px minmax(0,1fr)!important;gap:24px!important;
+  align-items:start!important;width:100%!important;max-width:none!important;margin:0!important;
+  padding:26px 30px 38px!important;box-sizing:border-box!important;color:var(--sc-ink)!important;
+}
+#g-app>aside,.app>aside{
+  grid-column:1!important;position:sticky!important;top:18px!important;align-self:start!important;
+  min-width:0!important;max-height:calc(100dvh - 36px)!important;overflow:auto!important;
+  padding:18px 14px 16px!important;border:1px solid rgba(255,255,255,.08)!important;
+  border-radius:18px!important;background:var(--sc-navy)!important;color:#edf3f8!important;
+  box-shadow:0 18px 42px rgba(14,32,52,.17)!important;
+}
+#site-layout{display:grid!important;grid-template-columns:292px minmax(0,1fr)!important;gap:24px!important;align-items:start!important;width:100%!important;}
+#site-menu{position:sticky!important;top:18px!important;max-height:calc(100dvh - 36px)!important;overflow:auto!important;padding:18px 14px!important;border:0!important;border-radius:18px!important;background:var(--sc-navy)!important;color:#edf3f8!important;box-shadow:0 18px 42px rgba(14,32,52,.17)!important;}
+#site-menu h2,.sc-rail-heading strong{display:block!important;margin:0 0 12px!important;padding:0 8px 12px!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.13)!important;color:#fff!important;font-size:1rem!important;font-weight:800!important;}
+.sc-rail-heading{padding:0 7px 8px!important;}
+.sc-rail-kicker{display:block!important;margin:0 0 4px!important;color:#8ca4b9!important;font:700 .63rem/1.4 Arial,sans-serif!important;letter-spacing:.15em!important;}
+.sc-nav-search{display:block!important;width:100%!important;box-sizing:border-box!important;margin:0 0 12px!important;padding:10px 12px!important;border:1px solid rgba(255,255,255,.17)!important;border-radius:10px!important;background:rgba(255,255,255,.08)!important;color:#fff!important;font-size:.82rem!important;outline:none!important;}
+.sc-nav-search::placeholder{color:#9aafc1!important;}
+#site-menu .g10-chapter-menu{display:flex!important;flex-direction:column!important;gap:14px!important;}
+#site-menu .g10-side-group{display:flex!important;flex-direction:column!important;gap:4px!important;}
+#site-menu .g10-side-label{padding:0 8px 5px!important;color:#87a0b6!important;font-size:.65rem!important;font-weight:800!important;letter-spacing:.12em!important;}
+#site-menu .g10-side-link{display:flex!important;align-items:center!important;gap:9px!important;padding:8px 9px!important;border:1px solid transparent!important;border-radius:10px!important;color:#c5d2df!important;background:transparent!important;font-size:.76rem!important;line-height:1.5!important;text-decoration:none!important;transition:background .18s,border-color .18s,color .18s!important;}
+#site-menu .g10-side-link:hover{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.1)!important;color:#fff!important;}
+#site-menu .g10-side-link.active{background:rgba(36,51,151,.22)!important;border-color:rgba(104,117,202,.25)!important;color:#fff!important;font-weight:800!important;}
+#site-menu .g10-side-number{flex:0 0 28px!important;width:28px!important;height:27px!important;display:grid!important;place-items:center!important;border-radius:8px!important;background:rgba(255,255,255,.09)!important;color:#afc1d0!important;font-size:.68rem!important;font-weight:800!important;}
+#site-menu .g10-side-link.active .g10-side-number{background:var(--sc-brand)!important;color:#fff!important;}
+#site-content,#g-main{grid-column:2!important;min-width:0!important;width:100%!important;}
+#g-app #g-main{align-self:start!important;}
+#g-nav{display:block!important;position:static!important;max-height:none!important;overflow:visible!important;gap:0!important;background:transparent!important;}
+#g-nav h2,#nav h2{margin:15px 8px 6px!important;padding:10px 4px 5px!important;border:0!important;border-top:1px solid rgba(255,255,255,.12)!important;color:#8da6bb!important;font-size:.69rem!important;font-weight:800!important;letter-spacing:.07em!important;line-height:1.5!important;}
+#g-nav h2:first-child,#nav h2:first-child{margin-top:4px!important;border-top:0!important;}
+#g-nav button,#nav button{
+  display:block!important;width:100%!important;margin:3px 0!important;padding:10px 11px!important;
+  border:1px solid transparent!important;border-radius:10px!important;text-align:left!important;
+  background:transparent!important;color:#c8d5e1!important;box-shadow:none!important;
+  font-size:.77rem!important;line-height:1.5!important;font-weight:600!important;
+  transition:background .18s,border-color .18s,color .18s!important;
+}
+#g-nav button:hover,#nav button:hover{background:rgba(255,255,255,.07)!important;color:#fff!important;filter:none!important;text-decoration:none!important;}
+#g-nav button[aria-pressed=true],#nav button[aria-pressed=true]{background:var(--sc-brand)!important;border-color:rgba(255,255,255,.1)!important;color:#fff!important;box-shadow:0 7px 18px rgba(4,16,29,.18)!important;}
+#g-nav button[hidden],#nav button[hidden],#g-nav h2[hidden],#nav h2[hidden]{display:none!important;}
+aside #g-nav h2,aside #nav h2{color:#91a8ba!important;background:transparent!important;border-top:1px solid rgba(255,255,255,.12)!important;}
+aside #g-nav button[aria-pressed=true],aside #nav button[aria-pressed=true]{background:var(--sc-brand)!important;color:#fff!important;border-color:rgba(255,255,255,.1)!important;border-left:1px solid rgba(255,255,255,.1)!important;}
+
+/* Main practical / simulation canvas */
+#g-card,.app section{
+  display:grid!important;grid-template-columns:minmax(0,1.18fr) minmax(300px,.82fr)!important;
+  gap:22px!important;align-items:center!important;min-width:0!important;
+  padding:clamp(18px,2.6vw,32px)!important;border:1px solid var(--sc-line)!important;
+  border-radius:20px!important;background:var(--sc-surface)!important;
+  box-shadow:var(--sc-shadow)!important;color:var(--sc-ink)!important;
+}
+#g-app #g-card{display:grid!important;grid-template-columns:minmax(0,1.18fr) minmax(300px,.82fr)!important;gap:22px!important;align-items:center!important;min-width:0!important;padding:clamp(18px,2.6vw,32px)!important;border:1px solid var(--sc-line)!important;border-radius:20px!important;background:var(--sc-surface)!important;box-shadow:var(--sc-shadow)!important;color:var(--sc-ink)!important;}
+#g-app #g-card h2{color:var(--sc-ink)!important;background:none!important;}
+#g-pic,#g-svg{min-width:0!important;width:100%!important;}
+#g-svg,.app #s{
+  display:block!important;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:4/3!important;
+  overflow:hidden!important;border:1px solid #dbdde9!important;border-radius:16px!important;
+  background:#edeef5!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)!important;
+}
+#g-svg svg{display:block!important;width:100%!important;height:auto!important;}
+#g-title,#title{margin:0 0 8px!important;color:var(--sc-ink)!important;font-size:clamp(1.15rem,1.7vw,1.55rem)!important;line-height:1.55!important;font-weight:800!important;background:none!important;}
+#g-need,#need{margin:0 0 12px!important;color:var(--sc-muted)!important;font-size:.88rem!important;line-height:1.85!important;}
+#pick{display:flex!important;gap:7px!important;flex-wrap:wrap!important;margin:12px 0 14px!important;}
+#pick button{width:auto!important;margin:0!important;padding:7px 11px!important;border:1px solid #d7d9e4!important;border-radius:9px!important;background:#f8f8fb!important;color:#454a6b!important;font-size:.75rem!important;}
+#pick button[aria-pressed=true]{background:var(--sc-brand-soft)!important;border-color:#acb1d1!important;color:var(--sc-brand-strong)!important;}
+#g-bar,#bar{height:7px!important;margin:12px 0 15px!important;overflow:hidden!important;border:0!important;border-radius:99px!important;background:#e9eaf1!important;}
+#g-bar i,#bar i{display:block!important;height:100%!important;border:0!important;border-radius:99px!important;background:linear-gradient(90deg,#16237a,#5a66b6)!important;transition:width .35s ease!important;}
+#g-say,#say{min-height:4em!important;margin:0 0 14px!important;padding:13px 15px!important;border:1px solid #e2e3ed!important;border-left:3px solid var(--sc-brand)!important;border-radius:11px!important;background:#f7f8fb!important;color:#31485a!important;font-size:.88rem!important;line-height:1.85!important;}
+#g-row,.app .row{display:flex!important;gap:9px!important;flex-wrap:wrap!important;align-items:center!important;margin-top:12px!important;}
+#g-row button,#next,#re,.app button{
+  min-height:42px!important;padding:9px 14px!important;border:1px solid #d7d9e7!important;
+  border-radius:10px!important;background:#fff!important;color:#31365a!important;
+  box-shadow:none!important;font-size:.82rem!important;font-weight:700!important;transition:background .18s,border-color .18s,transform .18s!important;
+}
+#g-row button:hover,#next:hover,#re:hover,.app button:hover{transform:translateY(-1px)!important;border-color:#a9adc8!important;background:#f5f6fa!important;}
+#g-row #g-next,#next,.app button.go{border-color:var(--sc-brand)!important;background:var(--sc-brand)!important;color:#fff!important;box-shadow:0 7px 16px rgba(22,35,122,.16)!important;}
+#g-row #g-next:disabled,#next:disabled{opacity:.45!important;cursor:not-allowed!important;}
+#focus{display:flex!important;align-items:center!important;gap:12px!important;padding:11px 13px!important;border:1px solid var(--sc-line)!important;border-radius:10px!important;background:#f8f8fb!important;}
+#focus label{color:var(--sc-muted)!important;font-size:.8rem!important;font-weight:700!important;}
+input[type=range]{accent-color:var(--sc-brand)!important;}
+#g-main>p,#g-main small,main>p small{color:var(--sc-muted)!important;font-size:.76rem!important;line-height:1.8!important;}
+
+/* Grade 10 full lesson and activity material */
+#grade10-practical-complete{display:block!important;width:100%!important;max-width:none!important;margin:0 auto!important;padding:24px!important;border:1px solid var(--sc-line)!important;border-radius:18px!important;background:var(--sc-surface)!important;box-shadow:var(--sc-shadow)!important;box-sizing:border-box!important;}
+#grade10-practical-complete>#g10-practical-title{margin:0 0 15px!important;color:var(--sc-ink)!important;font-size:1.3rem!important;line-height:1.55!important;}
+#grade10-practical-complete .g10-prac-safety{margin:0 0 16px!important;padding:12px 15px!important;border:1px solid #eadfc4!important;border-left:3px solid #bd9148!important;border-radius:10px!important;background:#fbf8f1!important;color:#705b35!important;font-size:.8rem!important;line-height:1.8!important;}
+.g10-lab-toolbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;flex-wrap:wrap!important;margin:0 0 20px!important;}
+.g10-search-wrap{position:relative!important;display:block!important;flex:1 1 260px!important;max-width:520px!important;}
+.g10-search-wrap:before{content:'⌕'!important;position:absolute!important;left:14px!important;top:5px!important;color:#728696!important;font-size:1.45rem!important;}
+.g10-search-wrap input{width:100%!important;box-sizing:border-box!important;padding:10px 14px 10px 39px!important;border:1px solid var(--sc-line)!important;border-radius:10px!important;background:#fbfcfd!important;color:var(--sc-ink)!important;font-size:.82rem!important;}
+.g10-toolbar-actions{display:flex!important;gap:7px!important;flex-wrap:wrap!important;}
+.g10-tool-button{padding:9px 11px!important;border:1px solid #d9dbe8!important;border-radius:9px!important;background:#fff!important;color:#43596a!important;font-size:.75rem!important;}
+.g10-part-group{margin:22px 0 25px!important;}
+.g10-part-heading{display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important;margin:0 0 10px!important;padding:0 0 10px!important;border-bottom:1px solid var(--sc-line)!important;}
+.g10-part-kicker{color:var(--sc-brand)!important;font:800 .62rem Arial,sans-serif!important;letter-spacing:.15em!important;}
+.g10-part-heading b{color:var(--sc-ink)!important;font-size:.95rem!important;}
+.g10-part-range{color:#82919e!important;font-size:.72rem!important;}
+#grade10-practical-complete .g10-lab-chapter{margin:9px 0!important;border:1px solid var(--sc-line)!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;overflow:hidden!important;}
+#grade10-practical-complete .g10-lab-chapter>summary{display:flex!important;align-items:center!important;gap:12px!important;padding:13px 15px!important;background:#fff!important;cursor:pointer!important;}
+#grade10-practical-complete .g10-lab-number{display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;border-radius:10px!important;background:#edeef4!important;color:var(--sc-brand-strong)!important;font-size:.76rem!important;font-weight:800!important;}
+#grade10-practical-complete .g10-lab-title b{color:var(--sc-ink)!important;font-size:.88rem!important;line-height:1.5!important;}
+#grade10-practical-complete .g10-lab-title small{display:block!important;margin-top:2px!important;color:var(--sc-muted)!important;font-size:.71rem!important;}
+#grade10-practical-complete .g10-lab-toggle{margin-left:auto!important;color:var(--sc-muted)!important;}
+#grade10-practical-complete .g10-lab-chapter-body{padding:2px 14px 14px!important;background:#fafafd!important;}
+#grade10-practical-complete .g10-lab-activity{margin:12px 0!important;padding:15px!important;border:1px solid #e5e6ef!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;}
+#grade10-practical-complete .g10-lab-activity-top{display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:wrap!important;}
+#grade10-practical-complete .g10-lab-activity-tag{padding:4px 8px!important;border:1px solid #d5d7e7!important;border-radius:7px!important;background:#eff0f7!important;color:#17226b!important;font-size:.66rem!important;font-weight:800!important;}
+#grade10-practical-complete .g10-lab-activity h4{margin:4px 0!important;color:var(--sc-ink)!important;font-size:.9rem!important;line-height:1.6!important;}
+#grade10-practical-complete .g10-lab-purpose,#grade10-practical-complete .g10-lab-two p,#grade10-practical-complete .g10-lab-observe p{color:#4c5e6d!important;font-size:.79rem!important;line-height:1.8!important;}
+#grade10-practical-complete .g10-lab-two{gap:10px!important;}
+#grade10-practical-complete .g10-lab-two>div,#grade10-practical-complete .g10-lab-observe{padding:11px!important;border:1px solid #e6e7f0!important;border-radius:10px!important;background:#fafafd!important;}
+#grade10-practical-complete .g10-lab-two h5{margin:0 0 5px!important;color:#363c64!important;font-size:.78rem!important;}
+#grade10-practical-complete .g10-sim{padding:12px!important;border:1px solid #dfe1ec!important;border-radius:12px!important;background:#f5f6fa!important;}
+#grade10-practical-complete .g10-sim-head b{color:#262d59!important;}
+#grade10-practical-complete .g10-sim-stage{gap:12px!important;padding:10px!important;border-radius:10px!important;background:#eeeff6!important;}
+#grade10-practical-complete .g10-sim-illustration.g10-animated-visual{min-height:175px!important;border-radius:10px!important;background:#eaebf4!important;box-shadow:none!important;}
+#grade10-practical-complete .g10-animated-visual svg{min-height:175px!important;}
+#grade10-practical-complete .g10-sim-copy{color:#383e64!important;}
+#grade10-practical-complete .g10-sim-copy strong{font-size:.86rem!important;line-height:1.7!important;}
+#grade10-practical-complete .g10-sim-controls{display:flex!important;gap:7px!important;flex-wrap:wrap!important;}
+#grade10-practical-complete .g10-sim-controls button{min-width:82px!important;}
+#grade10-practical-complete .g10-lab-record{padding:12px!important;border:1px dashed #cbcedf!important;border-radius:10px!important;background:#fbfcfd!important;}
+#grade10-practical-complete .g10-lab-print{border:1px solid #d9dbe9!important;border-radius:8px!important;background:white!important;color:#414669!important;}
+#b08-lab.b08-lab-embedded{max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}
+#b08-lab .b08-head h2{color:var(--sc-ink)!important;font-size:1.05rem!important;}
+#b08-lab .b08-card{margin:9px 0!important;border:1px solid var(--sc-line)!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;}
+#b08-lab .b08-card>summary{padding:12px 14px!important;background:#fbfcfd!important;}
+#b08-lab .b08-card .b08-content{padding:13px!important;}
+#b08-lab .b08-sim{border:1px solid var(--sc-line)!important;border-radius:10px!important;background:#f4f5fa!important;}
+
+/* Grade 11 workspace shares the same system */
+.app{display:grid!important;grid-template-columns:292px minmax(0,1fr)!important;gap:24px!important;align-items:start!important;width:100%!important;max-width:none!important;margin:0!important;padding:26px 30px 38px!important;box-sizing:border-box!important;}
+.app>div{min-width:0!important;width:100%!important;}
+.app section{margin:0!important;}
+.app #s{align-self:start!important;}
+.app #s text{font-family:'Noto Sans Sinhala',sans-serif!important;fill:#202547!important;stroke:rgba(255,255,255,.7)!important;stroke-width:1.4px!important;}
+.app .row{margin-top:12px!important;}
+.app #panel{min-width:0!important;}
+.app #pick{display:flex!important;}
+.app>p,.app small{color:var(--sc-muted)!important;}
+
+@media(max-width:980px){
+  #g-app,.app,#site-layout{grid-template-columns:248px minmax(0,1fr)!important;gap:16px!important;padding:18px!important;}
+  #g-app #g-card,#g-card,.app section{grid-template-columns:minmax(0,1fr)!important;}
+  #g-svg,.app #s{max-height:520px!important;}
+}
+@media(max-width:700px){
+  #g-app,.app,#site-layout{display:flex!important;flex-direction:column!important;gap:12px!important;padding:12px!important;}
+  #g-app>aside,.app>aside,#site-menu{position:relative!important;top:auto!important;width:100%!important;max-height:245px!important;min-height:0!important;padding:12px!important;border-radius:14px!important;box-sizing:border-box!important;}
+  #g-nav,#nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;max-height:150px!important;overflow:auto!important;}
+  #g-nav h2,#nav h2{grid-column:1/-1!important;margin:7px 2px 2px!important;padding:6px 2px 2px!important;font-size:.63rem!important;}
+  #g-nav button,#nav button{margin:1px 0!important;padding:8px!important;font-size:.69rem!important;line-height:1.45!important;}
+  .sc-rail-heading{padding-bottom:5px!important;}
+  .sc-rail-heading strong{margin-bottom:7px!important;padding-bottom:7px!important;font-size:.84rem!important;}
+  .sc-nav-search{margin-bottom:8px!important;padding:8px 10px!important;font-size:.75rem!important;}
+  #g-main,#site-content{width:100%!important;}
+  #g-card,.app section{grid-template-columns:minmax(0,1fr)!important;padding:14px!important;border-radius:14px!important;gap:12px!important;}
+  #grade10-practical-complete{padding:13px!important;border-radius:14px!important;}
+  #grade10-practical-complete .g10-lab-activity{padding:11px!important;}
+  #grade10-practical-complete .g10-sim-stage{grid-template-columns:minmax(0,1fr)!important;}
+}
+@media(max-width:420px){
+  #g-app,.app,#site-layout{padding:8px!important;}
+  #g-card,.app section{padding:11px!important;}
+  #g-row button,#next,#re{flex:1 1 auto!important;}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
+</style>
+<style id="scilab-premium-motion-g11">
+:root{--sc11-ink:#171d44;--sc11-muted:#646987;--sc11-teal:#08187f;--sc11-line:rgba(40,49,105,.14)}
+html,body{background:radial-gradient(ellipse at 75% 5%,rgba(118,129,203,.18),transparent 34%),linear-gradient(145deg,#f2f3f8,#eaebf4 58%,#f3f4f8)!important;color:var(--sc11-ink)!important}
+body{font-family:Arial,"Noto Sans Sinhala",sans-serif!important}
+.app{gap:17px!important;align-items:start!important}
+.app>aside{background:linear-gradient(160deg,#121943,#171f55 65%,#1b2563)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:22px!important;box-shadow:0 18px 38px rgba(18,25,71,.18)!important;padding:13px!important}
+.app>aside h2,#nav h2{color:#bcc2eb!important;font-weight:900!important;letter-spacing:.02em!important;border-bottom:1px solid rgba(255,255,255,.15)!important;padding:11px 9px!important}
+#nav button{width:100%;text-align:left!important;background:transparent!important;color:#e8eaf5!important;border:1px solid transparent!important;border-radius:12px!important;box-shadow:none!important;padding:10px 11px!important;margin:2px 0!important;transition:background .22s ease,transform .22s ease,border-color .22s ease!important}
+#nav button:hover{background:rgba(255,255,255,.1)!important;transform:translateX(3px)}
+#nav button[aria-pressed=true]{background:linear-gradient(105deg,#c9cef0,#e4e6f6)!important;color:#151c4b!important;border-color:rgba(255,255,255,.4)!important;box-shadow:0 8px 18px rgba(4,8,35,.18)!important;font-weight:900!important}
+#pick{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0!important}
+#pick button{border:1px solid rgba(8,24,127,.2)!important;border-radius:999px!important;background:#edeef8!important;color:#212b6a!important;box-shadow:none!important;padding:8px 13px!important;transition:all .2s ease!important}
+#pick button[aria-pressed=true]{background:#08187f!important;color:#fff!important;box-shadow:0 6px 16px rgba(8,24,127,.19)!important}
+.app section{position:relative;overflow:hidden;background:linear-gradient(145deg,#fff,#fbfbfd 65%,#f3f4f9)!important;border:1px solid rgba(28,38,101,.14)!important;border-radius:25px!important;box-shadow:0 18px 46px rgba(30,37,85,.1)!important;padding:clamp(15px,2vw,24px)!important}
+#title{color:#141b49!important;font-size:clamp(1.3rem,2vw,1.8rem)!important;font-weight:900!important;letter-spacing:.005em!important;background:linear-gradient(transparent 68%,rgba(82,97,194,.22) 68%)!important}
+#need{color:#666b88!important;line-height:1.8!important}
+#s{display:block;width:100%!important;height:auto!important;min-height:260px!important;aspect-ratio:4/3!important;overflow:hidden!important;border:1px solid rgba(54,63,124,.18)!important;border-radius:23px!important;background:radial-gradient(circle at 25% 15%,#fff,transparent 35%),linear-gradient(145deg,#edeef7,#eaf2fa 60%,#eeeff8)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.94),inset 0 -28px 55px rgba(63,74,144,.07),0 14px 28px rgba(25,33,87,.1)!important}
+#s text{font-family:Arial,"Noto Sans Sinhala",sans-serif!important;paint-order:stroke;stroke:rgba(255,255,255,.25);stroke-width:.45px}
+#s path,#s line{stroke-linecap:round;stroke-linejoin:round}
+#s circle:not(.stage-bg circle),#s ellipse:not(.stage-bg ellipse),#s rect:not(.stage-bg rect){filter:drop-shadow(0 2px 2px rgba(23,30,77,.13))}
+#s .stage-bg{pointer-events:none}
+#s .stage-bg .gridline{stroke:#7f85ae;stroke-width:.7;opacity:.17}
+#s .stage-bg .network path{stroke-dasharray:4 7;animation:sc11NetworkFlow 15s linear infinite}
+#s .stage-bg .network-nodes circle{filter:drop-shadow(0 0 4px rgba(80,94,184,.35));animation:sc11AmbientDrift 5s ease-in-out infinite alternate}
+#s .stage-bg .ambient{filter:none;transform-box:fill-box;transform-origin:center;animation:sc11AmbientDrift 7s ease-in-out infinite alternate}
+#s .stage-bg .ambient:nth-of-type(2n){animation-delay:-3.4s;animation-duration:9s}
+#s .stage-bg .benchline{stroke:rgba(67,74,119,.25);stroke-width:1.4}
+#say{color:#3f456a!important;line-height:1.8!important;font-weight:650!important;background:linear-gradient(100deg,rgba(229,231,245,.8),rgba(241,242,251,.85))!important;border:1px solid rgba(42,52,116,.12)!important;border-radius:15px!important;padding:12px 15px!important}
+#bar{height:9px!important;background:#e7e8f1!important;border:0!important;border-radius:999px!important;overflow:hidden!important}
+#bar i{display:block;height:100%!important;border-radius:999px!important;background:linear-gradient(90deg,#08187f,#4d5bb8,#8390e6)!important;box-shadow:0 0 12px rgba(50,66,167,.25)!important;transition:width .48s cubic-bezier(.2,.7,.2,1)!important}
+#row{display:flex;gap:9px!important;flex-wrap:wrap;margin-top:12px!important}
+#row button,#next,#re{min-height:43px!important;border:1px solid rgba(28,39,110,.18)!important;border-radius:13px!important;background:linear-gradient(180deg,#fff,#f1f2f8)!important;color:#283061!important;box-shadow:0 5px 13px rgba(25,33,84,.07)!important;font-weight:850!important;padding:9px 15px!important;transition:transform .2s ease,box-shadow .2s ease,background .2s ease!important}
+#row button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 18px rgba(25,33,84,.12)!important}
+#next{background:linear-gradient(135deg,#08187f,#122499)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 8px 18px rgba(8,24,127,.2)!important}
+#row button:disabled{opacity:.4!important;box-shadow:none!important}
+#row button:focus-visible,#pick button:focus-visible,#nav button:focus-visible{outline:3px solid rgba(73,87,177,.4)!important;outline-offset:2px}
+.sc11-autoplay{background:linear-gradient(135deg,#fff7e7,#fff)!important;color:#906629!important;border-color:rgba(201,157,72,.28)!important}
+.sc11-autoplay[aria-pressed=true]{background:linear-gradient(135deg,#fff0d0,#ffdda0)!important;color:#704b12!important}
+#f{accent-color:#08187f}
+@keyframes sc11NetworkFlow{to{stroke-dashoffset:-55}}
+@keyframes sc11AmbientDrift{from{transform:translateY(6px) scale(.94);opacity:.5}to{transform:translateY(-9px) scale(1.08);opacity:.95}}
+@keyframes sc11Heartbeat{0%,100%{transform:scale(1)}14%{transform:scale(1.075)}28%{transform:scale(1)}45%{transform:scale(1.045)}60%{transform:scale(1)}}
+@keyframes sc11Flame{from{transform:rotate(-3deg) scaleX(.94)}to{transform:rotate(3deg) scaleX(1.06) scaleY(1.08)}}
+@keyframes sc11Wave{from{transform:translateY(-3px)}to{transform:translateY(4px)}}
+@keyframes sc11Ray{from{opacity:.45;stroke-dashoffset:10}to{opacity:1;stroke-dashoffset:0}}
+@keyframes sc11CellSplit{from{transform:scale(.9);opacity:.55}to{transform:scale(1.08);opacity:1}}
+@keyframes sc11WallGrow{from{stroke-dashoffset:0}to{stroke-dashoffset:-28}}
+@media(max-width:699px){.app{grid-template-columns:112px minmax(0,1fr)!important;gap:8px!important}.app>aside{padding:6px!important;border-radius:15px!important}#nav button{font-size:.71rem!important;padding:8px 6px!important;line-height:1.35!important}#nav h2{font-size:.72rem!important;padding:7px 5px!important}#s{min-height:205px!important;border-radius:16px!important}.app section{border-radius:18px!important;padding:12px!important}#row button{flex:1 1 35%!important}}
+@media(max-width:420px){.app{grid-template-columns:92px minmax(0,1fr)!important;gap:6px!important}#nav button{font-size:.65rem!important;padding:7px 4px!important}#s{min-height:180px!important}}
+@media(prefers-reduced-motion:reduce){#s *,#nav *,#row *,#pick *{animation:none!important;transition:none!important}}
+</style>
+<script id="scilab-premium-stage-g11">
+(()=>{
+  const svg=document.getElementById('s');
+  if(!svg||svg.dataset.scPremiumStage)return;
+  svg.dataset.scPremiumStage='1';
+  const ns='http://www.w3.org/2000/svg';
+  const stage=()=>{
+    if(!svg.querySelector(':scope > .stage-bg')){
+      const g=document.createElementNS(ns,'g');g.setAttribute('class','stage-bg');g.setAttribute('aria-hidden','true');
+      g.innerHTML=`<defs>
+        <linearGradient id="scilab-stage-surface" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fbffff"/><stop offset=".55" stop-color="#e9f4f5"/><stop offset="1" stop-color="#dcecef"/></linearGradient>
+        <radialGradient id="scilab-stage-glow"><stop stop-color="#63c7b8" stop-opacity=".28"/><stop offset="1" stop-color="#63c7b8" stop-opacity="0"/></radialGradient>
+        <filter id="scilab-stage-blur"><feGaussianBlur stdDeviation="7"/></filter>
+        <pattern id="scilab-stage-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path class="gridline" d="M24 0H0V24" fill="none"/></pattern>
+      </defs>
+      
+      <rect x="0" y="0" width="400" height="300" fill="url(#scilab-stage-surface)"/>
+      <rect x="0" y="0" width="400" height="270" fill="url(#scilab-stage-grid)"/>
+      <g class="network" fill="none" stroke="#6aa5ad" stroke-width="1.2" opacity=".22"><path d="M22 72L62 48L104 72L146 48M296 64L338 42L378 66L368 112M22 208L60 184L104 208L132 178M292 218L336 190L378 214"/><path d="M62 48L60 184M104 72L104 208M338 42L336 190" stroke-dasharray="3 8"/></g>
+      <g class="network-nodes" fill="#70bdb2" opacity=".34"><circle cx="22" cy="72" r="3"/><circle cx="62" cy="48" r="4"/><circle cx="104" cy="72" r="3"/><circle cx="146" cy="48" r="2.5"/><circle cx="296" cy="64" r="3"/><circle cx="338" cy="42" r="4"/><circle cx="378" cy="66" r="3"/><circle cx="60" cy="184" r="3"/><circle cx="104" cy="208" r="4"/><circle cx="336" cy="190" r="4"/></g>
+      <ellipse class="ambient" cx="70" cy="65" rx="105" ry="82" fill="url(#scilab-stage-glow)"/>
+      <ellipse class="ambient" cx="348" cy="225" rx="110" ry="82" fill="url(#scilab-stage-glow)"/>
+      <path class="benchline" d="M0 258Q100 246 200 258T400 255" fill="none"/>
+      <g class="ambient" fill="#52b8aa"><circle cx="42" cy="145" r="2.2"/><circle cx="352" cy="75" r="2.8"/><circle cx="306" cy="232" r="2"/><circle cx="106" cy="235" r="2.4"/></g>`;
+      svg.insertBefore(g,svg.firstChild);
+    }
+  };
+  const mo=new MutationObserver(()=>requestAnimationFrame(stage));
+  mo.observe(svg,{childList:true});stage();
+  const row=document.getElementById('row'),next=document.getElementById('next'),reset=document.getElementById('re');
+  if(row&&next&&!row.querySelector('.sc11-autoplay')){
+    const auto=document.createElement('button');auto.type='button';auto.className='sc11-autoplay';auto.textContent='▶ ස්වයංක්‍රීයව';auto.setAttribute('aria-pressed','false');auto.setAttribute('aria-label','පියවර ස්වයංක්‍රීයව ධාවනය කරන්න');row.appendChild(auto);
+    let timer=null;
+    const stop=()=>{if(timer){clearInterval(timer);timer=null;}auto.textContent='▶ ස්වයංක්‍රීයව';auto.setAttribute('aria-pressed','false');};
+    auto.addEventListener('click',()=>{
+      if(timer){stop();return;}
+      if(next.disabled&&reset)reset.click();
+      auto.textContent='Ⅱ නවතන්න';auto.setAttribute('aria-pressed','true');
+      next.click();
+      timer=setInterval(()=>{if(next.disabled){stop();return;}next.click();},1850);
+    });
+    reset&&reset.addEventListener('click',stop);
+    document.getElementById('prev')?.addEventListener('click',stop);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+    document.getElementById('nav')?.addEventListener('click',stop);
+    document.getElementById('pick')?.addEventListener('click',stop);
+  }
+})();
+</script>
+
+<style id="grade11-workbook-styles">
+.workbook{display:block!important;width:100%;box-sizing:border-box;margin:16px 0 12px;padding:clamp(14px,2vw,24px);border:1px solid var(--line,#dcdee8);border-radius:18px;background:var(--card,#fff);box-shadow:0 14px 34px rgba(13,18,53,.07);color:var(--ink,#10142c)}
+.workbook-heading{margin-bottom:15px}.workbook-heading>span{font:800 .65rem Arial,sans-serif;letter-spacing:.14em;color:var(--a,#0b1a7a)}
+.workbook-heading h2{font-size:1.25rem;margin:4px 0 3px}.workbook-heading p{font-size:.82rem;color:var(--mut,#4d5168)}
+.workbook-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.workbook-grid article{min-width:0;padding:13px;border:1px solid var(--line,#dcdee8);border-radius:12px;background:var(--bg,#f5f6f9)}
+.workbook-grid .workbook-wide{grid-column:1/-1}.workbook-grid h3{margin:0 0 7px;font-size:.9rem;color:var(--a,#0b1a7a)}
+.workbook-grid p,.workbook-grid li{font-size:.84rem;line-height:1.8;color:var(--ink,#10142c)}.workbook-grid ol{margin:0;padding-left:24px}.workbook-grid li{padding:2px 0 5px}
+.workbook-grid textarea{width:100%;min-height:76px;box-sizing:border-box;resize:vertical;border:1px solid var(--line,#dcdee8);border-radius:9px;padding:10px;background:var(--card,#fff);color:var(--ink,#10142c);font:inherit;font-size:.82rem;line-height:1.7}
+.workbook-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}.workbook-actions button{border-radius:10px;padding:9px 13px}.workbook-actions #wb-save{background:var(--a,#0b1a7a);color:#fff;border-color:var(--a,#0b1a7a)}.workbook-actions span{font-size:.76rem;color:var(--mut,#4d5168)}
+.workbook-safety{margin-top:12px;padding:10px 12px;border-left:3px solid #b9863c;border-radius:8px;background:#fff8e9;color:#70582f;font-size:.77rem;line-height:1.8}
+#prev:disabled{opacity:.4;cursor:not-allowed}
+#practical-workbook .workbook-heading,#practical-workbook .workbook-grid,#practical-workbook .workbook-actions,#practical-workbook .workbook-safety{position:relative;min-width:0}
+@media(max-width:760px){.workbook-grid{grid-template-columns:minmax(0,1fr)}.workbook-grid .workbook-wide{grid-column:auto}.workbook-actions button{flex:1 1 40%}}
+@media(prefers-reduced-motion:reduce){.workbook *{scroll-behavior:auto!important;transition:none!important}}
+@media print{
+ body{background:#fff!important;color:#111!important}main{max-width:none!important;padding:0!important}
+ .app>aside,.app section,#practical-workbook>.workbook-actions,#nav,#pick,#row,#focus,main>p{display:none!important}
+ #practical-workbook{display:block!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}
+ .workbook-grid article{break-inside:avoid;background:#fff!important;border:1px solid #bbb!important}
+ .workbook-grid textarea{border:0!important;background:#fff!important;min-height:50px!important}
+ .workbook-safety{background:#fff!important;border:1px solid #bbb!important;color:#111!important}
+}
+</style>
+<script src="lab3d.js"></script>
+<style id="scilab-aurora">
+/* AP LAB finish */
+h1,h2,h3{font-family:Outfit,'Noto Sans Sinhala',sans-serif!important}
+html,body{background:radial-gradient(ellipse at 85% 0%,rgba(177,139,255,.2),transparent 38%),radial-gradient(ellipse at 0% 100%,rgba(19,220,231,.14),transparent 40%),#eef2ff!important}
+#g-app>aside,.app>aside,#site-menu{background:linear-gradient(165deg,#101b4d,#182d75 56%,#31206b)!important;border:1px solid rgba(255,255,255,.14)!important}
+#site-menu .g10-side-link.active,#g-nav button[aria-pressed=true],.app>aside #nav button[aria-pressed=true]{background:linear-gradient(105deg,#5fe5e9,#8fa8ff 48%,#c99af8)!important;color:#111d55!important;border-color:rgba(255,255,255,.8)!important}
+#site-menu .g10-side-link.active *{color:#111d55!important}
+#site-menu .g10-side-link.active .g10-side-number{background:#111d55!important;color:#fff!important}
+</style>
+</body></html>
