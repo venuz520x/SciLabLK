@@ -63,6 +63,18 @@ The Grade 10 and Grade 11 source practical pages remain available with their Sin
 - Grade 11 autoplay stops when moving to a previous step, changing activity, resetting or leaving the browser tab.
 - The repeated standalone 3D model panel remains removed from individual practicals; the homepage artwork and the practical-specific animations remain.
 
+## Virtual lab bench (`#bench`)
+
+A Three.js bench, loaded only when opened. First practical: HCl / NaOH titration with BTB, in Sinhala.
+
+```text
+src/bench/
+  core/                  reusable: stage, room, glass, liquid, streams/drops, apparatus, sound
+  practicals/titration/  logic.ts (rules + chemistry), scene.ts (its own animations), UI
+```
+
+A later practical adds its own folder under `practicals/` with its own rules and animations.
+
 ## Other notes
 
 - The React app shell uses React, TypeScript, Tailwind CSS, Framer Motion and Lucide React.

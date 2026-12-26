@@ -903,7 +903,7 @@ export default function Science3DScene({ kind, value, running, speed, className,
     let resizeObserver: ResizeObserver | null = null;
 
     try {
-      gl = canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'high-performance' });
+      gl = canvas.getContext('webgl', { alpha: false, antialias: true, powerPreference: 'high-performance' });
       if (!gl) throw new Error('WebGL is unavailable on this browser or device.');
       program = createProgram(gl);
       gl.useProgram(program);
@@ -917,7 +917,7 @@ export default function Science3DScene({ kind, value, running, speed, className,
       gl.enable(gl.DEPTH_TEST);
       gl.enable(gl.CULL_FACE);
       gl.cullFace(gl.BACK);
-      gl.clearColor(0, 0, 0, 0);
+      gl.clearColor(0.025, 0.085, 0.12, 1);
 
       const getGeometry = (shape: Shape) => {
         const cached = geometryCache.get(shape);
