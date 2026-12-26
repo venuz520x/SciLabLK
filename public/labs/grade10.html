@@ -1647,8 +1647,9 @@ main>header p{font-size:.92rem!important;color:var(--lab-muted)!important;margin
      count.textContent=`${s+1} / ${scenes.length}`;
      title.textContent=scenes[s];
      desc.textContent=descriptions[Math.min(s,descriptions.length-1)];
-     visual.innerHTML=scene(actId,s);
-     motion(visual);
+     visual.dataset.sceneStep=String(s);
+     visual.dataset.sceneTotal=String(scenes.length);
+     visual.dataset.sceneActivity=actId;
      progress.style.width=`${(s+1)/scenes.length*100}%`;
      prev.disabled=s===0;next.disabled=s===scenes.length-1;
      if(s===scenes.length-1)stop();
@@ -1755,7 +1756,17 @@ main>header p{font-size:.92rem!important;color:var(--lab-muted)!important;margin
  $('b08-co2-next').addEventListener('click',()=>{co2Step=Math.min(3,co2Step+1);renderCO2();});$('b08-co2-reset').addEventListener('click',()=>{co2Step=-1;renderCO2();});$('b08-co2-control').addEventListener('change',()=>{txt('b08-co2-control-result',$('b08-co2-control').checked?'පාලකයේ ශ්වසන නියැදියක් නැත; නව CO₂ එකතු නොවන නිසා හුණු දියර කිරි පැහැයට හැරීම අපේක්ෂා නොකරයි.':'පාලකය තෝරා නොමැත.');renderCO2();});renderCO2();
  // Oxygen uptake simulation. Scale is an illustration only, not calibrated data.
  function renderO2(){const t=Number($('b08-o2-time').value),disp=t*3;txt('b08-o2-time-label',`මිනිත්තු ${t}`);$('b08-o2-water').setAttribute('y',String(115-disp));txt('b08-o2-status',t===0?'කාලය වැඩි කර ජල මට්ටමේ වෙනස බලන්න.':`මිනිත්තු ${t} කට පසු අනුකරණයේ ජල මට්ටම ${disp} ඒකකයකින් වෙනස් වී ඇත. බීජ O₂ භාවිත කරන අතර KOH, CO₂ අවශෝෂණය කරයි.`);}
- $('b08-o2-time').addEventListener('input',renderO2);$('b08-o2-play').addEventListener('click',()=>{$('b08-o2-time').value=0;renderO2();let t=0;const tick=()=>{if(t>=10)return;t++;$('b08-o2-time').value=t;renderO2();};const timer=setInterval(()=>{tick();if(t>=10)clearInterval(timer);},450);});$('b08-o2-reset').addEventListener('click',()=>{$('b08-o2-time').value=0;renderO2();});renderO2();
+ let o2Timer=null;
+ const stopO2=()=>{if(o2Timer!==null)clearInterval(o2Timer);o2Timer=null;$('b08-o2-play').textContent='ශ්වසන ක්‍රියාව ආරම්භ කරන්න';$('b08-o2-play').setAttribute('aria-pressed','false');};
+ $('b08-o2-time').addEventListener('input',()=>{stopO2();renderO2();});
+ $('b08-o2-play').addEventListener('click',()=>{
+   if(o2Timer!==null){stopO2();return;}
+   $('b08-o2-time').value=0;renderO2();let t=0;
+   $('b08-o2-play').textContent='නවත්වන්න';$('b08-o2-play').setAttribute('aria-pressed','true');
+   o2Timer=setInterval(()=>{t++;$('b08-o2-time').value=t;renderO2();if(t>=10)stopO2();},450);
+ });
+ $('b08-o2-reset').addEventListener('click',()=>{stopO2();$('b08-o2-time').value=0;renderO2();});
+ renderO2();
  // Stimulus: Mimosa and phototropism.
  $('b08-touch').addEventListener('click',()=>{$('b08-mimosa').classList.add('closed');txt('b08-touch-info','ස්පර්ශය ලැබුණු පසු නිදිකුම්බා පත්‍රිකා හැකිළේ. උද්දීපකය = ස්පර්ශය; ප්‍රතිචාරය = පත්‍ර හැකිළීම.');});$('b08-touch-reset').addEventListener('click',()=>{$('b08-mimosa').classList.remove('closed');txt('b08-touch-info','පත්‍ර නැවත විවෘත වූ තත්ත්වයට පෙන්වා ඇත.');});
  document.querySelectorAll('[data-b08-light]').forEach(b=>b.addEventListener('click',()=>{const left=b.dataset.b08Light==='left';$('b08-light-dot').setAttribute('cx',left?'35':'385');$('b08-light-ray').setAttribute('d',left?'M60 48 L180 98':'M360 48 L240 98');$('b08-plant-tip').setAttribute('transform',left?'rotate(-20 210 100)':'rotate(20 210 100)');txt('b08-plant-response',`ආලෝකය ${left?'වම්':'දකුණු'} පැත්තෙන් ලැබෙන විට ශාක අග්‍රය එම දිශාවට වක්‍රව වර්ධනය වන බව ආදර්ශනය කරයි.`);}));
@@ -1862,46 +1873,113 @@ body{background:#eef4f2!important}.g-off{display:none!important}
 #g-stage #grade10-practical-complete,#g-stage #b08-lab{display:block!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;width:100%!important;max-width:100%!important}
 @media(max-width:760px){#g-app{grid-template-columns:minmax(0,1fr)}#g-nav{position:static;max-height:38vh}}
 </style>
-<script>
-addEventListener('load',()=>setTimeout(()=>{
- const root=document.getElementById('grade10-practical-complete'),b8=document.getElementById('b08-lab');
- const num=e=>{const c=e.closest('.g10-lab-chapter');return c?parseInt(c.querySelector('summary').textContent.match(/\d+/)[0],10):8};
- const items=[...document.querySelectorAll('.g10-lab-activity,#b08-lab details.b08-card:not(#b08x-practical-record)')].sort((a,b)=>num(a)-num(b));
- const names={};document.querySelectorAll('.g10-lab-chapter>summary').forEach(s=>{const t=s.textContent.match(/පාඩම\s*(\d+)\s*·\s*(.*?)\s*\d+\s*ප්/);if(t)names[+t[1]]=t[2]});names[8]=names[8]||'ජීවීන්ගේ ලාක්ෂණික';
- const app=document.createElement('div');app.id='g-app';
- app.innerHTML='<header id="g-head"><h1>SciLab Lk</h1><p>10 ශ්‍රේණිය විද්‍යා ප්‍රායෝගික</p></header><aside><nav id="g-nav" aria-label="ප්‍රායෝගික පරීක්ෂණ"></nav></aside><div id="g-main"><div id="g-stage"></div></div>';
- const stage=app.querySelector('#g-stage'),nav=app.querySelector('#g-nav');
- const main=document.querySelector('main');main.before(app);
- stage.append(root);if(b8&&!root.contains(b8))stage.append(b8);main.classList.add('g-off');
+<script id="grade10-practical-navigation-script">
+(() => {
+  const mount = () => {
+    const root = document.getElementById('grade10-practical-complete');
+    const b08 = document.getElementById('b08-lab');
+    const main = document.querySelector('main');
+    if (!root || !main || document.getElementById('g-app')) return;
 
- const card=document.createElement('section');card.id='g-card';
- card.innerHTML='<div id="g-pic"><div id="g-svg" role="img" aria-label="පරීක්ෂණ සජීවිකරණය"></div></div><div><h2 id="g-title"></h2><p id="g-need"></p><div id="g-bar"><i></i></div><p id="g-say" aria-live="polite"></p><div id="g-row"><button id="g-next"></button><button id="g-re">නැවත මුල සිට</button></div></div>';
- app.querySelector('#g-main').prepend(card);
- const warn=document.createElement('p');warn.innerHTML='<small>රූප සටහන් සරල කර ඇත. සෝඩියම්, මැග්නීසියම් දහනය, අම්ල, KOH, බැර ලෝහ ලවණ, රත් කිරීම් සහ විද්‍යුත් පරිපථ සහිත පරීක්ෂණ කළ යුත්තේ ගුරුවරයාගේ අධීක්ෂණය යටතේ පමණි.</small>';app.querySelector('#g-main').append(warn);
- let sim;const q=x=>sim.querySelector('[data-'+x+']'),id=x=>card.querySelector('#g-'+x);
- const draw=()=>{const v=id('svg');v.innerHTML=q('visual').innerHTML;
-  v.querySelectorAll('#g10sky stop').forEach(x=>x.setAttribute('stop-color','#dcebf0'));
-  v.querySelectorAll('path[d^="M0 260"]').forEach(x=>{x.setAttribute('fill','#c4a27c');x.removeAttribute('opacity')});
-  v.querySelectorAll('text').forEach(x=>{if(/^පාඩම .*පියවර/.test(x.textContent))x.remove()});
-  v.querySelectorAll('[data-motion]').forEach((m,i)=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)m.animate([{transform:'translateY(6px)',opacity:.6},{transform:'translateY(-6px)',opacity:1}],{duration:900+i*100,iterations:Infinity,direction:'alternate'})});
-  const [k,n]=q('count').textContent.split('/').map(Number);
-  id('say').textContent='පියවර '+k+'/'+n+': '+q('step-title').textContent;id('bar').firstChild.style.width=k/n*100+'%';
-  id('next').textContent=k<n?'ඊළඟ පියවර':'අවසන්';id('next').disabled=k>=n};
- id('next').onclick=()=>{q('next').click();draw()};id('re').onclick=()=>{q('reset').click();draw()};
- const show=el=>{sim=el.querySelector('.g10-sim');card.classList.toggle('g-off',!sim);stage.classList.toggle('g-off',!!sim);
-  if(!sim)return;q('reset').click();
-  id('title').textContent=el.querySelector('.g10-lab-activity-top').firstElementChild.textContent+' · '+el.querySelector('h4').textContent.replace(/^\s*\d+\s*·\s*/,'');
-  const two=el.querySelector('.g10-lab-two>*');id('need').textContent=two?two.textContent.replace(/^\s*අවශ්\u200dය ද්\u200dරව්\u200dය\s*/,''):'';draw()};
- let last;
- const open=(el,btn)=>{
-  stage.querySelectorAll('[aria-pressed=true].g10-sim-auto').forEach(x=>x.click());
-  stage.querySelectorAll('.g-off').forEach(x=>x.classList.remove('g-off'));
-  for(let n=el;n!==stage;n=n.parentElement){if(n.tagName==='DETAILS')n.open=true;[...n.parentElement.children].forEach(s=>{if(s!==n&&s.tagName!=='SUMMARY'&&s.tagName!=='STYLE')s.classList.add('g-off')})}
-  nav.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===btn));last=el;show(el)};
- let cur;items.forEach(el=>{const n=num(el);if(n!==cur){cur=n;const h=document.createElement('h2');h.textContent='පාඩම '+n+': '+(names[n]||'');nav.append(h)}
-  const b=document.createElement('button');const no=(el.querySelector('.g10-lab-activity-top')?.firstElementChild.textContent.match(/\d+\.\d+/)||[''])[0];b.textContent=(no?no+' ':'')+(el.querySelector('h4,summary h2,summary strong,summary')||el).textContent.trim().replace(/^\d+\s*·\s*/,'').slice(0,70);if(!no)b.textContent='8.'+(nav.querySelectorAll('[data-l8]').length+1)+' '+b.textContent.replace(/^(ක්\u200dරියාකාරකම\s*\d+|සංකල්ප\s*Animation|Animation|\d+\.\d+)\s*/,''),b.dataset.l8=1;b.onclick=()=>open(el,b);nav.append(b)});
- open(items[0],nav.querySelector('button'));
-},300));
+    const app = document.createElement('div');
+    app.id = 'g-app';
+    app.innerHTML = '<aside><nav id="g-nav" aria-label="ප්‍රායෝගික පරීක්ෂණ"></nav></aside><div id="g-main"><div id="g-stage"></div></div>';
+    const stage = app.querySelector('#g-stage');
+    const nav = app.querySelector('#g-nav');
+
+    try {
+      const lessonNumber = (el) => {
+        const chapter = el.closest('.g10-lab-chapter');
+        const match = chapter?.id.match(/g10-lab-(\d+)/);
+        return match ? Number(match[1]) : 8;
+      };
+      const items = [...document.querySelectorAll(
+        '.g10-lab-activity, #b08-lab details.b08-card:not(#b08x-practical-record)'
+      )].sort((a, b) => lessonNumber(a) - lessonNumber(b));
+      if (!items.length) throw new Error('No Grade 10 practical activities were found.');
+
+      const chapterNames = {};
+      document.querySelectorAll('.g10-lab-chapter > summary').forEach((summary) => {
+        const match = summary.textContent.match(/පාඩම\s*0*(\d+)\s*[·:]\s*(.*?)(?=\s*\d+\s*ප්‍රායෝගික|$)/);
+        if (match) chapterNames[Number(match[1])] = match[2].trim();
+      });
+      chapterNames[8] = chapterNames[8] || 'ජීවීන්ගේ ලාක්ෂණික';
+
+      main.before(app);
+      stage.append(root);
+      if (b08 && !root.contains(b08)) stage.append(b08);
+
+      const stopAnimations = () => {
+        stage.querySelectorAll('.g10-sim-auto[aria-pressed="true"]').forEach((button) => button.click());
+      };
+      const clearHidden = () => stage.querySelectorAll('.g-off').forEach((el) => el.classList.remove('g-off'));
+      const selectPractical = (el, button) => {
+        stopAnimations();
+        clearHidden();
+
+        // Keep the selected practical's complete content visible. Only hide sibling
+        // lessons/activities, not the materials, method, results, safety or workbook.
+        for (let node = el; node && node !== stage; node = node.parentElement) {
+          if (node.tagName === 'DETAILS') node.open = true;
+          const parent = node.parentElement;
+          if (!parent) break;
+          [...parent.children].forEach((sibling) => {
+            if (sibling !== node && sibling.tagName !== 'SUMMARY' && sibling.tagName !== 'STYLE') {
+              sibling.classList.add('g-off');
+            }
+          });
+        }
+
+        nav.querySelectorAll('button').forEach((entry) => {
+          entry.setAttribute('aria-pressed', entry === button ? 'true' : 'false');
+        });
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      let currentLesson = -1;
+      items.forEach((el) => {
+        const lesson = lessonNumber(el);
+        if (lesson !== currentLesson) {
+          currentLesson = lesson;
+          const heading = document.createElement('h2');
+          heading.textContent = `පාඩම ${String(lesson).padStart(2, '0')}: ${chapterNames[lesson] || ''}`;
+          nav.append(heading);
+        }
+
+        const tagText = el.querySelector('.g10-lab-activity-top')?.firstElementChild?.textContent || '';
+        const headingText = el.querySelector('.g10-lab-activity-top h4')?.textContent
+          || el.querySelector(':scope > summary')?.textContent
+          || el.querySelector('summary')?.textContent
+          || el.id;
+        const number = tagText.match(/\d+\.\d+/)?.[0] || headingText.match(/\d+\.\d+/)?.[0] || '';
+        const cleanTitle = headingText.trim().replace(/^\d+\s*·\s*/, '').replace(/\s+/g, ' ');
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = `${number ? `${number} ` : ''}${cleanTitle}`.slice(0, 100);
+        button.dataset.moduleId = `g10-${lesson}`;
+        button.dataset.targetId = el.id || '';
+        button.addEventListener('click', () => selectPractical(el, button));
+        nav.append(button);
+      });
+
+      // Wait until the React shell can attach its progress listener; the module
+      // data attributes above also let the library open the exact selected lesson.
+      const firstButton = nav.querySelector('button');
+      if (firstButton) selectPractical(items[0], firstButton);
+      main.classList.add('g-off');
+    } catch (error) {
+      console.error('SciLab LK Grade 10 navigation setup failed:', error);
+      app.remove();
+      if (!main.contains(root)) main.append(root);
+      if (b08 && !main.contains(b08)) main.append(b08);
+      main.classList.remove('g-off');
+    }
+  };
+
+  if (document.readyState === 'complete') window.setTimeout(mount, 160);
+  else window.addEventListener('load', () => window.setTimeout(mount, 160), { once: true });
+})();
 </script>
 <style id="g11look">
 body{background:#eef4f2!important;font:16px/1.7 'Noto Sans Sinhala',sans-serif}
@@ -2225,5 +2303,62 @@ input[type=range]{accent-color:var(--sc-brand)!important;}
 @media(max-width:650px){#grade10-practical-complete .g10-sim-stage{grid-template-columns:minmax(0,1fr)!important;padding:11px!important}#grade10-practical-complete .g10-sim-illustration.g10-animated-visual{min-height:190px!important}#grade10-practical-complete .g10-animated-visual svg{min-height:190px!important}#grade10-practical-complete .g10-sim-copy{padding:5px 3px!important}}
 @media(max-width:420px){#grade10-practical-complete .g10-sim-controls button{flex:1 1 42%!important}}
 @media(prefers-reduced-motion:reduce){#grade10-practical-complete .g10-sim,#grade10-practical-complete .g10-animated-visual::before,#grade10-practical-complete .g10-animated-visual svg,#grade10-practical-complete .g10-animated-visual svg *{animation:none!important;transition:none!important}}
+.g10-record-save-status{display:block;margin-top:7px;color:#28786e;font-size:.75rem;line-height:1.6}
 </style>
+
+<script id="grade10-practical-record-autosave">
+(() => {
+  const storagePrefix = 'scilab-lk-grade10-record-v1:';
+  const fields = () => [...document.querySelectorAll(
+    '.g10-lab-activity .g10-lab-record textarea, #b08x-practical-record input, #b08x-practical-record select, #b08x-practical-record textarea'
+  )];
+  const keyFor = (field) => {
+    const activity = field.closest('.g10-lab-activity');
+    const record = field.closest('#b08x-practical-record');
+    const owner = activity?.id || (record ? 'lesson08-workbook' : 'general');
+    const fieldName = field.id || field.name || field.getAttribute('placeholder') || 'note';
+    return storagePrefix + owner + ':' + fieldName;
+  };
+  const save = (field) => {
+    try {
+      localStorage.setItem(keyFor(field), field.value);
+      const article = field.closest('.g10-lab-activity');
+      const status = article?.querySelector('.g10-record-save-status');
+      if (status) status.textContent = 'සටහන මෙම උපාංගයේ සුරැකුණි.';
+      const b08Status = field.closest('#b08x-practical-record') && document.getElementById('b08x-record-status');
+      if (b08Status) b08Status.textContent = 'ඔබේ වාර්තා සටහන් මෙම උපාංගයේ සුරැකුණි.';
+    } catch (error) {
+      const status = document.getElementById('b08x-record-status');
+      if (status && field.closest('#b08x-practical-record')) status.textContent = 'සටහන් සුරැකීමට නොහැකි විය. Browser storage පරීක්ෂා කරන්න.';
+      console.warn('SciLab LK could not save this practical note:', error);
+    }
+  };
+  fields().forEach((field) => {
+    const record = field.closest('.g10-lab-record');
+    if (record && !record.querySelector('.g10-record-save-status')) {
+      const status = document.createElement('small');
+      status.className = 'g10-record-save-status';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      status.textContent = 'සටහන් මෙම උපාංගයේ ස්වයංක්‍රීයව සුරැකේ.';
+      record.append(status);
+    }
+    try {
+      const saved = localStorage.getItem(keyFor(field));
+      if (saved !== null) field.value = saved;
+    } catch (error) {
+      console.warn('SciLab LK could not restore a practical note:', error);
+    }
+    field.addEventListener('input', () => save(field));
+    field.addEventListener('change', () => save(field));
+  });
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest('#b08x-record-template, #b08x-record-clear')) {
+      window.setTimeout(() => fields().forEach(save), 0);
+    }
+  });
+})();
+</script>
 </body></html>

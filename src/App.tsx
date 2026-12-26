@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { createPortal } from 'react-dom';
 import {
   Activity, ArrowDownRight, ArrowRight, Atom, Beaker, Check,
   CircleHelp, FlaskConical, Layers3, Leaf,
@@ -7,7 +8,7 @@ import {
   Sun, Waves, X, Zap,
 } from 'lucide-react';
 import { practicals, type Practical } from './data';
-import Science3DScene from './components/Science3DScene';
+import Science3DScene, { type SceneKind } from './components/Science3DScene';
 
 type Page = 'home' | 'practicals' | 'progress' | 'about' | 'lab10' | 'lab11';
 type Lang = 'en' | 'si';
@@ -85,6 +86,56 @@ function loadStarted(): string[] {
 
 function cn(...parts: Array<string | false | null | undefined>) { return parts.filter(Boolean).join(' '); }
 
+type EmbeddedScene = { id: string; host: HTMLElement; kind: SceneKind; value: number; label: string };
+type SceneRecord = EmbeddedScene & { total: number; grade11Dynamic?: boolean };
+
+function grade10Kind(lesson: number, activity: number): SceneKind {
+  // Match each practical to its own 3D apparatus/model.
+  if (lesson === 1) return 'food-tests';
+  if (lesson === 3) return activity === 1 ? 'sodium' : 'atom';
+  if (lesson === 10) return activity === 3 ? 'conductivity' : 'bond';
+  if (lesson === 13) return activity === 2 ? 'fungus' : 'life';
+  if (lesson === 14) {
+    if (activity <= 3) return 'plant-propagation';
+    return activity === 4 ? 'flower' : 'germination';
+  }
+  if (lesson === 15) return activity === 4 ? 'buoyancy' : 'pressure';
+  if (lesson === 16) return activity === 1 ? 'matter' : 'reaction';
+  const kinds: Record<number, SceneKind> = {
+    2: 'linear', 4: 'newton', 5: 'friction', 6: 'cell', 7: 'mole',
+    9: 'resultant', 11: 'moment', 12: 'equilibrium', 17: 'reaction',
+  };
+  return kinds[lesson] || 'life';
+}
+
+function grade11Kind(group: number): SceneKind {
+  // Grade 11's practical viewer stores the six lesson groups as 0–5.
+  switch (group) {
+    case 0: return 'tissue';
+    case 1: return 'photosynthesis';
+    case 2: return 'separation';
+    case 3: return 'waves';
+    case 4: return 'optics';
+    default: return 'human';
+  }
+}
+
+function sceneProgressValue(kind: SceneKind, step: number, total: number): number {
+  const progress = total > 1 ? Math.max(0, Math.min(1, step / (total - 1))) : 0;
+  if (['reproduction', 'virus', 'food-tests', 'sodium', 'fungus', 'plant-propagation', 'flower', 'germination', 'buoyancy', 'conductivity', 'plant-response', 'phototropism', 'plant-growth'].includes(kind)) return progress * 4;
+  if (kind === 'cell' || kind === 'tissue') return 1 + progress * 2.2;
+  if (kind === 'atom') return 1 + progress * 4;
+  if (kind === 'mole') return 0.3 + progress * 0.4;
+  if (kind === 'life') return 2 + progress * 2;
+  if (kind === 'resultant' || kind === 'optics') return 15 + progress * 65;
+  if (kind === 'bond') return 1 + progress * 4;
+  if (kind === 'moment' || kind === 'equilibrium' || kind === 'pressure') return 15 + progress * 70;
+  if (kind === 'waves') return 0.7 + progress * 2;
+  if (kind === 'continuity') return 0.5 + progress * 2;
+  if (kind === 'linear' || kind === 'newton' || kind === 'friction') return 1 + progress * 4;
+  return 20 + progress * 60;
+}
+
 function HeroArtwork() {
   return (
     <div className="hero-art hero-art-3d" aria-label="Interactive 3D science model">
@@ -116,6 +167,8 @@ function App() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [toast, setToast] = useState('');
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const [frameEpoch, setFrameEpoch] = useState(0);
+  const [embeddedScenes, setEmbeddedScenes] = useState<EmbeddedScene[]>([]);
   const t = copy[lang];
 
   useEffect(() => {
@@ -192,15 +245,19 @@ function App() {
         .g10-lab-activity{border-radius:18px!important;border:1px solid rgba(80,150,156,.20)!important;box-shadow:0 14px 34px rgba(8,35,44,.07)!important}
         .g10-sim{border:1px solid rgba(68,185,177,.25)!important;border-radius:22px!important;overflow:hidden!important;box-shadow:0 18px 48px rgba(7,39,47,.10)!important}
         .g10-sim-stage,.g10-sim-illustration{position:relative!important;background:radial-gradient(ellipse at 50% 45%,rgba(56,223,194,.18),transparent 62%),linear-gradient(145deg,rgba(10,44,53,.045),rgba(63,163,193,.08))!important;border-radius:18px!important;overflow:hidden!important}
-        .g10-sim-stage svg,.g10-sim-illustration svg{filter:drop-shadow(0 8px 18px rgba(30,139,141,.12))}
-        #grade10-practical-complete svg{transform:perspective(1350px) rotateX(1.45deg) rotateY(-.55deg) translateZ(2px);transform-origin:center center;backface-visibility:hidden;filter:drop-shadow(0 12px 19px rgba(24,112,126,.14));transition:transform .35s ease,filter .35s ease}
-        #grade10-practical-complete svg:hover{transform:perspective(1350px) rotateX(0deg) rotateY(0deg) translateZ(7px);filter:drop-shadow(0 16px 24px rgba(24,112,126,.2))}
-        .g10-sim-stage svg,.g10-sim-illustration svg,.g10-sim-illustration img{transform:perspective(1200px) rotateX(1.7deg) rotateY(-.6deg) translateZ(2px);transform-origin:center center;backface-visibility:hidden;filter:drop-shadow(0 12px 19px rgba(24,112,126,.16));transition:transform .35s ease,filter .35s ease}
-        .g10-sim-stage:hover svg,.g10-sim-illustration:hover svg,.g10-sim-illustration:hover img{transform:perspective(1200px) rotateX(0deg) rotateY(0deg) translateZ(8px);filter:drop-shadow(0 16px 24px rgba(24,112,126,.22))}
-        .g10-sim-illustration{perspective:1200px!important;transform-style:preserve-3d!important}
-        #s{transform:perspective(1300px) rotateX(1.5deg) rotateY(-.5deg);transform-origin:center center;backface-visibility:hidden;transition:transform .35s ease,filter .35s ease}
-        #panel:hover #s{transform:perspective(1300px) rotateX(0deg) rotateY(0deg) translateZ(7px)}
-        @media(max-width:650px){#grade10-practical-complete svg,.g10-sim-stage svg,.g10-sim-illustration svg,.g10-sim-illustration img,#s{transform:none!important}}
+        .g10-sim-illustration{min-height:230px!important;aspect-ratio:600/310!important;overflow:hidden!important;background:#09232d!important}
+        .scilab-3d-host{position:relative!important;display:block!important;width:100%!important;height:100%!important;min-height:inherit!important;overflow:hidden!important;border-radius:inherit!important;background:#09232d!important}
+        .scilab-3d-host .science-3d-viewport{position:relative!important;width:100%!important;height:100%!important;min-height:inherit!important;overflow:hidden!important;isolation:isolate!important;border-radius:inherit!important;background:radial-gradient(ellipse at 50% 32%,#18495a 0%,#0c2d39 58%,#071c26 100%)!important}
+        .scilab-3d-host .science-3d-canvas{display:block!important;width:100%!important;height:100%!important;min-height:inherit!important;touch-action:none!important;cursor:grab!important;outline:none!important}
+        .scilab-3d-host .science-3d-hint{position:absolute!important;right:12px!important;bottom:10px!important;z-index:2!important;padding:5px 9px!important;border:1px solid rgba(190,235,241,.2)!important;border-radius:20px!important;background:rgba(4,19,27,.62)!important;color:#c6e5e8!important;font:600 10px/1.3 system-ui,sans-serif!important;letter-spacing:.04em!important;pointer-events:none!important}
+        .scilab-3d-host .science-3d-error{position:absolute!important;inset:12px!important;display:grid!important;place-items:center!important;padding:14px!important;border-radius:12px!important;background:#1a2c34!important;color:#ffd7c8!important;font:600 13px/1.6 system-ui,sans-serif!important;text-align:center!important}
+        .scilab-3d-stage{position:relative!important;display:block!important;width:100%!important;height:clamp(240px,38vw,330px)!important;min-height:240px!important;margin:10px 0!important;overflow:hidden!important;border:1px solid rgba(75,155,160,.22)!important;border-radius:17px!important;background:#09232d!important;isolation:isolate!important}
+        .scilab-3d-stage>.scilab-3d-host{position:absolute!important;inset:0!important;height:100%!important;min-height:0!important}
+        .scilab-3d-original-hidden{position:absolute!important;left:-10000px!important;top:0!important;width:1px!important;height:1px!important;max-width:1px!important;max-height:1px!important;overflow:hidden!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;clip-path:inset(50%)!important}
+        #s.scilab-3d-host{height:clamp(280px,42vw,430px)!important;min-height:280px!important;margin:14px 0!important;border:1px solid rgba(75,155,160,.22)!important;border-radius:20px!important;background:#09232d!important;overflow:hidden!important}
+        #s.scilab-3d-host .science-3d-viewport{height:100%!important;min-height:280px!important}
+        .g10-sim-illustration.g10-animated-visual{min-height:230px!important}
+        @media(max-width:650px){.g10-sim-illustration{min-height:205px!important}.scilab-3d-stage{height:260px!important;min-height:240px!important}#s.scilab-3d-host{height:300px!important;min-height:280px!important}}
         .g10-sim-controls button,.g10-lab-print,.g10-tool-button{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease!important}
         .g10-sim-controls button:hover,.g10-lab-print:hover,.g10-tool-button:hover{transform:translateY(-2px)!important;filter:brightness(1.06)!important;box-shadow:0 8px 24px rgba(29,166,153,.18)!important}
         #app{max-width:1680px!important;margin:0 auto!important;padding:clamp(12px,2vw,28px)!important}
@@ -212,7 +269,6 @@ function App() {
         #nav button,#pick button,#next,#re{transition:transform .2s ease,box-shadow .2s ease!important}
         #nav button:hover,#pick button:hover,#next:hover,#re:hover{transform:translateY(-2px)!important}
         @media(max-width:800px){#site-layout{grid-template-columns:1fr!important;padding:10px!important}.app{grid-template-columns:1fr!important}.app>aside{max-height:240px!important;overflow:auto!important}}
-        @media(prefers-reduced-motion:no-preference){.g10-sim-stage:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.18) 49%,transparent 62%);transform:translateX(-120%);animation:scilabLabSheen 8s ease-in-out infinite}@keyframes scilabLabSheen{0%,70%,100%{transform:translateX(-120%)}82%{transform:translateX(120%)}}}
       `;
       doc.head?.appendChild(style);
     }
@@ -248,6 +304,7 @@ function App() {
         }, true);
       }
     }
+    setFrameEpoch((value) => value + 1);
   }, [markStarted, theme]);
 
   useEffect(() => {
@@ -290,6 +347,199 @@ function App() {
   }, [page, activePractical]);
 
   const onLabFrameLoad = () => frameReady();
+
+  useEffect(() => {
+    if (page !== 'lab10' && page !== 'lab11') {
+      setEmbeddedScenes([]);
+      return;
+    }
+    const doc = frameRef.current?.contentDocument;
+    const frameWindow = doc?.defaultView;
+    if (!doc?.body || !frameWindow) return;
+
+    const registry = new Map<HTMLElement, SceneRecord>();
+    const visible = new Map<HTMLElement, SceneRecord>();
+    let disposed = false;
+    const publish = () => { if (!disposed) setEmbeddedScenes(Array.from(visible.values())); };
+
+    const refresh = (target: HTMLElement) => {
+      const current = registry.get(target);
+      if (!current) return;
+      let kind = current.kind;
+      if (current.grade11Dynamic) kind = grade11Kind(Number(target.dataset.sceneGroup || 0));
+      if (target.dataset.sceneKind) kind = target.dataset.sceneKind as SceneKind;
+      const step = Number(target.dataset.sceneStep || 0);
+      const total = Math.max(1, Number(target.dataset.sceneTotal || current.total || 5));
+      const next: SceneRecord = { ...current, kind, total, value: sceneProgressValue(kind, step, total) };
+      registry.set(target, next);
+      if (visible.has(target)) {
+        visible.set(target, next);
+        publish();
+      }
+    };
+
+    const observer = new frameWindow.IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const target = entry.target as HTMLElement;
+        if (entry.isIntersecting) {
+          const record = registry.get(target);
+          if (record) visible.set(target, record);
+        } else visible.delete(target);
+      });
+      publish();
+    }, { root: null, rootMargin: '140px 0px', threshold: 0.04 });
+
+    const registerSimple = (id: string, target: HTMLElement, kind: SceneKind, label: string, grade11Dynamic = false) => {
+      target.classList.add('scilab-3d-host');
+      target.replaceChildren();
+      if (!target.dataset.sceneStep) target.dataset.sceneStep = '0';
+      if (!target.dataset.sceneTotal) target.dataset.sceneTotal = '5';
+      const record: SceneRecord = {
+        id, host: target, kind, value: sceneProgressValue(kind, Number(target.dataset.sceneStep || 0), Number(target.dataset.sceneTotal || 5)), label,
+        total: Number(target.dataset.sceneTotal || 5), grade11Dynamic,
+      };
+      registry.set(target, record);
+      observer.observe(target);
+    };
+
+    const registerPreservingSource = (id: string, target: HTMLElement, kind: SceneKind, label: string) => {
+      if (target.closest('.scilab-3d-stage')) return;
+      const parent = target.parentElement;
+      if (!parent) return;
+      const stage = doc.createElement('div');
+      stage.className = 'scilab-3d-stage';
+      stage.dataset.sceneStep = kind === 'phototropism' ? '2' : '0';
+      stage.dataset.sceneTotal = '5';
+      stage.dataset.sceneSource = id;
+      const host = doc.createElement('div');
+      host.className = 'scilab-3d-host';
+      stage.appendChild(host);
+      parent.insertBefore(stage, target);
+      stage.appendChild(target);
+      target.classList.add('scilab-3d-original-hidden');
+      const record: SceneRecord = {
+        id, host, kind, value: sceneProgressValue(kind, Number(stage.dataset.sceneStep || 0), 5), label, total: 5,
+      };
+      registry.set(stage, record);
+      observer.observe(stage);
+    };
+
+    if (page === 'lab10') {
+      doc.querySelectorAll<HTMLElement>('.g10-sim').forEach((sim, simIndex) => {
+        const visual = sim.querySelector<HTMLElement>('[data-visual]');
+        const activity = sim.closest<HTMLElement>('.g10-lab-activity');
+        const match = activity?.id.match(/g10-act-(\d+)-(\d+)/);
+        if (!visual || !match) return;
+        const lesson = Number(match[1]);
+        const activityIndex = Number(match[2]);
+        const kind = grade10Kind(lesson, activityIndex);
+        const title = activity?.querySelector('h3')?.textContent?.trim() || sim.querySelector('.g10-sim-head b')?.textContent?.trim() || `Grade 10 lesson ${lesson} practical`;
+        registerSimple(`${activity?.id || sim.id || 'g10-practical'}-${simIndex}`, visual, kind, title);
+      });
+
+      const customStages: Array<[string, SceneKind, string]> = [
+        ['b08-micro-svg', 'cell', 'ඒකසෛලික ජීවීන්ගේ සෛල ව්‍යුහය'],
+        ['b08-photo-scene', 'photosynthesis', 'ප්‍රභාසංශ්ලේෂණ ක්‍රියාවලිය'],
+        ['b08-co2-svg', 'human', 'ශ්වසනයේදී කාබන් ඩයොක්සයිඩ් පිටවීම'],
+        ['b08-o2-svg', 'germination', 'ප්‍රරෝහණය වන බීජ ඔක්සිජන් අවශෝෂණය'],
+        ['b08-mimosa', 'plant-response', 'නිදිකුම්බා ශාකයේ ස්පර්ශ ප්‍රතිචාරය'],
+        ['b08-light-plant', 'phototropism', 'ආලෝකයට ශාක අග්‍රයේ ප්‍රතිචාරය'],
+        ['b08-aux-svg', 'plant-growth', 'Auxanometer මඟින් ශාක වර්ධනය'],
+        ['b08x-levels', 'tissue', 'සෛලයේ සිට ජීවියා දක්වා සංවිධාන මට්ටම්'],
+        ['b08x-move-svg', 'life', 'ජීවීන්ගේ චලනය'],
+        ['b08x-breathe-svg', 'human', 'සතුන්ගේ ශ්වසන චලනය'],
+        ['b08x-virus-svg', 'virus', 'ධාරක සෛලය තුළ වෛරස ප්‍රතිනිර්මාණය'],
+        ['b08x-dev-stage', 'tissue', 'වර්ධනය හා විකසනය'],
+        ['b08-repro-stage', 'reproduction', 'ලිංගික ප්‍රජනනය සහ යුක්තාණුව සෑදීම'],
+      ];
+      customStages.forEach(([id, kind, label]) => {
+        const target = doc.getElementById(id);
+        if (target) registerPreservingSource(id, target, kind, label);
+      });
+      const excretionDiagram = doc.querySelector<HTMLElement>('#b08-excretion .b08-excretion-layout > svg');
+      if (excretionDiagram) registerPreservingSource('b08-excretion-organs', excretionDiagram, 'excretion', 'බහිස්‍රාවයට දායක වන මිනිස් අවයව');
+
+      const updateCustomStage = (event: Event) => {
+        const origin = event.target as HTMLElement | null;
+        if (!origin?.closest) return;
+        const card = origin.closest('.b08-sim') || origin.closest('details.b08-card');
+        const stage = card?.querySelector<HTMLElement>('.scilab-3d-stage');
+        if (!stage) return;
+        if (event.type === 'input' || event.type === 'change') {
+          const control = origin as HTMLInputElement;
+          if (control.type === 'checkbox') {
+            stage.dataset.sceneStep = control.checked ? '4' : '0';
+            return;
+          }
+          const min = Number(control.min || 0);
+          const max = Number(control.max || 100);
+          const value = Number(control.value);
+          const fraction = max > min ? (value - min) / (max - min) : 0;
+          stage.dataset.sceneStep = String(Math.max(0, Math.min(4, Math.round(fraction * 4))));
+        } else {
+          const button = origin.closest('button');
+          const reproductiveMode = button?.getAttribute('data-b08-repro');
+          if (reproductiveMode === 'sexual' || reproductiveMode === 'asexual') {
+            stage.dataset.sceneKind = reproductiveMode === 'sexual' ? 'reproduction' : 'plant-propagation';
+            stage.dataset.sceneStep = '0';
+            return;
+          }
+          const lightDirection = button?.getAttribute('data-b08-light');
+          if (lightDirection === 'left' || lightDirection === 'right') {
+            stage.dataset.sceneStep = lightDirection === 'left' ? '0' : '4';
+            return;
+          }
+          const excretionPart = button?.getAttribute('data-b08-excretion');
+          if (excretionPart) {
+            stage.dataset.sceneStep = excretionPart === 'lungs' ? '0' : excretionPart === 'kidneys' ? '2' : '4';
+            return;
+          }
+          const buttonText = button?.textContent?.toLocaleLowerCase() || '';
+          const isReset = /reset|නැවත|මුල සිට|සාමාන්‍ය තත්ත්වයට/.test(buttonText);
+          const isTouch = button?.id === 'b08-touch';
+          const isTouchReset = button?.id === 'b08-touch-reset';
+          const current = Number(stage.dataset.sceneStep || 0);
+          stage.dataset.sceneStep = String(isTouch ? 4 : isTouchReset ? 0 : isReset ? 0 : (current + 1) % 5);
+        }
+      };
+      doc.addEventListener('click', updateCustomStage, true);
+      doc.addEventListener('input', updateCustomStage, true);
+      doc.addEventListener('change', updateCustomStage, true);
+      (doc as Document & { __scilabSceneEvents?: Array<[string, EventListener]> }).__scilabSceneEvents = [
+        ['click', updateCustomStage as EventListener], ['input', updateCustomStage as EventListener], ['change', updateCustomStage as EventListener],
+      ];
+    } else {
+      const stage = doc.getElementById('s');
+      if (stage) {
+        const group = Number(stage.dataset.sceneGroup || 0);
+        registerSimple('grade11-active-practical', stage, grade11Kind(group), 'Grade 11 practical 3D model', true);
+      }
+    }
+
+    const mutationObserver = new frameWindow.MutationObserver((mutations) => {
+      const changed = new Set<HTMLElement>();
+      mutations.forEach((mutation) => {
+        if (mutation.type === 'attributes' && mutation.target.nodeType === 1) {
+          changed.add(mutation.target as HTMLElement);
+        }
+      });
+      changed.forEach(refresh);
+    });
+    mutationObserver.observe(doc.body, {
+      subtree: true, attributes: true,
+      attributeFilter: ['data-scene-step', 'data-scene-total', 'data-scene-group', 'data-scene-kind'],
+    });
+
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      mutationObserver.disconnect();
+      const events = (doc as Document & { __scilabSceneEvents?: Array<[string, EventListener]> }).__scilabSceneEvents || [];
+      events.forEach(([type, listener]) => doc.removeEventListener(type, listener, true));
+      delete (doc as Document & { __scilabSceneEvents?: Array<[string, EventListener]> }).__scilabSceneEvents;
+      setEmbeddedScenes([]);
+    };
+  }, [page, frameEpoch]);
 
   const progressFor = (items: Practical[]) => {
     const done = items.filter((item) => started.includes(item.id)).length;
@@ -446,6 +696,19 @@ function App() {
         </AnimatePresence>
       </main>
       <AnimatePresence>{toast && <motion.div className="toast" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 12, opacity: 0 }}><Check size={16}/>{toast}</motion.div>}</AnimatePresence>
+      {embeddedScenes.map((scene) => createPortal(
+        <Science3DScene
+          kind={scene.kind}
+          value={scene.value}
+          running
+          speed={0.58}
+          className="scilab-practical-scene"
+          hint="භ්‍රමණය කිරීමට ඇදගෙන යන්න · විශාලනයට scroll කරන්න"
+          ariaLabel={scene.label}
+        />,
+        scene.host,
+        scene.id,
+      ))}
     </div>
   );
 }

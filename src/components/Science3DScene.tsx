@@ -4,7 +4,8 @@ export type SceneKind =
   | 'living-chemistry' | 'linear' | 'atom' | 'newton' | 'friction' | 'cell' | 'mole'
   | 'life' | 'resultant' | 'bond' | 'moment' | 'equilibrium' | 'continuity'
   | 'pressure' | 'matter' | 'reaction' | 'tissue' | 'photosynthesis' | 'separation'
-  | 'waves' | 'optics' | 'human';
+  | 'waves' | 'optics' | 'human' | 'excretion' | 'reproduction' | 'virus'
+  | 'food-tests' | 'sodium' | 'fungus' | 'plant-propagation' | 'flower' | 'germination' | 'buoyancy' | 'conductivity' | 'plant-response' | 'phototropism' | 'plant-growth';
 
 type Vec3 = [number, number, number];
 type Shape = 'sphere' | 'box' | 'cylinder' | 'cone' | 'torus';
@@ -615,6 +616,233 @@ function makeScene(kind: SceneKind, value: number, t: number): DrawItem[] {
     arrow(incident, hit, 0xffd16f, 0.055);
     arrow(hit, reflected, 0x7bdcff, 0.055);
     rod([0.35, 0.2, 0], [2.1, 0.2, 0], 0.025, 0xc4d4db);
+  } else if (kind === 'reproduction') {
+    // Grade 10 reproduction practical: gamete approach, fertilisation and early cleavage.
+    const phase = Math.max(0, Math.min(4, value));
+    const eggX = 1.55;
+    sphere([eggX, 0, 0], [0.92, 0.92, 0.76], 0xe98fb2, [0, 0, 0], 0.34);
+    torus([eggX, 0, 0], [0.94, 0.94, 0.78], 0xffc2d6, [Math.PI / 2, 0, 0], 0.72);
+    sphere([eggX, 0.04, 0.56], [0.27, 0.27, 0.2], 0x9f79c9);
+    const spermX = -2.25 + Math.min(phase, 2.7) * 0.92;
+    if (phase < 3) {
+      sphere([spermX, 0.18 + Math.sin(t * 3) * 0.08, 0.22], [0.25, 0.16, 0.16], 0x74c8ef);
+      sphere([spermX + 0.05, 0.19, 0.33], [0.09, 0.09, 0.08], 0xffe3a0);
+      let previous: Vec3 = [spermX - 0.16, 0.18, 0.18];
+      for (let i = 1; i <= 9; i++) {
+        const u = i / 9;
+        const point: Vec3 = [spermX - 0.16 - u * 1.12, 0.18 + Math.sin(t * 5 - u * 9) * (0.07 + u * 0.08), 0.18 + Math.cos(u * 4) * 0.08];
+        rod(previous, point, 0.035 * (1 - u * 0.35), 0x8bd9ef);
+        previous = point;
+      }
+    }
+    if (phase >= 2) {
+      const fusion = Math.min(1, phase - 1.6);
+      sphere([eggX - 0.5 * fusion, 0, 0.55], [0.12, 0.12, 0.12], 0xf4dc91);
+    }
+    if (phase >= 3) {
+      sphere([eggX, 0.04, 0.56], [0.34, 0.34, 0.22], 0x9d70c7);
+      torus([eggX, 0.02, 0.02], [0.98, 0.98, 0.8], 0xf4b4cb, [Math.PI / 2, 0, 0], 0.58);
+    }
+    if (phase >= 4) {
+      sphere([eggX - 0.23, 0.04, 0.55], [0.31, 0.31, 0.22], 0x9b79ca);
+      sphere([eggX + 0.23, 0.04, 0.55], [0.31, 0.31, 0.22], 0xe0a4c5);
+      rod([eggX, -0.43, 0.35], [eggX, 0.48, 0.35], 0.045, 0xf4d6e3);
+    }
+  } else if (kind === 'virus') {
+    // Viral capsid and genome entering a host cell, replicating and assembling.
+    const phase = Math.max(0, Math.min(4, value));
+    sphere([1.15, 0, 0], [1.72, 1.48, 1.15], 0x4b9fb4, [0, 0, 0], 0.16);
+    torus([1.15, 0, 0], [1.72, 1.48, 1.15], 0x74d6ca, [Math.PI / 2, 0, 0], 0.34);
+    const virus = (x: number, y: number, z: number, scale: number, spin: number) => {
+      sphere([x, y, z], [0.22 * scale, 0.22 * scale, 0.22 * scale], 0xe3a05f, [0, spin, 0]);
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4 + spin;
+        const end: Vec3 = [x + Math.cos(a) * 0.39 * scale, y + Math.sin(a) * 0.39 * scale, z + Math.sin(a * 2) * 0.11 * scale];
+        rod([x, y, z], end, 0.035 * scale, 0xf2c48b);
+        sphere(end, [0.055 * scale, 0.055 * scale, 0.055 * scale], 0xf7d69c);
+      }
+      rod([x - 0.08 * scale, y, z + 0.12 * scale], [x + 0.08 * scale, y + 0.1 * scale, z + 0.14 * scale], 0.045 * scale, 0x9f78c9);
+    };
+    if (phase < 2) virus(-2.45 + phase * 1.55, 0.1, 0.1, 1, t * 0.25);
+    if (phase >= 2) {
+      const genomeCount = phase >= 3 ? 5 : 1;
+      for (let i = 0; i < genomeCount; i++) {
+        const x = 0.2 + (i % 3) * 0.62;
+        const y = -0.4 + Math.floor(i / 3) * 0.75;
+        rod([x - 0.18, y, 0.45], [x, y + 0.18, 0.5], 0.06, 0xa986d4);
+        rod([x, y + 0.18, 0.5], [x + 0.18, y, 0.45], 0.06, 0xa986d4);
+      }
+    }
+    if (phase >= 4) {
+      virus(0.25, 0.78, 0.55, 0.52, t * 0.2);
+      virus(1.65, -0.65, 0.52, 0.52, t * 0.2 + 1);
+      virus(2.05, 0.55, -0.25, 0.52, t * 0.2 + 2);
+    }
+  } else if (kind === 'excretion') {
+    // Human excretory organs; the practical buttons highlight lungs, kidneys or skin.
+    const focus = Math.min(2, Math.max(0, Math.round(value / 2)));
+    sphere([0, 0, -0.12], [1.22, 1.72, 0.72], focus === 2 ? 0xe4ae91 : 0xd8a78d, [0, 0, 0], 0.24);
+    sphere([-0.72, 1.08, 0.16], [0.43, 0.66, 0.31], focus === 0 ? 0x75d8e9 : 0x7dbbd2, [0, 0, -0.08]);
+    sphere([0.72, 1.08, 0.16], [0.43, 0.66, 0.31], focus === 0 ? 0x75d8e9 : 0x7dbbd2, [0, 0, 0.08]);
+    sphere([-0.63, -0.35, 0.38], [0.29, 0.43, 0.25], focus === 1 ? 0xd75e72 : 0xa94d5d, [0, 0, -0.25]);
+    sphere([0.63, -0.35, 0.38], [0.29, 0.43, 0.25], focus === 1 ? 0xd75e72 : 0xa94d5d, [0, 0, 0.25]);
+    rod([-0.63, -0.68, 0.4], [-0.22, -1.3, 0.46], 0.055, 0xe6c46f);
+    rod([0.63, -0.68, 0.4], [0.22, -1.3, 0.46], 0.055, 0xe6c46f);
+    sphere([0, -1.45, 0.48], [0.34, 0.36, 0.29], 0xe3bf70);
+    sphere([0, 0.62, 0.56], [0.24, 0.45, 0.18], 0xd75c6b);
+    for (let i = 0; i < 5; i++) {
+      const y = -0.2 + i * 0.28;
+      sphere([Math.sin(t * 1.5 + i) * 0.72, y, 0.65], [0.055, 0.055, 0.055], 0xe5ca7f);
+    }
+  } else if (kind === 'food-tests') {
+    // Four school-lab food-test tubes: starch, protein, lipid and nutrient evidence.
+    box([0, -1.42, 0], [3.75, 0.16, 0.78], 0x8c7159);
+    box([0, -1.08, 0], [3.5, 0.08, 0.62], 0xc69c72);
+    const xs = [-1.35, -0.45, 0.45, 1.35];
+    const colors = [0x263f91, 0x9268c7, 0xe57c4a, 0xe6c66f];
+    xs.forEach((x, i) => {
+      cylinder([x, -0.1, 0], [0.18, 0.94, 0.18], 0xb8e8ef, [0, 0, 0], 0.22);
+      cylinder([x, -0.56, 0.02], [0.145, 0.39, 0.145], colors[i], [0, 0, 0], 0.92);
+      torus([x, 0.82, 0], [0.18, 0.18, 0.18], 0xd5f5f4, [Math.PI / 2, 0, 0], 0.68);
+      if (value >= i) for (let j = 0; j < 3; j++) sphere([x + Math.sin(t * 1.8 + j) * 0.07, -0.2 + j * 0.22, 0.18], [0.035, 0.035, 0.035], 0xf8e8b9);
+    });
+  } else if (kind === 'sodium') {
+    // Teacher-demonstration model: sodium stored beneath oil in a covered jar.
+    cylinder([0, -0.18, 0], [0.78, 1.38, 0.72], 0x9bdce7, [0, 0, 0], 0.2);
+    cylinder([0, -0.6, 0], [0.7, 0.82, 0.64], 0xd9b45f, [0, 0, 0], 0.35);
+    box([0.04, -1.18 + Math.min(0.4, value * 0.08), 0.08], [0.28, 0.2, 0.24], 0xd5dce2, [0.12, t * 0.12, 0.08]);
+    rod([-0.7, 1.28, 0], [0.7, 1.28, 0], 0.055, 0x9dc7ce);
+    rod([-0.18, 1.28, 0.08], [-0.18, 0.4, 0.08], 0.045, 0x8d9ca4);
+    rod([0.18, 1.28, 0.08], [0.18, 0.4, 0.08], 0.045, 0x8d9ca4);
+  } else if (kind === 'fungus') {
+    // Bread mould: hyphae spread over the substrate and sporangia rise on stalks.
+    box([0, -1.55, 0], [3.55, 0.22, 1.35], 0xc99b68);
+    for (let i = 0; i < 8; i++) {
+      const x = -1.45 + i * 0.4;
+      const y = -1.35 + Math.sin(i * 1.7 + t * 0.25) * 0.08;
+      rod([x - 0.22, y, 0.24], [x + 0.18, y + 0.12, 0.24], 0.035, 0xdcc28f);
+      rod([x, y, 0.24], [x + 0.1, y - 0.18, -0.22], 0.03, 0xdcc28f);
+    }
+    const growth = 0.45 + value * 0.16;
+    for (let i = 0; i < 5; i++) {
+      const x = -1.25 + i * 0.62;
+      const h = growth * (0.7 + (i % 2) * 0.24);
+      rod([x, -1.42, 0], [x + Math.sin(i) * 0.12, -1.42 + h * 1.6, 0], 0.045, 0xe5d6a0);
+      sphere([x + Math.sin(i) * 0.12, -1.42 + h * 1.6, 0], [0.19, 0.19, 0.19], 0x66548d);
+      for (let j = 0; j < 5; j++) sphere([x + Math.cos(j * 1.25) * 0.19, -1.42 + h * 1.6 + Math.sin(j * 1.25) * 0.19, 0.08], [0.055, 0.055, 0.055], 0x9b82bd);
+    }
+  } else if (kind === 'plant-propagation') {
+    // A parent plant, rooted layering shoot and graft union.
+    box([0, -1.78, 0], [4.0, 0.18, 1.45], 0x956f4d);
+    cylinder([-1.35, -1.25, 0], [0.12, 0.82, 0.12], 0x6d9d55);
+    sphere([-1.35, -0.68, 0], [0.32, 0.44, 0.28], 0x68b56d);
+    rod([-1.35, -0.95, 0], [-0.5, -1.7, 0], 0.075, 0x78aa59);
+    rod([-0.5, -1.7, 0], [0.1, -1.55, 0], 0.075, 0x78aa59);
+    if (value > 1) {
+      [-0.58, -0.42, -0.25].forEach((x) => rod([x, -1.62, 0.02], [x - 0.1, -1.92, 0.05], 0.025, 0xe4d0a2));
+      sphere([0.12, -1.35, 0], [0.22, 0.22, 0.22], 0x6eaa5d);
+    }
+    cylinder([1.35, -0.93, 0], [0.1, 0.86, 0.1], 0x6b9952);
+    rod([0.75, -0.43, 0], [1.35, -0.1, 0], 0.11, 0x659a55);
+    rod([1.35, -0.1, 0], [1.9, 0.28, 0], 0.11, 0x659a55);
+    torus([1.35, -0.1, 0.08], [0.17, 0.17, 0.17], 0xf1d59a, [Math.PI / 2, 0, 0]);
+    sphere([1.9, 0.45, 0], [0.36, 0.2, 0.25], 0x65b46c);
+    sphere([-1.35, -0.15, 0], [0.35, 0.2, 0.25], 0x65b46c);
+  } else if (kind === 'flower') {
+    // Flower parts are revealed in sequence as the learner dissects the specimen.
+    const petalCount = Math.max(2, Math.min(6, Math.round(2 + value)));
+    cylinder([0, -1.02, 0], [0.095, 0.78, 0.095], 0x5f9a56);
+    sphere([0, -0.25, 0], [0.33, 0.28, 0.28], 0x79b56c);
+    for (let i = 0; i < petalCount; i++) {
+      const a = i * Math.PI / 3;
+      sphere([Math.cos(a) * 0.82, 0.5 + Math.sin(a) * 0.18, Math.sin(a) * 0.45], [0.5, 0.19, 0.31], 0xe78aa9, [0, a + t * 0.015, Math.sin(a) * 0.2]);
+      if (value >= 1) {
+        rod([Math.cos(a) * 0.24, 0.35, Math.sin(a) * 0.16], [Math.cos(a) * 0.58, 0.92, Math.sin(a) * 0.32], 0.035, 0xd9a84e);
+        sphere([Math.cos(a) * 0.58, 0.92, Math.sin(a) * 0.32], [0.095, 0.11, 0.095], 0xf3d16c);
+      }
+    }
+    if (value >= 2) {
+      rod([0, 0.25, 0.08], [0, 1.12, 0.08], 0.055, 0x9b73b5);
+      sphere([0, 1.18, 0.08], [0.14, 0.12, 0.14], 0xc18ac7);
+    }
+    if (value >= 3) {
+      sphere([0, -0.04, 0.08], [0.26, 0.25, 0.22], 0x80b86a);
+      for (let i = 0; i < 4; i++) sphere([(i - 1.5) * 0.1, -0.04, 0.28], [0.045, 0.055, 0.045], 0xf8e5a0);
+    }
+  } else if (kind === 'germination') {
+    // Seed germination sequence: seed coat, radicle, plumule and first leaves.
+    const stage = Math.max(0, Math.min(4, value));
+    box([0, -1.72, 0], [3.9, 0.2, 1.3], 0x9a754e);
+    sphere([0, -0.62, 0], [0.55, 0.35, 0.31], 0xc79b57, [0, 0, -0.2]);
+    sphere([0.12, -0.58, 0.12], [0.24, 0.2, 0.2], 0xf1d9a1);
+    if (stage >= 1) rod([0.18, -0.72, 0.12], [0.2, -1.35, 0.15], 0.055, 0xe7dbc0);
+    if (stage >= 2) {
+      rod([0.2, -1.35, 0.15], [0.04, -1.86, 0.15], 0.04, 0xe7dbc0);
+      rod([0.18, -0.55, 0.12], [0.2, 0.08, 0.12], 0.06, 0x6e9c58);
+    }
+    if (stage >= 3) {
+      rod([0.2, 0.08, 0.12], [0.17, 0.68, 0.12], 0.06, 0x6e9c58);
+      sphere([-0.18, 0.5, 0.12], [0.38, 0.16, 0.22], 0x68b86a, [0, 0, -0.25]);
+      sphere([0.48, 0.58, 0.12], [0.38, 0.16, 0.22], 0x68b86a, [0, 0, 0.25]);
+    }
+    if (stage >= 4) for (let i = 0; i < 3; i++) rod([0.2, -1.3, 0.15], [0.2 + (i - 1) * 0.34, -1.83, 0.2], 0.025, 0xe6dac0);
+    for (let i = 0; i < 4; i++) sphere([-1.3 + i * 0.22, 1.02 + Math.sin(t * 2 + i) * 0.08, 0.5], [0.045, 0.045, 0.045], 0x7cc8ea);
+  } else if (kind === 'buoyancy') {
+    // Archimedes practical: immersed body and the upward buoyant force.
+    box([0, -0.28, 0], [2.1, 1.45, 1.15], 0x90d7e7, [0, 0, 0], 0.17);
+    box([0, -0.95, 0.03], [1.94, 0.62, 1.0], 0x45addb, [0, 0, 0], 0.45);
+    const depth = 0.18 + value * 0.055;
+    box([0.08, 0.72 - depth, 0.05], [0.45, 0.45, 0.45], 0xd7a46d, [0.05, t * 0.04, 0.04]);
+    rod([0.08, 1.55, 0.05], [0.08, 0.94 - depth, 0.05], 0.045, 0xe1e6e5);
+    arrow([0.72, -0.65, 0.08], [0.72, -0.12, 0.08], 0x7de0ba, 0.055);
+    arrow([1.25, 0.3, 0.08], [1.25, -0.2, 0.08], 0xffc779, 0.055);
+  } else if (kind === 'conductivity') {
+    // Compare ionic mobility in salt solution with non-conducting samples.
+    const xs = [-1.55, 0, 1.55];
+    xs.forEach((x, i) => {
+      cylinder([x, -0.5, 0], [0.48, 0.88, 0.48], 0x9bdce8, [0, 0, 0], 0.18);
+      cylinder([x, -0.83, 0], [0.42, 0.5, 0.42], i === 1 ? 0x70c8df : 0xb4d8dd, [0, 0, 0], 0.35);
+      rod([x - 0.17, 0.95, 0], [x - 0.17, -0.05, 0], 0.045, 0xc1cbd0);
+      rod([x + 0.17, 0.95, 0], [x + 0.17, -0.05, 0], 0.045, 0xc1cbd0);
+      if (i === 1) for (let j = 0; j < 10; j++) sphere([x + Math.sin(t * 1.7 + j) * 0.27, -0.9 + (j % 5) * 0.2, Math.cos(t * 1.4 + j) * 0.22], [0.065, 0.065, 0.065], j % 2 ? 0x7e9ee0 : 0xe3ae68);
+      if (i === 1 && value > 2) sphere([x, 1.32, 0], [0.23 + value * 0.025, 0.23 + value * 0.025, 0.23 + value * 0.025], 0xffdf87);
+    });
+    rod([-1.55, 1.0, 0], [0, 1.65, 0], 0.04, 0x8caab4);
+    rod([0, 1.65, 0], [1.55, 1.0, 0], 0.04, 0x8caab4);
+    box([0, 1.72, 0], [0.6, 0.18, 0.42], 0x607c8a);
+  } else if (kind === 'plant-response') {
+    // Mimosa leaflets fold after touch and reopen on reset.
+    const folded = value >= 1;
+    cylinder([0, -0.92, 0], [0.1, 0.86, 0.1], 0x6b9e59);
+    for (const side of [-1, 1]) {
+      const angle = folded ? side * 0.9 : side * 0.25;
+      rod([0, -0.3, 0], [side * 0.88, -0.3 + (folded ? -0.42 : 0.24), 0], 0.035, 0x70a85f);
+      for (let j = 0; j < 4; j++) {
+        const x = side * (0.25 + j * 0.18);
+        sphere([x, -0.3 + (folded ? -0.25 - j * 0.04 : 0.08 + j * 0.05), 0.08], [0.22, 0.07, 0.12], 0x58aa68, [0, 0, angle]);
+      }
+    }
+    sphere([0, -1.45, 0], [0.5, 0.22, 0.5], 0xc58c55);
+  } else if (kind === 'phototropism') {
+    // A plant shoot curves toward a light source moved left or right.
+    const bend = (value - 2) * 0.22;
+    sphere([bend * 2.2, 1.22, 0], [0.3, 0.3, 0.3], 0xf3c85c);
+    rod([0, -1.7, 0], [0, -0.5, 0], 0.075, 0x6b9953);
+    rod([0, -0.5, 0], [bend, 0.15, 0], 0.07, 0x6b9953);
+    rod([bend, 0.15, 0], [bend * 2.1, 0.83, 0], 0.065, 0x6b9953);
+    sphere([bend * 1.4 - 0.36, 0.55, 0], [0.42, 0.14, 0.22], 0x64b16b, [0, 0, -0.25]);
+    sphere([bend * 1.4 + 0.32, 0.65, 0], [0.42, 0.14, 0.22], 0x64b16b, [0, 0, 0.25]);
+    box([0, -1.82, 0], [1.6, 0.12, 0.7], 0x9b754d);
+  } else if (kind === 'plant-growth') {
+    // Auxanometer: plant growth moves a pulley and indicator.
+    const growth = 0.48 + value * 0.22;
+    cylinder([-1.25, -0.7 + growth * 0.42, 0], [0.09, growth, 0.09], 0x6d9c58);
+    rod([-1.25, -1.2, 0], [-1.25, -1.85, 0], 0.045, 0x93704b);
+    sphere([-1.25, -0.7 + growth * 0.92, 0], [0.27, 0.23, 0.22], 0x66b36c);
+    torus([0.05, 0.95, 0], [0.28, 0.28, 0.28], 0xb9cbd0, [Math.PI / 2, 0, 0]);
+    rod([-1.25, -0.7 + growth * 0.92, 0], [0.05, 0.95, 0], 0.025, 0xd6e0e1);
+    rod([0.33, 0.95, 0], [0.33, -1.3, 0], 0.035, 0x829ba5);
+    box([0.2, -1.42, 0], [0.28, 0.32, 0.25], 0xd6aa66);
   } else if (kind === 'human') {
     const pulse = 1 + Math.sin(t * (value / 60 * Math.PI * 2)) * 0.075;
     sphere([0, 0.45, 0], [0.75, 1.25, 0.42], 0xd9a98c, [0, 0, 0], 0.13);

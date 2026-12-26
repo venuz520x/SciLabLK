@@ -72,10 +72,27 @@ aside{grid-column:1;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px
 <header><h1>SciLab Lk</h1><p>11 ශ්‍රේණිය විද්‍යා ප්‍රායෝගික</p></header>
 <div class="app"><aside><nav id="nav" aria-label="ප්‍රායෝගික පරීක්ෂණ"></nav></aside><div>
 <section><h2 id="title"></h2><p id="need"></p><nav id="pick"></nav>
-<svg id="s" viewBox="0 0 400 300" role="img" aria-label="පරීක්ෂණ සජීවිකරණය"></svg>
+<div id="s" role="img" aria-label="පරීක්ෂණයේ ත්‍රිමාණ සජීවී ආකෘතිය"></div>
 <div id="panel"><div id="bar"><i></i></div><p id="say" aria-live="polite"></p>
 <div class="row" id="focus" hidden><label for="f">නාභිගත කරන්න</label><input id="f" type="range" min="0" max="100" value="10"></div>
-<div class="row" id="row"><button class="go" id="next"></button><button id="re">නැවත මුල සිට</button></div></div></section></div></div>
+<div class="row" id="row"><button id="prev" type="button" disabled>← පෙර පියවර</button><button class="go" id="next" type="button"></button><button id="re" type="button">නැවත මුල සිට</button></div></div></section></div></div>
+<section id="practical-workbook" class="workbook" aria-label="ප්‍රායෝගික වාර්තා පොත">
+  <div class="workbook-heading">
+    <span>SCIENCE WORKBOOK</span>
+    <h2>ප්‍රායෝගික වාර්තාව</h2>
+    <p id="workbook-current">තෝරාගත් ප්‍රායෝගිකයට අදාළ සටහන් පුරවන්න. ඔබේ සටහන් මෙම උපාංගයේ සුරැකේ.</p>
+  </div>
+  <div class="workbook-grid">
+    <article><h3>අරමුණ</h3><textarea id="wb-aim" rows="3" placeholder="මෙම පරීක්ෂණයෙන් සොයා බැලීමට බලාපොරොත්තු වන දේ ලියන්න..."></textarea></article>
+    <article><h3>අවශ්‍ය ද්‍රව්‍ය / සැකසුම</h3><p id="wb-materials"></p></article>
+    <article class="workbook-wide"><h3>ක්‍රමය – පියවර අනුපිළිවෙළ</h3><ol id="wb-method"></ol></article>
+    <article><h3>නිරීක්ෂණ / මිනුම්</h3><textarea id="wb-observations" rows="4" placeholder="ඔබ දුටු වෙනස්කම්, මිනුම් සහ දත්ත මෙහි සටහන් කරන්න..."></textarea></article>
+    <article><h3>නිගමනය</h3><textarea id="wb-conclusion" rows="4" placeholder="නිරීක්ෂණවලින් ලැබෙන නිගමනය ලියන්න..."></textarea></article>
+    <article class="workbook-wide"><h3>අමතර සටහන් / දෝෂ මූලාශ්‍ර</h3><textarea id="wb-extra" rows="3" placeholder="පරීක්ෂණයේදී සැලකිලිමත් විය යුතු කරුණු හෝ ඇතිවූ දෝෂ ලියන්න..."></textarea></article>
+  </div>
+  <div class="workbook-actions"><button id="wb-save" type="button">සටහන් සුරකින්න</button><button id="wb-print" type="button">වාර්තාව මුද්‍රණය කරන්න</button><span id="wb-status" role="status" aria-live="polite">ස්වයංක්‍රීයව සුරැකීම සූදානම්.</span></div>
+  <p class="workbook-safety">ආරක්ෂාව: සැබෑ පරීක්ෂණයකදී බ්ලේඩ්, ගිනිදැල්, රසායන ද්‍රව්‍ය, වීදුරු උපකරණ හෝ ජීවී නිදර්ශක භාවිතය ගුරුවරයාගේ උපදෙස් හා අධීක්ෂණය යටතේ පමණක් සිදු කරන්න. Animation එක සංකල්පය පැහැදිලි කරන ආකෘතියක් පමණි.</p>
+</section>
 <p><small>රූප සටහන් සරල කර ඇත. සැබෑ පාසල් පරීක්ෂණාගාරයේදී බ්ලේඩ් තල, දැල්ල සහ රසායන ද්‍රව්‍ය භාවිත කරන්නේ ගුරුවරයාගේ අධීක්ෂණය යටතේ පමණි.</small></p>
 </main><script>
 const $=i=>document.getElementById(i);
@@ -322,25 +339,52 @@ const d=Math.min(i*45,900),o={duration:650,delay:d,easing:'ease-out',fill:'backw
 if(e.tagName=='path'&&e.getAttribute('fill')=='none'&&!e.hasAttribute('stroke-dasharray')){const n=e.getTotalLength();e.animate([{strokeDasharray:n,strokeDashoffset:n},{strokeDasharray:n,strokeDashoffset:0}],{...o,duration:1100})}
 else if(e.tagName=='text')e.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],o);
 else e.animate([{opacity:0},{opacity:1}],o)})}
-new MutationObserver(liven).observe($('s'),{childList:true});
+// The practical artwork is rendered by SciLab's integrated 3D scene engine.
 let a=0,b=0,k=0;
 function set(id,o,t){const e=$(id);if(!e)return;e.style.opacity=o;if(t)e.style.transform=t}
 const steps=()=>P[a].v[b][1];
 function focus(){const v=$('view');if(v)v.style.filter=`blur(${Math.abs($('f').value-65)/9}px)`}
-function show(){const [say,art]=steps()[k];
-if(typeof art=='string'){$('s').innerHTML=art;play('s',[{opacity:.3},{opacity:1}],600)}else art();
-const micro=!!$('view');if(micro)play('view',[{transform:'scale(.25)',opacity:0},{transform:'scale(1)',opacity:1}],1300);$('focus').hidden=!micro;$('f').value=10;focus();
+function show(){const [say]=steps()[k];
+$('s').dataset.sceneGroup=String(a);
+$('s').dataset.sceneVariation=String(b);
+$('s').dataset.sceneStep=String(k);
+$('s').dataset.sceneTotal=String(steps().length);
+$('focus').hidden=true;$('f').value=10;
 $('say').textContent=`පියවර ${k+1}/${steps().length}: ${say}`;
 $('bar').firstChild.style.width=(k+1)/steps().length*100+'%';
-const n=steps()[k+1];$('next').textContent=n?n[2]||'ඊළඟ පියවර':'අවසන්';$('next').disabled=!n}
+$('prev').disabled=k===0;
+const n=steps()[k+1];$('next').textContent=n?n[2]||'ඊළඟ පියවර':'අවසන්';$('next').disabled=!n;
+renderWorkbook()}
 function btns(el,names,on,fn){el.innerHTML='';names.forEach((t,i)=>{const x=document.createElement('button');x.textContent=t;x.setAttribute('aria-pressed',i==on);x.onclick=()=>fn(i);el.append(x)})}
 function open(i,j=0){a=i;b=j;k=0;btns($('nav'),P.map(p=>p.n),a,open);
 [[L6,'පාඩම 6: මානව දේහ ක්‍රියාවලි'],[L5,'පාඩම 5: ජ්‍යාමිතික ප්‍රකාශ විද්‍යාව'],[L4,'පාඩම 4: තරංග සහ ඒවායේ යෙදීම්'],[9,'පාඩම 3: මිශ්‍රණ'],[3,'පාඩම 2: ප්‍රභාසංශ්ලේෂණය'],[0,'පාඩම 1: ජීවී පටක']].forEach(([i,t])=>{const h=document.createElement('h2');h.textContent=t;$('nav').insertBefore(h,$('nav').children[i])});
 $('title').textContent='ක්‍රියාකාරකම '+P[a].n;$('need').textContent=P[a].need;
 $('pick').hidden=P[a].v.length<2;btns($('pick'),P[a].v.map(v=>v[0]),b,j=>open(a,j));show()}
 let busy;
-$('next').onclick=()=>{if(busy)return;busy=1;k++;show();setTimeout(()=>busy=0,1500)};
-$('re').onclick=()=>open(a,b);$('f').oninput=focus;open(0);
+$('next').onclick=()=>{if(busy||$('next').disabled)return;busy=1;k++;show();setTimeout(()=>busy=0,450)};
+$('prev').onclick=()=>{if(k>0){k--;show();}};
+$('re').onclick=()=>open(a,b);$('f').oninput=focus;
+
+// The workbook is shared by all Grade 11 practicals but stored separately per activity.
+const workbookFields=['wb-aim','wb-observations','wb-conclusion','wb-extra'];
+const workbookKey=()=>`scilab-lk-grade11-record-v1:${a}:${b}`;
+function renderWorkbook(){
+ const p=P[a], current=p.v[b];
+ $('workbook-current').textContent=`${p.n} · ${current[0] || p.n} — සටහන් සකස් කරන්න.`;
+ $('wb-materials').textContent=p.need;
+ const list=$('wb-method');list.innerHTML='';
+ current[1].forEach(([step])=>{const li=document.createElement('li');li.textContent=step;list.append(li);});
+ try{const saved=JSON.parse(localStorage.getItem(workbookKey())||'{}');workbookFields.forEach(id=>{$(id).value=typeof saved[id]==='string'?saved[id]:'';});$('wb-status').textContent='මෙම ප්‍රායෝගිකයේ සටහන් සූදානම්.';}
+ catch(error){workbookFields.forEach(id=>{$(id).value='';});$('wb-status').textContent='සටහන් ගබඩාව කියවීමට නොහැකි විය.';}
+}
+function saveWorkbook(){
+ try{const saved={};workbookFields.forEach(id=>saved[id]=$(id).value);localStorage.setItem(workbookKey(),JSON.stringify(saved));$('wb-status').textContent='සටහන් මෙම උපාංගයේ සුරැකුණි.';}
+ catch(error){$('wb-status').textContent='සටහන් සුරැකීමට නොහැකි විය. Browser storage පරීක්ෂා කරන්න.';}
+}
+workbookFields.forEach(id=>$(id).addEventListener('input',saveWorkbook));
+$('wb-save').addEventListener('click',saveWorkbook);
+$('wb-print').addEventListener('click',()=>{saveWorkbook();window.print();});
+open(0);
 </script><style>main>header{display:none}.app{grid-template-columns:230px minmax(0,1fr)!important;margin-top:0}aside{position:sticky!important;top:8px;max-height:92vh;overflow:auto}@media(max-width:699px){main{padding:6px}.app{grid-template-columns:112px minmax(0,1fr)!important;gap:6px}#nav button{font-size:.72rem;padding:6px;overflow-wrap:anywhere}aside{padding:4px}aside h2,#nav h2{font-size:.75rem}section{padding:8px}}</style>
 <style>800&family=Noto+Sans+Sinhala:wght@400;600;800&display=swap');:root:root:root{--paper:#f6f8ff;--sheet:#fff;--text:#14195a;--ink:#14195a;--line:#14195a;--hi:#ffd43b;--blue:#2b46d9;--grid:#2b46d91a;--side:#14195a}
 @media(prefers-color-scheme:dark){:root:root:root{--paper:#0d1033;--sheet:#171b4a;--text:#eef0ff;--ink:#eef0ff;--line:#8f9cff;--blue:#8f9cff;--grid:#8f9cff1c;--side:#080a24}}
@@ -688,9 +732,36 @@ body{font-family:Arial,"Noto Sans Sinhala",sans-serif!important}
       timer=setInterval(()=>{if(next.disabled){stop();return;}next.click();},1850);
     });
     reset&&reset.addEventListener('click',stop);
+    document.getElementById('prev')?.addEventListener('click',stop);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
     document.getElementById('nav')?.addEventListener('click',stop);
     document.getElementById('pick')?.addEventListener('click',stop);
   }
 })();
 </script>
+
+<style id="grade11-workbook-styles">
+.workbook{display:block!important;width:100%;box-sizing:border-box;margin:16px 0 12px;padding:clamp(14px,2vw,24px);border:1px solid var(--line,#dce5e8);border-radius:18px;background:var(--card,#fff);box-shadow:0 14px 34px rgba(13,39,53,.07);color:var(--ink,#102a2c)}
+.workbook-heading{margin-bottom:15px}.workbook-heading>span{font:800 .65rem Arial,sans-serif;letter-spacing:.14em;color:var(--a,#0b7a6e)}
+.workbook-heading h2{font-size:1.25rem;margin:4px 0 3px}.workbook-heading p{font-size:.82rem;color:var(--mut,#4d6668)}
+.workbook-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.workbook-grid article{min-width:0;padding:13px;border:1px solid var(--line,#dce5e8);border-radius:12px;background:var(--bg,#f5f8f9)}
+.workbook-grid .workbook-wide{grid-column:1/-1}.workbook-grid h3{margin:0 0 7px;font-size:.9rem;color:var(--a,#0b7a6e)}
+.workbook-grid p,.workbook-grid li{font-size:.84rem;line-height:1.8;color:var(--ink,#102a2c)}.workbook-grid ol{margin:0;padding-left:24px}.workbook-grid li{padding:2px 0 5px}
+.workbook-grid textarea{width:100%;min-height:76px;box-sizing:border-box;resize:vertical;border:1px solid var(--line,#dce5e8);border-radius:9px;padding:10px;background:var(--card,#fff);color:var(--ink,#102a2c);font:inherit;font-size:.82rem;line-height:1.7}
+.workbook-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}.workbook-actions button{border-radius:10px;padding:9px 13px}.workbook-actions #wb-save{background:var(--a,#0b7a6e);color:#fff;border-color:var(--a,#0b7a6e)}.workbook-actions span{font-size:.76rem;color:var(--mut,#4d6668)}
+.workbook-safety{margin-top:12px;padding:10px 12px;border-left:3px solid #b9863c;border-radius:8px;background:#fff8e9;color:#70582f;font-size:.77rem;line-height:1.8}
+#prev:disabled{opacity:.4;cursor:not-allowed}
+#practical-workbook .workbook-heading,#practical-workbook .workbook-grid,#practical-workbook .workbook-actions,#practical-workbook .workbook-safety{position:relative;min-width:0}
+@media(max-width:760px){.workbook-grid{grid-template-columns:minmax(0,1fr)}.workbook-grid .workbook-wide{grid-column:auto}.workbook-actions button{flex:1 1 40%}}
+@media(prefers-reduced-motion:reduce){.workbook *{scroll-behavior:auto!important;transition:none!important}}
+@media print{
+ body{background:#fff!important;color:#111!important}main{max-width:none!important;padding:0!important}
+ .app>aside,.app section,#practical-workbook>.workbook-actions,#nav,#pick,#row,#focus,main>p{display:none!important}
+ #practical-workbook{display:block!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}
+ .workbook-grid article{break-inside:avoid;background:#fff!important;border:1px solid #bbb!important}
+ .workbook-grid textarea{border:0!important;background:#fff!important;min-height:50px!important}
+ .workbook-safety{background:#fff!important;border:1px solid #bbb!important;color:#111!important}
+}
+</style>
 </body></html>
