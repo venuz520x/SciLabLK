@@ -54,6 +54,15 @@ The homepage 3D artwork uses the browser's built-in WebGL API. The repeated 3D p
 
 The Grade 10 and Grade 11 source practical pages remain available with their Sinhala instructions, step-by-step activities and embedded practical-specific animations.
 
+## Practical quality improvements (2.1.0)
+
+- Grade 10 now opens the exact lesson selected from the library after its practical menu finishes loading; the full practical stays visible instead of being replaced by a detached simulation panel.
+- The Grade 10 library contains **63 interactive entries** across 17 lessons: 50 standard practical activities with objective, materials, method, expected observations/results, safety notes, a five-stage simulation and locally saved practical notes, plus 13 additional Lesson 08 interactive learning modules.
+- Lesson 08 report fields, including the selected activity, save locally. Its oxygen-uptake simulation now has a single start/stop timer that is stopped when the timeline is changed or reset.
+- Grade 11 contains **32 guided activities** with 123 step-by-step stages. A previous-step control and a per-activity workbook are available; workbook notes autosave locally and can be printed.
+- Grade 11 autoplay stops when moving to a previous step, changing activity, resetting or leaving the browser tab.
+- The repeated standalone 3D model panel remains removed from individual practicals; the homepage artwork and the practical-specific animations remain.
+
 ## Other notes
 
 - The React app shell uses React, TypeScript, Tailwind CSS, Framer Motion and Lucide React.

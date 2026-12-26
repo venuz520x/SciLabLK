@@ -70,7 +70,7 @@ export const practicals: Practical[] = [
     "title": "ජීවීන්ගේ ලාක්ෂණික",
     "english": "Characteristics of living things",
     "subject": "Biology",
-    "count": 14,
+    "count": 13,
     "target": "g10-lab-8"
   },
   {

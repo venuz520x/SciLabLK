@@ -223,6 +223,12 @@ function App() {
           const target = event.target;
           const element = target as HTMLElement | null;
           if (!element?.closest) return;
+          const menuButton = element.closest('#g-nav button') as HTMLButtonElement | null;
+          const moduleId = menuButton?.dataset.moduleId;
+          if (moduleId) {
+            markStarted(moduleId);
+            return;
+          }
           const chapter = element.closest('.g10-lab-chapter');
           const match = chapter?.id.match(/g10-lab-(\d+)/);
           if (match) markStarted(`g10-${match[1]}`);
@@ -245,27 +251,42 @@ function App() {
   }, [markStarted, theme]);
 
   useEffect(() => {
-    if (page !== 'lab10' && page !== 'lab11') return;
+    if ((page !== 'lab10' && page !== 'lab11') || !activePractical) return;
     let attempts = 0;
     let timer = 0;
+    let cancelled = false;
     const focusPractical = () => {
+      if (cancelled) return;
       const doc = frameRef.current?.contentDocument;
       if (!doc?.body?.children.length) {
-        if (attempts++ < 40) timer = window.setTimeout(focusPractical, 120);
+        if (attempts++ < 60) timer = window.setTimeout(focusPractical, 100);
         return;
       }
-      if (!activePractical) return;
-      if (activePractical.grade === 10 && activePractical.target) {
-        const target = doc.getElementById(activePractical.target) as HTMLDetailsElement | null;
-        if (target) { target.open = true; target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      if (activePractical.grade === 10) {
+        // Grade 10 builds its left-side practical menu after iframe load. Select
+        // the matching module only after that menu exists, rather than opening
+        // a raw <details> before the menu builder resets to its default item.
+        const nav = doc.getElementById('g-nav');
+        const button = nav?.querySelector(`button[data-module-id="${activePractical.id}"]`) as HTMLButtonElement | null;
+        if (button) {
+          button.click();
+          return;
+        }
       } else if (activePractical.grade === 11 && typeof activePractical.startIndex === 'number') {
         const nav = doc.getElementById('nav');
         const button = nav?.querySelectorAll('button')[activePractical.startIndex] as HTMLButtonElement | undefined;
-        button?.click();
+        if (button) {
+          button.click();
+          return;
+        }
       }
+      if (attempts++ < 60) timer = window.setTimeout(focusPractical, 100);
     };
-    timer = window.setTimeout(focusPractical, 180);
-    return () => window.clearTimeout(timer);
+    timer = window.setTimeout(focusPractical, 100);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [page, activePractical]);
 
   const onLabFrameLoad = () => frameReady();
