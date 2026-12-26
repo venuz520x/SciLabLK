@@ -27,9 +27,9 @@ export class Stage {
   private framing: Framing = { halfWidth: 5.2, minY: -0.6, maxY: 7.4 };
   private observer: ResizeObserver;
 
-  constructor(private host: HTMLElement) {
+  constructor(private host: HTMLElement, quality?: Quality) {
     const nav = navigator as Navigator & { deviceMemory?: number };
-    this.quality = (nav.deviceMemory ?? 8) <= 4 || (nav.hardwareConcurrency ?? 8) <= 4 ? 'low' : 'high';
+    this.quality = quality ?? ((nav.deviceMemory ?? 8) <= 4 || (nav.hardwareConcurrency ?? 8) <= 4 ? 'low' : 'high');
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:none';
     host.appendChild(this.renderer.domElement);
@@ -140,14 +140,21 @@ export class Stage {
   dispose() {
     cancelAnimationFrame(this.raf);
     this.observer.disconnect();
+    const textures = new Set<THREE.Texture>();
+    if (this.scene.environment) textures.add(this.scene.environment);
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       m.geometry?.dispose?.();
       const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
-      mats.forEach((x) => x.dispose());
+      mats.forEach((x) => {
+        Object.values(x).forEach((value) => { if (value instanceof THREE.Texture) textures.add(value); });
+        x.dispose();
+      });
     });
+    textures.forEach((texture) => texture.dispose());
     this.target.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
 }
+

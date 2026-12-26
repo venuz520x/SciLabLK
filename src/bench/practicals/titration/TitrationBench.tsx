@@ -1,8 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, ClipboardList, FileText, Printer, RotateCcw, Table2, Volume2, VolumeX, X, ZoomIn, ZoomOut } from 'lucide-react';
-import '@fontsource/noto-sans-sinhala/sinhala-400.css';
-import '@fontsource/noto-sans-sinhala/sinhala-700.css';
-import '@fontsource/noto-sans-sinhala/sinhala-800.css';
 import BenchLogo from '../../BenchLogo';
 import '../../bench.css';
 import BuretteView from './BuretteView';

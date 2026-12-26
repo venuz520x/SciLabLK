@@ -9,11 +9,12 @@ import {
 } from 'lucide-react';
 import { practicals, type Practical } from './data';
 import Science3DScene, { type SceneKind } from './components/Science3DScene';
-
-// Three.js is only downloaded when a student opens the bench.
+import SciLabMark from './components/SciLabMark';
 const TitrationBench = lazy(() => import('./bench/practicals/titration/TitrationBench'));
+const ReactPracticalWorkbench = lazy(() => import('./components/ReactPracticalWorkbench'));
+import './components/curriculum.css';
 
-type Page = 'home' | 'practicals' | 'progress' | 'about' | 'lab10' | 'lab11' | 'bench';
+type Page = 'home' | 'practicals' | 'progress' | 'about' | 'lab10' | 'lab11' | 'titration';
 type Lang = 'en' | 'si';
 type Subject = 'All' | 'Biology' | 'Chemistry' | 'Physics';
 
@@ -25,7 +26,7 @@ const STORE = {
 
 const copy = {
   en: {
-    navHome: 'Overview', navLibrary: 'Practicals', navProgress: 'My progress', navAbout: 'About', navBench: 'Lab bench',
+    navHome: 'Overview', navLibrary: 'Practicals', navProgress: 'My progress', navAbout: 'About',
     heroEyebrow: 'THE VIRTUAL SCIENCE LABORATORY', heroTitleA: 'Science becomes', heroTitleB: 'something you can see.',
     heroBody: 'Explore the science behind every experiment through immersive visual simulations, guided practicals and beautifully clear explanations.',
     explore10: 'Explore Grade 10', explore11: 'Enter Grade 11 lab',
@@ -50,7 +51,7 @@ const copy = {
     subject: 'Subject', grade: 'Grade', all: 'All',
   },
   si: {
-    navHome: 'ප්‍රධාන පිටුව', navLibrary: 'ප්‍රායෝගික', navProgress: 'මගේ ප්‍රගතිය', navAbout: 'අප ගැන', navBench: 'පරීක්ෂණ මේසය',
+    navHome: 'ප්‍රධාන පිටුව', navLibrary: 'ප්‍රායෝගික', navProgress: 'මගේ ප්‍රගතිය', navAbout: 'අප ගැන',
     heroEyebrow: 'අන්තර්ක්‍රියාකාරී විද්‍යාගාරය', heroTitleA: 'විද්‍යාව දැන්', heroTitleB: 'දැකලා ඉගෙනගන්න.',
     heroBody: 'සජීවී දෘශ්‍ය සමාකරණ, මඟපෙන්වන ප්‍රායෝගික සහ පැහැදිලි විස්තර සමඟ සෑම පරීක්ෂණයකම විද්‍යාව ගවේෂණය කරන්න.',
     explore10: '10 ශ්‍රේණියට පිවිසෙන්න', explore11: '11 ශ්‍රේණියේ විද්‍යාගාරය',
@@ -158,15 +159,19 @@ function HeroArtwork() {
 function App() {
   const [page, setPage] = useState<Page>(() => {
     const hash = window.location.hash.replace('#', '') as Page;
-    return ['home', 'practicals', 'progress', 'about', 'lab10', 'lab11', 'bench'].includes(hash) ? hash : 'home';
+    return ['home', 'practicals', 'progress', 'about', 'lab10', 'lab11', 'titration'].includes(hash) ? hash : 'home';
   });
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem(STORE.language) === 'si' ? 'si' : 'en'));
+  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem(STORE.language) === 'en' ? 'en' : 'si'));
   const [theme, setTheme] = useState<'dark' | 'light'>(() => (localStorage.getItem(STORE.theme) === 'light' ? 'light' : 'dark'));
   const [started, setStarted] = useState<string[]>(loadStarted);
   const [query, setQuery] = useState('');
   const [gradeFilter, setGradeFilter] = useState<'all' | '10' | '11'>('all');
   const [subjectFilter, setSubjectFilter] = useState<Subject>('All');
-  const [activePractical, setActivePractical] = useState<Practical | null>(null);
+  const [activePractical, setActivePractical] = useState<Practical | null>(() =>
+    practicals.find((item) => item.id === started[0] &&
+      ((page === 'lab10' && item.grade === 10) || (page === 'lab11' && item.grade === 11))) ?? (page === 'lab10' || page === 'lab11' ? practicals.find(item => item.grade === (page === 'lab10' ? 10 : 11)) ?? null : null)
+  );
+  const [legacyOpen, setLegacyOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [toast, setToast] = useState('');
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -186,12 +191,12 @@ function App() {
     if (doc) doc.documentElement.dataset.theme = theme;
   }, [theme, page]);
   useEffect(() => {
-    document.title = page === 'lab10' ? 'Grade 10 Lab — SciLab LK' : page === 'lab11' ? 'Grade 11 Lab — SciLab LK' : page === 'practicals' ? 'Practicals — SciLab LK' : page === 'progress' ? 'Progress — SciLab LK' : page === 'about' ? 'About — SciLab LK' : 'SciLab LK — Virtual Science Laboratory';
+    document.title = page === 'titration' ? 'Titration Bench — SciLab LK' : page === 'lab10' ? 'Grade 10 Lab — SciLab LK' : page === 'lab11' ? 'Grade 11 Lab — SciLab LK' : page === 'practicals' ? 'Practicals — SciLab LK' : page === 'progress' ? 'Progress — SciLab LK' : page === 'about' ? 'About — SciLab LK' : 'SciLab LK — Virtual Science Laboratory';
   }, [page]);
   useEffect(() => {
     const onHash = () => {
       const next = window.location.hash.replace('#', '') as Page;
-      if (['home', 'practicals', 'progress', 'about', 'lab10', 'lab11', 'bench'].includes(next)) setPage(next);
+      if (['home', 'practicals', 'progress', 'about', 'lab10', 'lab11', 'titration'].includes(next)) setPage(next);
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -203,12 +208,22 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  useEffect(() => {
+    if (page !== 'lab10' && page !== 'lab11') return;
+    const grade = page === 'lab10' ? 10 : 11;
+    if (activePractical?.grade !== grade) {
+      setActivePractical(practicals.find(item => item.grade === grade) ?? null);
+      setLegacyOpen(false);
+    }
+  }, [page, activePractical]);
+
   const markStarted = useCallback((id: string) => {
-    setStarted((prev) => prev.includes(id) ? prev : [...prev, id]);
+    setStarted((prev) => prev[0] === id ? prev : [id, ...prev.filter((entry) => entry !== id)]);
   }, []);
 
   const openPractical = useCallback((item: Practical) => {
     setActivePractical(item);
+    setLegacyOpen(false);
     markStarted(item.id);
     navigate(item.grade === 10 ? 'lab10' : 'lab11');
   }, [markStarted, navigate]);
@@ -311,7 +326,7 @@ function App() {
   }, [markStarted, theme]);
 
   useEffect(() => {
-    if ((page !== 'lab10' && page !== 'lab11') || !activePractical) return;
+    if ((page !== 'lab10' && page !== 'lab11') || !activePractical || !legacyOpen) return;
     let attempts = 0;
     let timer = 0;
     let cancelled = false;
@@ -347,12 +362,12 @@ function App() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [page, activePractical]);
+  }, [page, activePractical, legacyOpen]);
 
   const onLabFrameLoad = () => frameReady();
 
   useEffect(() => {
-    if (page !== 'lab10' && page !== 'lab11') {
+    if ((page !== 'lab10' && page !== 'lab11') || !legacyOpen) {
       setEmbeddedScenes([]);
       return;
     }
@@ -562,7 +577,7 @@ function App() {
   const navItems: Array<{ id: Page; label: string; icon: typeof Activity }> = [
     { id: 'home', label: t.navHome, icon: Layers3 },
     { id: 'practicals', label: t.navLibrary, icon: FlaskConical },
-    { id: 'bench', label: t.navBench, icon: Beaker },
+    { id: 'titration', label: lang === 'si' ? 'විද්‍යාගාරය' : 'Lab bench', icon: Beaker },
     { id: 'progress', label: t.navProgress, icon: Activity },
     { id: 'about', label: t.navAbout, icon: CircleHelp },
   ];
@@ -571,10 +586,10 @@ function App() {
   return (
     <div className={cn('app-shell min-h-screen', theme === 'light' && 'light-mode')}>
       <div className="ambient ambient-one" /><div className="ambient ambient-two" />
-      <header className="site-header">
+      {page !== 'titration' && <header className="site-header">
         <div className="header-inner mx-auto flex items-center justify-between">
           <button className="brand" onClick={() => navigate('home')} aria-label="SciLab LK home">
-            <span className="brand-mark"><Atom size={21}/><i /></span>
+            <span className="brand-mark"><SciLabMark/><i /></span>
             <span className="brand-type"><strong>SciLab <em>LK</em></strong><small>INTERACTIVE SCIENCE LAB</small></span>
           </button>
           <nav className={cn('desktop-nav', mobileMenu && 'mobile-open')} aria-label="Main navigation">
@@ -596,7 +611,7 @@ function App() {
             </button>
           </div>
         </div>
-      </header>
+      </header>}
 
       <main className="main-content mx-auto w-full">
         <AnimatePresence mode="wait">
@@ -624,6 +639,13 @@ function App() {
                 <div className="metric-status"><span className="status-pulse"/><div><b>{t.labReady}</b><small>{t.liveModels}</small></div></div>
               </section>
 
+              <section className="bench-feature-link">
+                <div><div className="section-kicker">INTERACTIVE LAB BENCH · 01</div>
+                  <h2>{lang === 'si' ? 'අම්ල–භෂ්ම අනුමාපනය' : 'Acid–base titration'}</h2>
+                  <p>{lang === 'si' ? 'ත්‍රිමාණ විද්‍යාගාරයේ උපකරණ භාවිත කර ප්‍රතිඵල සටහන් කරන්න.' : 'Use the 3D glassware, observe the indicator and record your results.'}</p></div>
+                <button className="primary-button" onClick={() => navigate('titration')}>{lang === 'si' ? 'විද්‍යාගාරයට පිවිසෙන්න' : 'Enter lab bench'} <ArrowRight size={17}/></button>
+              </section>
+
               <section className="section-block grade-section">
                 <div className="section-heading"><div><div className="section-kicker">LEARNING SPACES / 01—02</div><h2>{t.learningSpaces}</h2><p>{t.learningCopy}</p></div><button className="text-link" onClick={() => openCollection()}>{t.viewAll}<ArrowRight size={16}/></button></div>
                 <div className="grade-grid grid">
@@ -632,6 +654,22 @@ function App() {
                 </div>
               </section>
 
+              <section className="section-block">
+                <div className="section-heading"><div><div className="section-kicker">EXPLORE BY SUBJECT</div><h2>{lang === 'si' ? 'විෂය අනුව ගවේෂණය' : 'Explore the sciences'}</h2><p>{lang === 'si' ? 'විෂයක් තෝරා ප්‍රායෝගික පාඩම් බලන්න.' : 'Choose a subject to find its guided practicals.'}</p></div></div>
+                <div className="home-explore-grid">{subjects.map((subject) => {
+                  const Icon = subject === 'Biology' ? Leaf : subject === 'Chemistry' ? Beaker : Waves;
+                  const label = lang === 'si' ? { Biology: 'ජීව විද්‍යාව', Chemistry: 'රසායන විද්‍යාව', Physics: 'භෞතික විද්‍යාව' }[subject] : subject;
+                  return <button key={subject} className="subject-shortcut" onClick={() => {
+                    setGradeFilter('all'); setQuery(''); setSubjectFilter(subject); navigate('practicals');
+                  }}><span><Icon size={21}/>{label}</span><ArrowRight size={17}/></button>;
+                })}</div>
+              </section>
+              <section className="section-block">
+                <div className="section-heading"><div><div className="section-kicker">FEATURED PRACTICALS</div><h2>{lang === 'si' ? 'ප්‍රායෝගික පාඩම්' : 'Start exploring'}</h2></div><button className="text-link" onClick={() => openCollection()}>{t.viewAll}<ArrowRight size={16}/></button></div>
+                <div className="practical-grid grid">{[practicals[0], practicals[5], practicals[18]].map((item, index) =>
+                  <PracticalCard key={item.id} item={item} started={started.includes(item.id)} index={index} onOpen={openPractical} lang={lang} />
+                )}</div>
+              </section>
               <section className="safety-banner"><div className="safety-icon"><ShieldCheck size={21}/></div><div><b>{t.safety}</b><p>{t.safetyCopy}</p></div><div className="safety-orbit"><Atom size={56}/></div></section>
               <footer className="site-footer"><span>© 2026 SCILAB LK</span><span>BUILT TO MAKE SCIENCE VISIBLE <i>✳</i></span></footer>
             </motion.div>
@@ -655,9 +693,16 @@ function App() {
             </motion.div>
           )}
 
+          {page === 'titration' && <motion.div key="titration" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>
+            <Suspense fallback={<p>විද්‍යාගාරය පූරණය වෙමින් පවතී…</p>}><TitrationBench onExit={() => navigate('home')} /></Suspense>
+          </motion.div>}
+
           {(page === 'lab10' || page === 'lab11') && (
             <motion.div key={page} className="page-stack lab-page" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25 }}>
               <div className="lab-toolbar"><button className="back-link" onClick={() => navigate('practicals')}><ArrowRight size={16}/>{t.backLibrary}</button><div><span className="live-dot"/> {page === 'lab10' ? 'GRADE 10' : 'GRADE 11'} / VIRTUAL LAB</div><span className="lab-current-name">{activePractical?.title ?? t.labNote}</span></div>
+              {activePractical && activePractical.grade === (page === 'lab10' ? 10 : 11) && !legacyOpen && <Suspense fallback={<p>Loading laboratory…</p>}><ReactPracticalWorkbench key={activePractical.id} item={activePractical} lang={lang}/></Suspense>}
+              <button className="curriculum-guide-toggle" onClick={() => setLegacyOpen(v => !v)}>{legacyOpen ? (lang === 'si' ? '3D බංකුව වෙත යන්න' : 'Return to 3D bench') : (lang === 'si' ? 'මුල් ප්‍රායෝගික මාර්ගෝපදේශය' : 'Open original practical guide')}</button>
+              {legacyOpen && <>
               <div className="lab-note"><Sparkles size={15}/>{t.labNote}</div>
               <div className="legacy-lab-heading"><span className="section-kicker">ORIGINAL PRACTICAL WORKBENCH</span><h2>{lang === 'si' ? 'සම්පූර්ණ ප්‍රායෝගික මාර්ගෝපදේශය' : 'Full practical guide & experiment stages'}</h2><p>{lang === 'si' ? 'මුල් සිංහල උපදෙස්, සියලු ක්‍රියාකාරකම් සහ විශේෂිත සමාකරණ මෙහි අඛණ්ඩව පවතී.' : 'The original Sinhala instructions, all experiment activities and their dedicated simulations remain available below.'}</p></div>
               <div className="lab-frame-wrap">
@@ -670,6 +715,7 @@ function App() {
                   className="lab-frame"
                 />
               </div>
+              </>}
             </motion.div>
           )}
 
@@ -686,6 +732,13 @@ function App() {
                   return <div className="coverage-card" key={label}><div className="coverage-head"><span>{label}</span><b>{value.done}/{value.total}</b></div><div className="coverage-track"><i className={color} style={{ width: `${value.percent}%` }}/></div><small>{value.percent}% explored</small></div>;
                 })}</div>
               </section>
+              {started.length > 0 && <section className="section-block">
+                <div className="section-heading"><div><div className="section-kicker">CONTINUE LEARNING</div><h2>{lang === 'si' ? 'මෑතකදී විවෘත කළ පාඩම්' : 'Recently opened'}</h2></div></div>
+                <div className="practical-grid grid">{started.slice(0, 3).flatMap((id, index) => {
+                  const item = practicals.find((entry) => entry.id === id);
+                  return item ? [<PracticalCard key={id} item={item} started index={index} onOpen={openPractical} lang={lang} />] : [];
+                })}</div>
+              </section>}
               <footer className="site-footer"><span>© 2026 SCILAB LK</span><span>YOUR JOURNEY, YOUR PACE <i>✳</i></span></footer>
             </motion.div>
           )}
@@ -699,11 +752,6 @@ function App() {
           )}
         </AnimatePresence>
       </main>
-      {page === 'bench' && (
-        <Suspense fallback={<div className="fixed inset-0 z-[100] grid place-items-center bg-[#040c10] text-[#8ff3df]">විද්‍යාගාරය සූදානම් වෙමින්…</div>}>
-          <TitrationBench onExit={() => navigate('practicals')} />
-        </Suspense>
-      )}
       <AnimatePresence>{toast && <motion.div className="toast" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 12, opacity: 0 }}><Check size={16}/>{toast}</motion.div>}</AnimatePresence>
       {embeddedScenes.map((scene) => createPortal(
         <Science3DScene

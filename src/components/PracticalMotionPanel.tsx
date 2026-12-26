@@ -1,5 +1,5 @@
-import { useReducedMotion } from 'framer-motion';
-import PracticalDepthScene, { type DepthKind } from './PracticalDepthScene';
+import { type DepthKind } from './PracticalDepthScene';
+import CurriculumBenchScene from './CurriculumBenchScene';
 
 type MotionKind = 'labware' | 'reaction' | 'mechanics' | 'vectors' | 'friction' | 'equilibrium' | 'atomic' | 'mole' | 'bonds' | 'biology' | 'fluid' | 'waves' | 'optics' | 'separation' | 'photosynthesis' | 'physiology';
 type Language = 'en' | 'si';
@@ -57,9 +57,9 @@ export function resolveMotionKind(grade: 10 | 11, lessonId: string, activityId?:
   const lesson = match ? Number(match[1]) : 1;
   if (lesson === 1) return 'labware';
   if ([2, 4].includes(lesson)) return 'mechanics';
-  if (lesson === 9 || lesson === 12) return 'vectors';
+  if (lesson === 9) return 'vectors';
   if (lesson === 5) return 'friction';
-  if (lesson === 11) return 'equilibrium';
+  if (lesson === 11 || lesson === 12) return 'equilibrium';
   if (lesson === 3) return 'atomic';
   if (lesson === 7) return 'mole';
   if (lesson === 10) return 'bonds';
@@ -77,37 +77,24 @@ function resolveDepthKind(grade: 10 | 11, lessonId: string, motionKind: MotionKi
   return motionKind;
 }
 
-function resolveSceneVariant(grade: 10 | 11, lessonId: string, activityId?: string | number): number | undefined {
-  if (grade === 11) return Number(activityId ?? -1);
-  const lesson = Number(lessonId.match(/g10-(\d+)/)?.[1] ?? 1);
-  if (lesson === 13) return 40;
-  if (lesson === 14) return 45;
-  return undefined;
-}
-
-export default function PracticalMotionPanel({ grade, lessonId, activityId, lang, active, speed, step = 0, stepCount = 1, stepText = '' }: {
-  grade: 10 | 11; lessonId: string; activityId?: string | number; lang: Language; active: boolean; speed: number;
+export default function PracticalMotionPanel({ title, optionIndex = 0, grade, lessonId, activityId, lang, active, speed, step = 0, stepCount = 1, stepText = '' }: {
+  title?: string; optionIndex?: number; grade: 10 | 11; lessonId: string; activityId?: string | number; lang: Language; active: boolean; speed: number;
   step?: number; stepCount?: number; stepText?: string;
 }) {
   const motionKind = resolveMotionKind(grade, lessonId, activityId);
   const depthKind = resolveDepthKind(grade, lessonId, motionKind);
-  const variant = resolveSceneVariant(grade, lessonId, activityId);
-  const reducedMotion = useReducedMotion();
   const text = copy[lang][motionKind];
   const safeSpeed = Number.isFinite(speed) ? Math.min(2.5, Math.max(.4, speed)) : 1;
 
   return (
     <section className="practical-motion-panel practical-3d-panel" aria-label={text.title}>
-      <div className="practical-motion-heading">
-        <span className={`practical-motion-live${!active || reducedMotion ? ' is-paused' : ''}`}><i />{lang === 'si' ? 'සජීවී ත්‍රිමාණ සමාකරණය' : 'LIVE 3D SIMULATION'}</span>
-        <span>{text.tag}</span>
-      </div>
-      <PracticalDepthScene kind={depthKind} active={active} speed={safeSpeed} variant={variant} lang={lang} step={step} stepCount={stepCount} />
+      <CurriculumBenchScene optionIndex={optionIndex} key={String(activityId)} kind={depthKind} variant={grade === 11 ? Number(activityId ?? 0) : Number(String(activityId ?? '').split('-').slice(-1)[0] ?? 0)} activityId={grade === 10 ? String(activityId ?? '') : undefined} active={active} speed={safeSpeed} lang={lang} step={step} stepCount={stepCount} stepText={stepText} />
       <div className="practical-motion-copy">
-        <div className="practical-motion-copy-main"><strong>{text.title}</strong><span>{text.description}</span></div>
+        <div className="practical-motion-copy-main"><strong>{title ?? text.title}</strong><span>{text.description}</span></div>
         <div className="practical-motion-step"><b>{String(step + 1).padStart(2, '0')} / {String(Math.max(1, stepCount)).padStart(2, '0')}</b><span>{stepText}</span></div>
         <small>{lang === 'si' ? `වේගය ${safeSpeed.toFixed(1)}×` : `${safeSpeed.toFixed(1)}× playback`}</small>
       </div>
     </section>
   );
 }
+

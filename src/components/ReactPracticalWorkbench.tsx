@@ -41,6 +41,9 @@ const labels = {
   },
 } satisfies Record<Language, Record<string, string>>;
 
+function readNotes(id: string | number) { try { return localStorage.getItem('scilab-notes-v1:' + id) ?? ''; } catch { return ''; } }
+function saveNotes(id: string | number, text: string) { try { localStorage.setItem('scilab-notes-v1:' + id, text); } catch { /* Storage unavailable */ } }
+
 function numberFromId(id: string) {
   const match = id.match(/g10-(\d+)/);
   return match ? Number(match[1]) : 1;
@@ -66,7 +69,7 @@ function StandardPracticalWorkbench({ item, lang }: { item: Practical; lang: Lan
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [motionActive, setMotionActive] = useState(true);
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState(() => readNotes(activities[0]?.id ?? ''));
 
   useEffect(() => {
     setActiveId(activities[0]?.id ?? '');
@@ -74,7 +77,6 @@ function StandardPracticalWorkbench({ item, lang }: { item: Practical; lang: Lan
     setStepIndex(0);
     setPlaying(false);
     setMotionActive(true);
-    setNotes('');
   }, [item.id]);
 
   const active10 = item.grade === 10 ? grade10.find((activity) => activity.id === activeId) ?? grade10[0] : undefined;
@@ -110,7 +112,7 @@ function StandardPracticalWorkbench({ item, lang }: { item: Practical; lang: Lan
     setOptionIndex(0);
     setStepIndex(0);
     setPlaying(false);
-    setNotes('');
+    setNotes(readNotes(id));
   };
   const chooseOption = (index: number) => {
     setOptionIndex(index);
@@ -159,7 +161,7 @@ function StandardPracticalWorkbench({ item, lang }: { item: Practical; lang: Lan
         </aside>
 
         <section className="react-simulation-column">
-          <PracticalMotionPanel grade={item.grade} lessonId={item.id} activityId={active10?.id ?? active11?.id} lang={lang} active={motionActive} speed={speed} step={safeStep} stepCount={stepCount} stepText={currentStepText} />
+          <PracticalMotionPanel title={activityTitle} optionIndex={optionIndex} grade={item.grade} lessonId={item.id} activityId={active10?.id ?? active11?.id} lang={lang} active={motionActive} speed={speed} step={safeStep} stepCount={stepCount} stepText={currentStepText} />
           <div className="react-sim-progress"><i style={{ width: `${progress}%` }}/></div>
           <div className="react-sim-controls">
             <div className="react-step-buttons">
@@ -181,7 +183,7 @@ function StandardPracticalWorkbench({ item, lang }: { item: Practical; lang: Lan
         <InfoCard title={t.procedure} text={procedure}/>
         <InfoCard title={t.observation} text={observation}/>
         <div className="react-info-card react-safety-card"><h3><ShieldAlert size={15}/>{t.safety}</h3><p>{safety}</p></div>
-        <div className="react-info-card react-notes-card"><h3>{t.notes}</h3><textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={t.notesHint} rows={3}/></div>
+        <div className="react-info-card react-notes-card"><h3>{t.notes}</h3><textarea value={notes} onChange={(event) => { setNotes(event.target.value); saveNotes(activeId, event.target.value); }} placeholder={t.notesHint} rows={3}/></div>
       </div>
       <p className="react-lab-disclaimer"><ShieldAlert size={14}/>{t.note}</p>
     </div>

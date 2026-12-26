@@ -1,0 +1,82 @@
+.react-practical-workbench {
+  --cw-line: rgba(112,183,191,.21);
+  --cw-panel: #10232b;
+  --cw-muted: #9db5bd;
+  --cw-ink: #e6f4f3;
+  --cw-accent: #50dfc8;
+  color: var(--cw-ink);
+  background: linear-gradient(145deg,#10222b,#0a161d 65%);
+  border: 1px solid var(--cw-line);
+  border-radius: 22px;
+  padding: clamp(16px,2.3vw,32px);
+  min-width: 0;
+}
+.react-practical-workbench button, .curriculum-guide-toggle { cursor: pointer; }
+.react-practical-header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; }
+.react-practical-header h2 { font-size:clamp(23px,3vw,40px); line-height:1.3; margin:8px 0 4px; color:var(--cw-ink); }
+.react-practical-header p, .react-info-card p, .react-lab-disclaimer { color:var(--cw-muted); line-height:1.65; }
+.react-engine-badge, .practical-motion-live { display:inline-flex; align-items:center; gap:8px; color:var(--cw-accent); font-size:10px; letter-spacing:.1em; border:1px solid var(--cw-line); padding:8px 12px; border-radius:99px; white-space:nowrap; }
+.react-live-dot, .curriculum-scene-bar i { width:8px; height:8px; background:var(--cw-accent); border-radius:50%; display:inline-block; box-shadow:0 0 12px #50dfc899; }
+.react-practical-layout, .life-studio-grid { display:grid; grid-template-columns:minmax(180px,245px) minmax(0,1fr); gap:20px; align-items:start; }
+.react-activity-rail, .react-simulation-column, .react-info-card { min-width:0; }
+.react-activity-rail { background:#0b1921; border:1px solid var(--cw-line); border-radius:15px; padding:13px; }
+.react-activity-list { display:grid; gap:7px; margin-top:12px; max-height:540px; overflow:auto; }
+.react-activity-list button, .react-option-picker button { display:flex; align-items:center; gap:9px; width:100%; color:var(--cw-muted); text-align:left; border:1px solid transparent; border-radius:10px; padding:10px 8px; background:#11242d; }
+.react-activity-list button span { font-size:11px; color:#78a1ac; }
+.react-activity-list button strong { flex:1; font-size:13px; line-height:1.55; font-weight:600; }
+.react-activity-list button i { display:flex; }
+.react-activity-list button.active, .react-option-picker button.active { color:#eafff9; border-color:#3f9f91; background:#173a3e; }
+.react-option-picker { display:grid; gap:6px; margin-top:16px; }
+.curriculum-scene { border:1px solid var(--cw-line); border-radius:16px; overflow:hidden; background:#08151c; }
+.curriculum-scene-bar, .curriculum-scene-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 13px; color:var(--cw-muted); font-size:12px; }
+.curriculum-scene-bar > span, .curriculum-view-switch, .curriculum-scene-foot > div { display:flex; align-items:center; gap:7px; }
+.curriculum-scene-bar { background:#112730; }
+.curriculum-scene button, .react-sim-controls button, .life-choice-row button, .life-toggle, .curriculum-guide-toggle { color:var(--cw-ink,#d8f1ed); background:#142b34; border:1px solid rgba(112,183,191,.25); border-radius:9px; padding:8px 11px; display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+.curriculum-scene button.selected, .react-sim-controls .react-control-primary, .life-choice-row button.active, .life-toggle.on { color:#09231e; background:#50dfc8; border-color:#50dfc8; font-weight:700; }
+.curriculum-canvas-wrap { position:relative; height:clamp(300px,37vw,510px); touch-action:none; cursor:grab; overflow:hidden; }
+.curriculum-canvas-wrap:active { cursor:grabbing; }
+.curriculum-canvas { position:absolute; inset:0; }
+.curriculum-drag-hint { position:absolute; bottom:10px; left:12px; display:flex; align-items:center; gap:6px; font-size:11px; color:#c2d7db; background:#08151ccc; padding:6px 9px; border-radius:20px; pointer-events:none; }
+.curriculum-board { min-height:280px; display:grid; place-items:center; background:#e8f3f1; color:#254650; padding:12px; }
+.curriculum-board img { max-width:100%; max-height:440px; width:100%; object-fit:contain; }
+.curriculum-board-step { padding:24px; max-width:540px; line-height:1.8; }
+.curriculum-scene-foot { border-top:1px solid var(--cw-line); }
+.curriculum-scene-foot button { padding:6px; }
+.practical-motion-copy, .life-3d-caption { padding:15px 3px; display:flex; align-items:start; justify-content:space-between; gap:12px; }
+.practical-motion-copy-main, .practical-motion-step { display:grid; gap:5px; }
+.practical-motion-copy-main span, .practical-motion-step span, .practical-motion-copy small, .life-3d-caption p { color:var(--cw-muted); font-size:13px; line-height:1.6; }
+.practical-motion-step b, .life-3d-caption > span { color:var(--cw-accent); font-size:12px; }
+.react-sim-progress, .react-sim-progress i { display:block; height:4px; border-radius:6px; }
+.react-sim-progress { background:#203b43; margin:12px 0; overflow:hidden; }
+.react-sim-progress i { background:linear-gradient(90deg,#32bda7,#ffc369); transition:width .25s; }
+.react-sim-controls, .react-step-buttons, .react-speed-control, .react-step-status, .life-choice-row, .life-control-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.react-sim-controls { justify-content:space-between; }
+.react-sim-controls button:disabled { opacity:.4; cursor:default; }
+.react-speed-control span { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--cw-muted); }
+.react-speed-control select, .react-info-card textarea, .life-record-card input, .life-record-card select, .life-record-card textarea, .life-control-group input[type=range] { background:#0b1921; color:var(--cw-ink); border:1px solid var(--cw-line); border-radius:8px; padding:8px; }
+.react-step-status { color:var(--cw-muted); font-size:12px; margin-top:12px; }
+.react-practical-info-grid, .life-lab-notes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:24px; }
+.react-info-card, .life-control-group { background:#10262f; border:1px solid var(--cw-line); border-radius:13px; padding:15px; }
+.react-info-card h3 { font-size:15px; color:var(--cw-accent); display:flex; gap:7px; align-items:center; margin:0 0 8px; }
+.react-info-card p { font-size:13px; white-space:pre-line; margin:0; }
+.react-info-card textarea, .life-record-card input, .life-record-card select { width:100%; resize:vertical; }
+.react-safety-card { border-color:#87663b; }
+.react-safety-card h3 { color:#ffc369; }
+.react-lab-disclaimer { display:flex; gap:8px; align-items:center; font-size:12px; margin:16px 0 0; }
+.curriculum-guide-toggle { margin-top:16px; color:#d5e8e7; }
+.life-control-group, .life-record-card { margin-top:12px; display:grid; gap:9px; }
+.life-control-group label, .life-sliders { display:grid; gap:8px; }
+.life-control-group small, .life-record-card small { color:var(--cw-muted); line-height:1.6; }
+@media(max-width:850px) {
+  .react-practical-layout, .life-studio-grid { grid-template-columns:1fr; }
+  .react-activity-list { display:flex; max-height:none; overflow-x:auto; }
+  .react-activity-list button { min-width:175px; width:auto; }
+  .react-practical-info-grid, .life-lab-notes { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:520px) {
+  .react-practical-header { align-items:flex-start; flex-direction:column; }
+  .react-practical-info-grid, .life-lab-notes { grid-template-columns:1fr; }
+  .curriculum-canvas-wrap { height:300px; }
+  .practical-motion-copy { flex-direction:column; }
+}
+@media(prefers-reduced-motion:reduce) { .react-practical-workbench * { scroll-behavior:auto!important; transition:none!important; } }

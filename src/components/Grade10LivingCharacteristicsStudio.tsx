@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { Activity, ArrowLeft, ArrowRight, Check, Gauge, Lightbulb, Pause, Play, RotateCcw, ShieldAlert, Sparkles, StepForward } from 'lucide-react';
-import PracticalDepthScene from './PracticalDepthScene';
+import CurriculumBenchScene from './CurriculumBenchScene';
 
 type Language = 'en' | 'si';
 
@@ -116,7 +116,7 @@ export default function Grade10LivingCharacteristicsStudio({ lang }: { lang: Lan
   const sceneProgress = activity.kind === 'o2' ? o2Time / 10
     : activity.kind === 'auxanometer' ? Math.min(1, (days / 30) * (growthRate / 3))
       : activity.kind === 'microscope' ? (magnification - 1) / 2
-        : 0;
+        : undefined;
   const sceneActive = motionActive && (activity.kind === 'movement' ? moving : activity.kind === 'breathing' ? breathing : true);
   const recordTemplates: Record<string, { aim: string; observation: string; conclusion: string }> = {
     '1': { aim: 'ඒක සෛලික ජීවීන්ගේ හැඩය හා චලන ව්‍යුහ හඳුනාගැනීම.', observation: 'Chlamydomonas – කශිකා; Euglena – කශිකාව හා අක්ෂි ලපය; Amoeba – ව්‍යාජ පාද; Paramecium – කේශිකා.', conclusion: 'ඒක සෛලික ජීවීන්ගේ එක් සෛලය තුළම ජීව ක්‍රියා සිදුවන අතර චලන ව්‍යුහ වෙනස් වේ.' },
@@ -171,7 +171,7 @@ export default function Grade10LivingCharacteristicsStudio({ lang }: { lang: Lan
         <aside className="react-activity-rail"><span className="section-kicker">{t.select}</span><div className="react-activity-list">{activities.map((entry, index) => <button key={entry.id} type="button" className={activeIndex === index ? 'active' : ''} onClick={() => chooseActivity(index)}><span>{String(index + 1).padStart(2,'0')}</span><strong>{entry.title}</strong><i>{activeIndex === index ? <Check size={13}/> : <ArrowRight size={12}/>}</i></button>)}</div></aside>
         <section className="react-simulation-column">
           <div className="life-depth-stage">
-            <PracticalDepthScene kind={livingDepthKind} active={sceneActive} speed={speed} variant={livingDepthVariant} lang={lang}
+            <CurriculumBenchScene key={activity.id} kind={livingDepthKind} activityId={activity.id} active={sceneActive} speed={speed} variant={livingDepthVariant ?? activeIndex} lang={lang}
               step={safeStep} stepCount={stepCount} mode={sceneMode} secondaryMode={vegType} energyOn={lightOn} touched={touched} progress={sceneProgress} />
             <div className="life-3d-caption"><span>{String(safeStep + 1).padStart(2, '0')} / {String(stepCount).padStart(2, '0')}</span><div><b>{activity.title}</b><p>{activity.steps[safeStep]}</p></div></div>
           </div>
