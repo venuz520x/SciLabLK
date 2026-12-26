@@ -7,7 +7,6 @@ import {
   Sun, Waves, X, Zap,
 } from 'lucide-react';
 import { practicals, type Practical } from './data';
-import SimulationLab from './components/SimulationLab';
 import Science3DScene from './components/Science3DScene';
 
 type Page = 'home' | 'practicals' | 'progress' | 'about' | 'lab10' | 'lab11';
@@ -385,7 +384,6 @@ function App() {
             <motion.div key={page} className="page-stack lab-page" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25 }}>
               <div className="lab-toolbar"><button className="back-link" onClick={() => navigate('practicals')}><ArrowRight size={16}/>{t.backLibrary}</button><div><span className="live-dot"/> {page === 'lab10' ? 'GRADE 10' : 'GRADE 11'} / VIRTUAL LAB</div><span className="lab-current-name">{activePractical?.title ?? t.labNote}</span></div>
               <div className="lab-note"><Sparkles size={15}/>{t.labNote}</div>
-              {activePractical && <SimulationLab key={activePractical.id} item={activePractical} lang={lang} />}
               <div className="legacy-lab-heading"><span className="section-kicker">ORIGINAL PRACTICAL WORKBENCH</span><h2>{lang === 'si' ? 'සම්පූර්ණ ප්‍රායෝගික මාර්ගෝපදේශය' : 'Full practical guide & experiment stages'}</h2><p>{lang === 'si' ? 'මුල් සිංහල උපදෙස්, සියලු ක්‍රියාකාරකම් සහ විශේෂිත සමාකරණ මෙහි අඛණ්ඩව පවතී.' : 'The original Sinhala instructions, all experiment activities and their dedicated simulations remain available below.'}</p></div>
               <div className="lab-frame-wrap">
                 <iframe

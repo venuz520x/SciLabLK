@@ -6,7 +6,7 @@ A responsive virtual science laboratory for Sri Lankan Grade 10 and Grade 11 stu
 
 - Node.js 18.18+ (Node 20 LTS recommended)
 - npm 9+
-- A modern browser with WebGL enabled for interactive 3D models
+- A modern browser for interactive practicals and animations
 
 ## Run locally
 
@@ -32,7 +32,6 @@ src/
   App.tsx       React app shell, navigation, library, progress and lab bridge
   data.ts       Grade 10 and Grade 11 practical library metadata
   components/
-    SimulationLab.tsx    Lesson-specific 3D model panel and controls
     Science3DScene.tsx  Self-contained WebGL 3D geometry and animation engine
   main.tsx      React entry point
   styles.css    Tailwind layers and SciLab LK visual system
@@ -42,16 +41,18 @@ public/
     grade11.html  Original Sinhala Grade 11 practicals and animation engine
 ```
 
-## Textbook-aligned 3D models
+## Practical content retained
 
-The lesson mapping follows the uploaded Grade 10 and Grade 11 Sinhala-medium Science textbooks. Every lesson in the 23-module library has a matching interactive 3D model:
+The practical pages contain their own lesson-specific activities and interactive simulations. The shared, repeated 3D model panel has been removed from individual practical pages so it does not interrupt the practical guide. The homepage's decorative 3D artwork remains.
+
+The existing Grade 10 and Grade 11 practical collections are retained:
 
 - **Grade 10 (17 lessons):** chemical basis of life, linear motion, atomic structure, Newton's laws, friction, plant and animal cells, mole concept, characteristics of living things, resultant force, chemical bonding, moment of a force, equilibrium, living world, continuity of life, liquid pressure, changes in matter and rate of reaction.
 - **Grade 11 (6 lessons):** living tissues, photosynthesis, separation of mixtures, waves, geometrical optics and human body processes.
 
-The 3D model view uses the browser's built-in WebGL API; no separate 3D runtime or external model download is required. Drag to rotate, scroll or pinch to zoom, and use the Play/Pause, Reset, speed and lesson-specific slider controls. Labels and part keys are bilingual. The 3D models are simplified teaching representations and are not drawn to scale.
+The homepage 3D artwork uses the browser's built-in WebGL API. The repeated 3D panel previously shown inside every practical has been removed.
 
-The Grade 10 and Grade 11 source practical pages remain available below the 3D model panel. Their Sinhala instructions and step-by-step activities are retained; the existing SVG illustrations receive a restrained perspective/depth treatment so labels remain easy to read. The Grade 10 chemical-basis material (textbook opening pages) and Grade 11 living-tissues diagrams and meristem descriptions (textbook opening pages) informed the model presentation and terminology.
+The Grade 10 and Grade 11 source practical pages remain available with their Sinhala instructions, step-by-step activities and embedded practical-specific animations.
 
 ## Other notes
 
